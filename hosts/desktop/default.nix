@@ -46,6 +46,18 @@
   services.fwupd.enable = true;
   services.smartd.enable = true;
 
+  boot.loader.systemd-boot.bootCounting = {
+    enable = true;
+    tries = 3;
+  };
+
+  services.scx-loader = {
+    enable = true;
+    config.default_sched = "scx_lavd";
+  };
+
+  services.lact.enable = true;
+
   console = {
     font = "Lat2-Terminus16";
     useXkbConfig = true;

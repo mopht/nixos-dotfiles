@@ -76,6 +76,8 @@
     wl-clipboard
     ripgrep
     jq
+    ouch
+    p7zip
     fzf
     libnotify
     xz

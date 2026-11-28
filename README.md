@@ -9,6 +9,8 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 |------|------|
 | 操作系统 | NixOS unstable（26.11） |
 | 包管理器 | Lix（Nix 分支） |
+| CPU 调度 | sched_ext（scx-loader，scx_lavd） |
+| GPU 控制 | LACT（Intel Arc） |
 | 桌面环境 | Hyprland（Wayland） |
 | Shell | Nushell（默认）；Fish 备用；Carapace 补全；Starship 提示符 |
 | 终端 | Kitty |
@@ -27,7 +29,8 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 - CPU：Intel，支持 VT-x/KVM（加载 `kvm-intel`）；未配置 libvirt/QEMU；开启 Intel 微码更新
 - GPU：Intel Arc A750（`56a1`），`xe` 驱动，VA-API 硬解，含 32 位
 - 内核：`linuxPackages_zen`
-- 引导：systemd-boot，超时 1s，保留 10 个启动项，禁止编辑内核参数，带 memtest86
+- 引导：systemd-boot，超时 1s，保留 10 个启动项，禁止编辑内核参数，带 memtest86；开启 Automatic Boot Assessment（`bootCounting`，新代际 3 次尝试，起不来自动回退）
+- machine-id：内核参数 `systemd.machine_id=firmware`（见「系统维护」）
 - 交换：仅 zram（内存 25%，zstd），`vm.swappiness = 180`、`vm.page-cluster = 0`
 - 根文件系统：Btrfs，`compress=zstd`、`noatime`、`discard=async`
 - `/tmp`：tmpfs，上限 8G
@@ -74,8 +77,8 @@ sudo btrfs subvolume create <@home 所在 fs 的挂载点>/@cache
 │
 ├── hosts/
 │   └── desktop/
-│       ├── default.nix                    # 主机入口：导入、内核、启动、zram、/etc overlay、userborn
-│       ├── gpu.nix                        # Intel Arc A750：xe、VA-API、32 位
+│       ├── default.nix                    # 主机入口：导入、内核、启动、bootCounting、scx-loader、LACT、zram、/etc overlay、userborn
+│       ├── gpu.nix                        # Intel Arc A750：xe、VA-API、32 位、machine-id 内核参数
 │       ├── hardware.nix                   # nixos-generate-config 生成的分区
 │       ├── mounts.nix                     # 手工维护的 ~/Game、~/Music、~/.cache
 │       └── storage.nix                    # Snapper 与 btrfs autoScrub
@@ -84,7 +87,7 @@ sudo btrfs subvolume create <@home 所在 fs 的挂载点>/@cache
 │   ├── core.nix                           # 时区、Lix、Nix 设置、tmpfs /tmp、用户与组
 │   ├── pkgs.nix                           # 系统包、Flatpak、nix-ld、AppImage
 │   ├── sops.nix                           # sops-nix
-│   ├── network.nix                        # 网络（iwd/resolved/keyfile 路径）、防火墙、打印、Avahi、代理
+│   ├── network.nix                        # 网络（NM + iwd 认证、resolved、keyfile 路径）、防火墙、打印、Avahi、代理
 │   ├── desktop/
 │   │   ├── default.nix                    # Hyprland、greetd、Portal、Sunshine、upower
 │   │   └── fcitx5.nix                     # Fcitx5 + Rime
@@ -141,6 +144,10 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - `fwupd`、`smartd`：固件更新、磁盘健康
 - `udisks2`、`gvfs`：外置存储自动挂载
 - `upower`、`power-profiles-daemon`：电源与性能档位
+- 调度：`scx-loader` + sched_ext，默认 `scx_lavd`（游戏/交互低延迟），可用 `scxctl` 在线切换
+- GPU：`services.lact` 管理 Intel Arc 的风扇曲线/功耗/频率/监控，配置在 `/etc/lact/config.yaml`
+- machine-id：只读 `/etc` 下 26.11 默认每次启动生成临时 ID，这里用内核参数 `systemd.machine_id=firmware` 固定，否则 journald 会把每次启动当成不同机器
+- 启动评估：`bootCounting` 让起不来的新代际连扣 3 次后自动跳过，回退到上一代
 - polkit 代理 + GNOME Keyring：greetd 登录时由 PAM 解锁
 - 剪贴板：cliphist（文本/图片）、wl-clip-persist、wl-clipboard
 - 清理：`nix.gc` 每周删 14 天前的系统代；`nh clean` 保留 4 天/3 个用户代
@@ -193,6 +200,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - Steam：Remote Play、Gamescope session
 - Proton GE（`extraCompatPackages`）
 - Gamescope `capSysNice`，GameMode
+- CPU 调度：sched_ext + `scx_lavd`（`scx-loader`），降低游戏卡顿；GPU 侧用 LACT 调风扇/功耗
 - Steam 手柄/VR 的 udev 规则，xpadneo 接 Xbox 手柄
 - umu-launcher、PrismLauncher
 
@@ -226,12 +234,12 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - 文档：OnlyOffice、Typora、Sioyek
 - 图像：Loupe、swayimg、Upscayl、swappy
 - 系统：Mission Center、btop、fastfetch、pavucontrol、ddcutil、brightnessctl、libqalculate、hyprpicker、ydotool
-- 文件：trash-cli、unar/unzip、exfatprogs、fd、ripgrep、fzf、bat、jq
+- 文件：trash-cli、ouch、p7zip、unar/unzip、exfatprogs、fd、ripgrep、fzf、bat、jq
 
 ## 网络
 
 - NetworkManager，Wi-Fi 后端为 iwd（实验性，`wifi.backend = "iwd"`）
-- iwd 自己跑 netconfig；DNS 交给 systemd-resolved（iwd 用 `NameResolvingService = "systemd"`）
+- iwd 只负责认证：`EnableNetworkConfiguration = false`，IP/DHCP 与 DNS 都交给 NetworkManager（`dhcp = internal`）+ systemd-resolved
 - NM 的 keyfile 连接目录改到 `/var/lib/NetworkManager/system-connections`，绕开只读 `/etc`
 - 蓝牙：Blueman、xpadneo
 - KDE Connect：1714–1764
@@ -265,6 +273,8 @@ nix flake check
 ```
 
 新增文件要 `git add`，否则 flake 看不到。
+
+`bootCounting` 开着时，起不来的新代际会被自动跳过（3 次尝试）；要立即回退仍用 `nh os rollback`。
 
 ### 格式化
 

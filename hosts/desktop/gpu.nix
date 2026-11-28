@@ -18,5 +18,6 @@
     "quiet"
     "i915.force_probe=!56a1"
     "xe.force_probe=56a1"
+    "systemd.machine_id=firmware"
   ];
 }

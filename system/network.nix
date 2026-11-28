@@ -15,7 +15,7 @@
   services.resolved.enable = true;
   networking.wireless.iwd.settings = {
     General = {
-      EnableNetworkConfiguration = true;
+      EnableNetworkConfiguration = false;
     };
     Network = {
       NameResolvingService = "systemd";
@@ -33,9 +33,6 @@
     openFirewall = true;
   };
 
-  # avahi-daemon.service 带 ConfigurationDirectory=avahi/services，只读 /etc 下
-  # systemd 无法创建该目录（status 241/CONFIGURATION_DIRECTORY）。声明一个占位文件
-  # 让 /etc/avahi/services 先存在，与 /etc/iwd、/etc/bluetooth 同理。
   environment.etc."avahi/services/.keep".text = "";
 
   networking.firewall = rec {
