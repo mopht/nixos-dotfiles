@@ -69,6 +69,8 @@
     maple-mono.NF-CN
     maple-mono.NF
 
+    lazyjj
+    jujutsu
     trash-cli
     pavucontrol
     hyprpicker
