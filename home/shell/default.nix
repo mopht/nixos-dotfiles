@@ -5,6 +5,11 @@
   programs.carapace.enable = true;
   programs.starship.enable = true;
 
+  programs.nix-your-shell = {
+    enable = true;
+    nix-output-monitor.enable = true;
+  };
+
   xdg.configFile."starship.toml" = {
     source = ./starship.toml;
     force = true;

@@ -17,7 +17,7 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 | 编辑器 | Neovim / Neovide / Helix |
 | 浏览器 | Zen Browser |
 | 输入法 | Fcitx5 + Rime（雾凇拼音） |
-| 文件管理 | Nautilus / Superfile（TUI） |
+| 文件管理 | Nautilus / Yazi、Superfile（TUI） |
 | 媒体播放 | mpv（Anime4K）/ MPD + rmpc |
 | 登录 | greetd + UWSM |
 | 代理 | Clash Verge Rev |
@@ -111,7 +111,7 @@ sudo btrfs subvolume create <@home 所在 fs 的挂载点>/@cache
     └── apps/
         ├── browser.nix                    # Zen Browser、ff2mpv
         ├── editor.nix                     # Helix、Lazygit
-        ├── file-manager.nix               # Superfile
+        ├── file-manager.nix               # Yazi、Superfile
         └── media.nix                      # mpv、OBS、rmpc、swayimg
 ```
 
@@ -168,6 +168,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - 主题：adw-gtk3-dark（dconf `prefer-dark`）、qtengine + Darkly、Papirus-Dark、Bibata-Modern-Classic 24px
 - 字体：Maple Mono NF CN / Cascadia Code，Source Han Sans / Noto Sans CJK，Noto Color Emoji；`fontconfig.defaultFonts` 固定中文/等宽/emoji 回退顺序
 - 终端：Kitty，背景 0.45，字号 17，行高 +7px，光标 beam + trail，默认 Nushell
+- 文件：Yazi（TUI，`y` 退出后回到当前目录，`yazi` 直接启动；catppuccin-frappe 风格的文件类型高亮），Superfile 保留
 - 夜间：Gammastep 手动坐标（22.79, 115.36），日 6500K / 夜 3500K
 - 默认程序：`xdg.mimeApps`（浏览器 Zen、PDF Sioyek、图片 swayimg、音视频 mpv、压缩包 File Roller、磁力 qBittorrent、目录 Nautilus、Markdown Typora）
 
