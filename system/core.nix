@@ -43,6 +43,8 @@
   };
   nixpkgs.config.allowUnfree = true;
 
+  environment.localBinInPath = true;
+
   nix.gc = {
     automatic = true;
     dates = "weekly";

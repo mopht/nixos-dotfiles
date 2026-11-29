@@ -97,11 +97,11 @@
         "treefmt-nix": "treefmt-nix"
       },
       "locked": {
-        "lastModified": 1795859867,
-        "narHash": "sha256-zyelNWO9jxoXKYZRY4Y/TQp5DmtTg+RTk0KMa15LJNQ=",
+        "lastModified": 1795946433,
+        "narHash": "sha256-kN+vW2nw3KOwLcs8Ps20+hNMtuv5HUC2MqGXpgI3NKE=",
         "owner": "moonbit-community",
         "repo": "moonbit-overlay",
-        "rev": "8f6d79252edab4de29746dd35201267904d99f19",
+        "rev": "4dc3ac4a7c900e9572447c0bb47dc24ed83550e7",
         "type": "github"
       },
       "original": {
@@ -132,11 +132,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795345257,
-        "narHash": "sha256-p1dA8lUFQTLJfDI2gaTZQ+CcMKw3nxvyHNbwpVMy2rY=",
+        "lastModified": 1795952626,
+        "narHash": "sha256-OWdmQ/qRxmV4mm77AD/uJapJo11rqtjVoB0IZKKG21U=",
         "owner": "nix-community",
         "repo": "nix-index-database",
-        "rev": "905f3e6f1e78165e79457c0bbe7ec4b885a5fce1",
+        "rev": "c0407c1190fdae51c48d00ee363f04966700007d",
         "type": "github"
       },
       "original": {
