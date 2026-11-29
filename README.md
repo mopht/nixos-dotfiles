@@ -145,7 +145,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - `udisks2`、`gvfs`：外置存储自动挂载
 - `upower`、`power-profiles-daemon`：电源与性能档位
 - 调度：`scx-loader` + sched_ext，默认 `scx_lavd`（游戏/交互低延迟），可用 `scxctl` 在线切换
-- GPU：`services.lact` 管理 Intel Arc 的风扇曲线/功耗/频率/监控，配置在 `/etc/lact/config.yaml`
+- GPU：`services.lact` 管理 Intel Arc 的风扇曲线/功耗/频率/监控；只读 `/etc` 下 lactd 无法写 `/etc/lact`，配置改存 `/var/lib/lact/config.yaml`（`LACT_DAEMON_CONFIG_DIR` + `StateDirectory`）
 - machine-id：只读 `/etc` 下 26.11 默认每次启动生成临时 ID，这里用内核参数 `systemd.machine_id=firmware` 固定，否则 journald 会把每次启动当成不同机器
 - 启动评估：`bootCounting` 让起不来的新代际连扣 3 次后自动跳过，回退到上一代
 - polkit 代理 + GNOME Keyring：greetd 登录时由 PAM 解锁

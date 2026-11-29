@@ -58,6 +58,12 @@
 
   services.lact.enable = true;
 
+  # 只读 /etc 下 lactd 无法创建 /etc/lact/config.yaml，改存到 /var/lib/lact
+  systemd.services.lactd = {
+    environment.LACT_DAEMON_CONFIG_DIR = "/var/lib/lact";
+    serviceConfig.StateDirectory = "lact";
+  };
+
   console = {
     font = "Lat2-Terminus16";
     useXkbConfig = true;

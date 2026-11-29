@@ -4,22 +4,21 @@
   services.usbmuxd.enable = true;
 
   networking.hostName = "nixos";
-  networking.networkmanager.enable = true;
-  networking.networkmanager.wifi.backend = "iwd";
-  networking.networkmanager.settings.keyfile.path = "/var/lib/NetworkManager/system-connections";
+  networking.networkmanager = {
+    enable = true;
+    wifi.backend = "iwd";
+    settings.keyfile.path = "/var/lib/NetworkManager/system-connections";
+  };
 
-  programs.clash-verge.serviceMode = true;
-  programs.clash-verge.tunMode = true;
-  programs.clash-verge.enable = true;
+  programs.clash-verge = {
+    serviceMode = true;
+    tunMode = true;
+    enable = true;
+  };
 
   services.resolved.enable = true;
   networking.wireless.iwd.settings = {
-    General = {
-      EnableNetworkConfiguration = false;
-    };
-    Network = {
-      NameResolvingService = "systemd";
-    };
+    General.EnableNetworkConfiguration = false;
   };
 
   services.printing = {
