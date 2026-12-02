@@ -155,7 +155,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - 启动评估：`bootCounting` 让起不来的新代际连扣 3 次后自动跳过，回退到上一代
 - polkit 代理 + GNOME Keyring：greetd 登录时由 PAM 解锁
 - 剪贴板：cliphist（文本/图片）、wl-clip-persist、wl-clipboard
-- 清理：`nh clean` 保留 4 天/3 个用户代
+- 清理：`nh clean` 保留 4 天/3 个用户代, `nix.gc`用于清理系统代
 - 日志：journald 持久化，上限 1G，`journalctl -b -1` 可查上次启动
 - 文档：关掉 NixOS manual 与 nixpkgs 包文档，man 缓存保留；Home Manager 的 man 页关闭
 - Nix：Lix，`trusted-users` 加 `mopht`，`substituters` 加 nix-community 缓存，daemon 用 batch 调度，关闭 dirty 警告

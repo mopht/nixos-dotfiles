@@ -26,10 +26,18 @@
   nix.settings.warn-dirty = false;
   nix.daemonCPUSchedPolicy = "batch";
   nix.package = pkgs.lix;
+
   nix.optimise = {
     automatic = true;
     dates = [ "Sun *-*-* 20:00:00" ];
   };
+
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
+
   nix.settings = {
     experimental-features = [
       "nix-command"
