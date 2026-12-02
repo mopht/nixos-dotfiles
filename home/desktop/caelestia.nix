@@ -16,14 +16,17 @@
     };
   };
 
-  services.gammastep = {
+  services.hyprsunset = {
     enable = true;
-    provider = "manual";
-    latitude = 22.79;
-    longitude = 115.36;
-    temperature = {
-      day = 6500;
-      night = 3500;
-    };
+    settings.profile = [
+      {
+        time = "07:00";
+        identity = true;
+      }
+      {
+        time = "18:30";
+        temperature = 3500;
+      }
+    ];
   };
 }

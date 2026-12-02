@@ -49,12 +49,6 @@
   system.etc.overlay.mutable = false;
   services.userborn.enable = true;
 
-  nix.gc = {
-    automatic = true;
-    dates = "weekly";
-    options = "--delete-older-than 14d";
-  };
-
   services.journald.settings.Journal = {
     Storage = "persistent";
     SystemMaxUse = "1G";

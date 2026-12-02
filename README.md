@@ -7,8 +7,9 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 
 | 项目 | 配置 |
 |------|------|
-| 操作系统 | NixOS unstable（26.11） |
+| 操作系统 | NixOS unstable（27.05） |
 | 包管理器 | Lix（Nix 分支） |
+| 分区 | disko（GPT + Btrfs 子卷，PARTLABEL） |
 | CPU 调度 | sched_ext（scx-loader，scx_lavd） |
 | GPU 控制 | LACT（Intel Arc） |
 | 桌面环境 | Hyprland（Wayland） |
@@ -32,10 +33,12 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 - 引导：systemd-boot，超时 1s，保留 10 个启动项，禁止编辑内核参数，带 memtest86；开启 Automatic Boot Assessment（`bootCounting`，新代际 3 次尝试，起不来自动回退）
 - machine-id：内核参数 `systemd.machine_id=firmware`（见「系统维护」）
 - 交换：仅 zram（内存 25%，zstd），`vm.swappiness = 180`、`vm.page-cluster = 0`
-- 根文件系统：Btrfs，`compress=zstd`、`noatime`、`discard=async`
+- 根文件系统：Btrfs，`compress=zstd`、`noatime`、`discard=async`；分区与挂载点由 `hosts/desktop/disko.nix` 声明
 - `/tmp`：tmpfs，上限 8G
 
 ### 分区
+
+分区与挂载点由 `hosts/desktop/disko.nix` 里的 disko 配置声明，设备路径用 PARTLABEL（`/dev/disk/by-partlabel/...`）：配置里给每个分区声明了 `label`（`ESP`/`root`/`Game`/`Music`），现有分区也已经用 `sgdisk -c` 打上同名标签。切换这份配置**不会重新分区**，只是由 disko 生成 `fileSystems`；真正装机/重装时才执行 disko。
 
 | 挂载点 | 类型 | 说明 |
 |--------|------|------|
@@ -46,18 +49,17 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 | `~/Music` | Btrfs 子卷 `music`（独立分区） | 音乐，参与 Snapper 快照 |
 | `~/.cache` | Btrfs 子卷 `@cache` | 缓存，不参与 `/home` 快照 |
 
-`@`、`@home`、`@cache` 在同一块盘上；`~/Game` 与 `~/Music` 各挂在另外的分区。
+`@`/`@home`/`@cache` 在 nvme0n1 上；`~/Game`、`~/Music` 在 sda 的两个分区上。
 
 ### `~/.cache` 子卷
 
-`~/.cache` 单独一个子卷，`/home` 的 hourly 快照才不会把缓存一起快照。
-首次切换前要先建一次子卷（否则挂载失败，只能靠 `nofail` 兜底成普通目录）：
+`~/.cache` 是独立子卷 `@cache`，这样 `/home` 的 hourly 快照不会把缓存一起快照。disko 配置里已声明它（`hosts/desktop/disko.nix`），装机时由 disko 创建；在现有系统上手工补的话：
 
 ```bash
-sudo btrfs subvolume create <@home 所在 fs 的挂载点>/@cache
+sudo btrfs subvolume create <@home 挂载点>/@cache
 ```
 
-`systemd.tmpfiles` 会把目录改成 `mopht:users 0700`，保证用户可写。
+`systemd.tmpfiles` 会把目录改成 `mopht:users 0700`，保证用户可写；挂载失败时靠 `nofail` 兜底成普通目录。
 
 ### 快照与校验
 
@@ -77,19 +79,20 @@ sudo btrfs subvolume create <@home 所在 fs 的挂载点>/@cache
 │
 ├── hosts/
 │   └── desktop/
-│       ├── default.nix                    # 主机入口：导入、内核、启动、bootCounting、scx-loader、LACT、zram、/etc overlay、userborn
+│       ├── default.nix                    # 主机入口：导入、内核、启动、bootCounting、scx-loader、LACT、zram
+│       ├── disko.nix                      # 分区/子卷/挂载点（disko，PARTLABEL）
 │       ├── gpu.nix                        # Intel Arc A750：xe、VA-API、32 位、machine-id 内核参数
-│       ├── hardware.nix                   # nixos-generate-config 生成的分区
-│       ├── mounts.nix                     # 手工维护的 ~/Game、~/Music、~/.cache
+│       ├── hardware.nix                   # 内核模块、CPU 微码（分区已移到 disko.nix）
+│       ├── mounts.nix                     # ~/.cache 的 tmpfiles 规则（挂载点由 disko 生成）
 │       └── storage.nix                    # Snapper 与 btrfs autoScrub
 │
 ├── system/
-│   ├── core.nix                           # 时区、Lix、Nix 设置、tmpfs /tmp、用户与组
+│   ├── core.nix                           # 时区、Lix、Nix 设置、tmpfs /tmp、用户与组、只读 /etc overlay + userborn
 │   ├── pkgs.nix                           # 系统包、Flatpak、nix-ld、AppImage
 │   ├── sops.nix                           # sops-nix
 │   ├── network.nix                        # 网络（NM + iwd 认证、resolved、keyfile 路径）、防火墙、打印、Avahi、代理
 │   ├── desktop/
-│   │   ├── default.nix                    # Hyprland、greetd、Portal、Sunshine、upower
+│   │   ├── default.nix                    # Hyprland、greetd、Portal、Sunshine、upower、udisks2/gvfs/fwupd/smartd
 │   │   └── fcitx5.nix                     # Fcitx5 + Rime
 │   └── hardware/
 │       ├── audio.nix                      # PipeWire、power-profiles-daemon
@@ -101,7 +104,7 @@ sudo btrfs subvolume create <@home 所在 fs 的挂载点>/@cache
     ├── pkgs.nix                           # 用户包、Flatpak、字体
     ├── misc.nix                           # MPD、KDE Connect、btop、nh、polkit、剪贴板、mimeApps、clangd
     ├── desktop/
-    │   ├── caelestia.nix                  # Caelestia Shell、Gammastep
+    │   ├── caelestia.nix                  # Caelestia Shell、hyprsunset
     │   ├── fcitx5.nix                     # 输入法 profile 与 rime 配置
     │   ├── fcitx5/                        # profile、default.custom.yaml
     │   └── theme.nix                      # GTK/Qt 主题、光标、暗色、字体回退
@@ -130,6 +133,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 | [caelestia-shell](https://github.com/caelestia-dots/shell) | Hyprland 桌面 Shell |
 | [zen-browser](https://github.com/0xc000022070/zen-browser-flake) | Zen Browser |
 | [sops-nix](https://github.com/Mic92/sops-nix) | Secrets（Age/sops） |
+| [disko](https://github.com/nix-community/disko) | 声明式分区（`hosts/desktop/disko.nix`） |
 
 除 `nix-flatpak` 外，其余输入都 `follows` 本仓库的 nixpkgs；`zen-browser` 另外 follows `home-manager`。
 
@@ -146,11 +150,12 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - `upower`、`power-profiles-daemon`：电源与性能档位
 - 调度：`scx-loader` + sched_ext，默认 `scx_lavd`（游戏/交互低延迟），可用 `scxctl` 在线切换
 - GPU：`services.lact` 管理 Intel Arc 的风扇曲线/功耗/频率/监控；只读 `/etc` 下 lactd 无法写 `/etc/lact`，配置改存 `/var/lib/lact/config.yaml`（`LACT_DAEMON_CONFIG_DIR` + `StateDirectory`）
-- machine-id：只读 `/etc` 下 26.11 默认每次启动生成临时 ID，这里用内核参数 `systemd.machine_id=firmware` 固定，否则 journald 会把每次启动当成不同机器
+- machine-id：只读 `/etc` 下默认每次启动生成临时 ID，这里用内核参数 `systemd.machine_id=firmware` 固定，否则 journald 会把每次启动当成不同机器
+- 分区：`hosts/desktop/disko.nix` 声明 nvme0n1（ESP + `@`/`@home`/`@cache`）和 sda（`~/Game`、`~/Music`）的 GPT 布局（PARTLABEL）与 Btrfs 子卷；NixOS 只消费 disko 生成的 `fileSystems`，切换配置不会重分现有盘，装机/重装才跑 disko
 - 启动评估：`bootCounting` 让起不来的新代际连扣 3 次后自动跳过，回退到上一代
 - polkit 代理 + GNOME Keyring：greetd 登录时由 PAM 解锁
 - 剪贴板：cliphist（文本/图片）、wl-clip-persist、wl-clipboard
-- 清理：`nix.gc` 每周删 14 天前的系统代；`nh clean` 保留 4 天/3 个用户代
+- 清理：`nh clean` 保留 4 天/3 个用户代
 - 日志：journald 持久化，上限 1G，`journalctl -b -1` 可查上次启动
 - 文档：关掉 NixOS manual 与 nixpkgs 包文档，man 缓存保留；Home Manager 的 man 页关闭
 - Nix：Lix，`trusted-users` 加 `mopht`，`substituters` 加 nix-community 缓存，daemon 用 batch 调度，关闭 dirty 警告
@@ -169,7 +174,8 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - 字体：Maple Mono NF CN / Cascadia Code，Source Han Sans / Noto Sans CJK，Noto Color Emoji；`fontconfig.defaultFonts` 固定中文/等宽/emoji 回退顺序
 - 终端：Kitty，背景 0.45，字号 17，行高 +7px，光标 beam + trail，默认 Nushell
 - 文件：Yazi（TUI，`y` 退出后回到当前目录，`yazi` 直接启动；catppuccin-frappe 风格的文件类型高亮），Superfile 保留
-- 夜间：Gammastep 手动坐标（22.79, 115.36），日 6500K / 夜 3500K
+- 夜间：hyprsunset（`services.hyprsunset`），07:00 恢复（identity）、18:30 降到 3500K
+- 截图：`grim` + `slurp` → `satty`；`Print` 全屏、`SUPER+SHIFT+S` 选区（不再走 caelestia 内置的 swappy 流程）
 - 默认程序：`xdg.mimeApps`（浏览器 Zen、PDF Sioyek、图片 swayimg、音视频 mpv、压缩包 File Roller、磁力 qBittorrent、目录 Nautilus、Markdown Typora）
 
 ## 应用
@@ -233,7 +239,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - 通信：Telegram，QQ / WeChat（Flatpak），KDE Connect，LocalSend
 - 下载：qBittorrent（磁力/种子默认）
 - 文档：OnlyOffice、Typora、Sioyek
-- 图像：Loupe、swayimg、Upscayl、swappy
+- 图像：Loupe、swayimg、Upscayl、satty
 - 系统：Mission Center、btop、fastfetch、pavucontrol、ddcutil、brightnessctl、libqalculate、hyprpicker、ydotool
 - 文件：trash-cli、ouch、p7zip、unar/unzip、exfatprogs、fd、ripgrep、fzf、bat、jq
 
@@ -259,6 +265,15 @@ sudo nixos-rebuild switch --flake ~/nixos-config#nixos
 ```
 
 `nh` 的 `flake` 指向 `~/nixos-config`（见 `home/misc.nix`），换目录要同步改。
+
+### 用 disko 装机/重装
+
+**会清空目标盘**；已有系统切配置不需要跑这个。
+
+```bash
+sudo nix run github:nix-community/disko -- --mode destroy,format,mount --flake .#nixos
+sudo nixos-install --flake .#nixos
+```
 
 ### 日常更新
 
@@ -293,7 +308,7 @@ nix fmt
 
 ## 移植说明
 
-1. 硬件：`hardware.nix` 的 UUID 换成本机的（`nixos-generate-config --show-hardware-config`）；GPU、挂载点、快照分别在 `gpu.nix`、`mounts.nix`、`storage.nix` 调整。`~/Music` 要是独立子卷，Snapper 才能快照；`~/.cache` 子卷要手工建（见上文「`~/.cache` 子卷」）。
+1. 分区/挂载：改 `hosts/desktop/disko.nix`（`device`、`label`、分区大小、子卷与挂载选项）。设备路径走 `/dev/disk/by-partlabel/<label>`，四个分区名是 `ESP`/`root`/`Game`/`Music`；换盘时保持 `label` 与实际 PARTLABEL 一致即可，也可以把 `label` 换成 `uuid = "<PARTUUID>"`。`hardware.nix` 只保留内核模块/CPU 微码，重新生成时别把 `fileSystems` 带回来；`mounts.nix` 只剩 `~/.cache` 的 tmpfiles；Snapper/autoScrub 在 `storage.nix`。`~/Music` 要是独立子卷，Snapper 才能快照；`~/.cache` 由 disko 建，手工补法见上文「`~/.cache` 子卷」。
 2. 用户名：在 `flake.nix` 顶部的 `let username` 定义一次，通过 `specialArgs` / `extraSpecialArgs` 传给所有 NixOS 与 Home Manager 模块，目录路径都由它派生。仍与用户名绑定的只剩：sops 密文里的 `mopht-passwd` 键名、git 邮箱、`.sops.yaml` 的 age key 名。
 3. 密钥：`nh os switch` 会卡在 `sops-install-secrets`。删掉 `system/sops.nix` 里的两个 secret 和 `hashedPasswordFile`（登录后自己 `passwd`，mpv 的 `blacklist_path` 相应去掉），或者把自己的 age 公钥加进 `.sops.yaml` 再 `sops updatekeys`（之后能解密你所有 secret）。
 4. Hyprland 配置要 clone 到 `~/.config/hypr`，否则没键位；`~/.config/caelestia` 由 Home Manager 生成。

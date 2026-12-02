@@ -101,7 +101,17 @@
     ddcutil
     brightnessctl
     libqalculate
-    swappy
+    grim
+    slurp
+    satty
+    (writeShellScriptBin "screenshot-region" ''
+      set -euo pipefail
+      region="$(${slurp}/bin/slurp)" || exit 0
+      ${grim}/bin/grim -g "$region" - | ${satty}/bin/satty --filename -
+    '')
+    (writeShellScriptBin "screenshot-full" ''
+      ${grim}/bin/grim - | ${satty}/bin/satty --filename -
+    '')
     libcava
 
     ffmpeg

@@ -1,10 +1,10 @@
-# 声明式分区（disko）。设备与 PARTUUID 与当前安装一致：
-# 切换到这份配置不会重新分区，只是由 disko 生成 fileSystems；
-# 真正装机/重装时才执行 disko（会 destroy + format）。
+# 声明式分区（disko）。设备与当前安装一致，切换配置不会重新分区，
+# 只是由 disko 生成 fileSystems；真正装机/重装时才执行 disko（会 destroy + format）。
 #
-# 为什么显式写 uuid：disko 在分区没有 uuid 时默认用
-# /dev/disk/by-partlabel/<label>，而现有分区基本没有 PARTLABEL。
-# 也可以改用 label（需要先用 sgdisk 给现有分区补名字），见提交说明。
+# 设备路径用 /dev/disk/by-partlabel/<label>，所以每个分区都声明了 label
+# （ESP/root/Game/Music），现有分区也已经用 sgdisk -c 打过同名标签。
+# 换盘时保持 label 与实际 PARTLABEL 一致即可；想固定 UUID 也可以把 label
+# 换成 uuid = "<PARTUUID>"。
 { username, ... }:
 
 let
