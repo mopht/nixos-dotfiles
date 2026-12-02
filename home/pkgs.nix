@@ -97,7 +97,6 @@
     llvmPackages.libcxxClang
 
     exfatprogs
-    blueman
     ddcutil
     brightnessctl
     libqalculate

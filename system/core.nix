@@ -72,7 +72,7 @@
       "video"
       "render"
       "i2c"
-      "uinput"
+      "ydotool"
     ];
   };
 }

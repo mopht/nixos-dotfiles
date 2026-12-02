@@ -17,6 +17,11 @@
     ../../system/hardware/gaming.nix
   ];
 
+  programs.ydotool.enable = true;
+  services.udev.extraRules = ''
+    SUBSYSTEM=="misc", KERNEL=="uinput", GROUP="ydotool", MODE="0660", OPTIONS+="static_node=uinput"
+  '';
+
   zramSwap = {
     enable = true;
     memoryPercent = 50;

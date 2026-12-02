@@ -22,7 +22,10 @@
     "sd_mod"
   ];
   boot.initrd.kernelModules = [ ];
-  boot.kernelModules = [ "kvm-intel" ];
+  boot.kernelModules = [
+    "kvm-intel"
+    "uinput"
+  ];
   boot.extraModulePackages = [ ];
 
   # 分区与挂载点由 hosts/desktop/disko.nix 声明（disko），这里不再写 fileSystems。
