@@ -75,6 +75,24 @@
     };
   };
 
+  programs.ghostty = {
+    enable = true;
+
+    settings = {
+      theme = "Catppuccin Frappe";
+      font-family = "Maple Mono NF CN";
+      font-size = 17;
+      background-opacity = 0.45;
+      background-blur = true;
+      window-padding-x = 22;
+      window-padding-y = 22;
+      cursor-style = "bar";
+      adjust-cell-height = 7;
+      window-decoration = false;
+      confirm-close-surface = false;
+    };
+  };
+
   programs.git = {
     enable = true;
     settings.user = {

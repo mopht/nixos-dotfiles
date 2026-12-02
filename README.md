@@ -14,7 +14,7 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 | GPU 控制 | LACT（Intel Arc） |
 | 桌面环境 | Hyprland（Wayland） |
 | Shell | Nushell（默认）；Fish 备用；Carapace 补全；Starship 提示符 |
-| 终端 | Kitty |
+| 终端 | Kitty / Ghostty |
 | 编辑器 | Neovim / Neovide / Helix |
 | 浏览器 | Zen Browser |
 | 输入法 | Fcitx5 + Rime（雾凇拼音） |
@@ -32,7 +32,7 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 - 内核：`linuxPackages_zen`
 - 引导：systemd-boot，超时 1s，保留 10 个启动项，禁止编辑内核参数，带 memtest86；开启 Automatic Boot Assessment（`bootCounting`，新代际 3 次尝试，起不来自动回退）
 - machine-id：内核参数 `systemd.machine_id=firmware`（见「系统维护」）
-- 交换：仅 zram（内存 25%，zstd），`vm.swappiness = 180`、`vm.page-cluster = 0`
+- 交换：仅 zram（内存 50%，zstd），`vm.swappiness = 180`、`vm.page-cluster = 0`
 - 根文件系统：Btrfs，`compress=zstd`、`noatime`、`discard=async`；分区与挂载点由 `hosts/desktop/disko.nix` 声明
 - `/tmp`：tmpfs，上限 4G
 
@@ -109,7 +109,7 @@ sudo btrfs subvolume create <@home 挂载点>/@cache
     │   ├── fcitx5/                        # profile、default.custom.yaml
     │   └── theme.nix                      # GTK/Qt 主题、光标、暗色、字体回退
     ├── shell/
-    │   ├── default.nix                    # Nushell、Fish、Carapace、Kitty、Zoxide、Eza、Starship、direnv、git
+    │   ├── default.nix                    # Nushell、Fish、Carapace、Kitty、Ghostty、Zoxide、Eza、Starship、direnv、git
     │   └── starship.toml
     └── apps/
         ├── browser.nix                    # Zen Browser、ff2mpv
@@ -172,7 +172,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - 输入法：Fcitx5 + Rime 雾凇拼音（`rime-ice`），profile 与 `default.custom.yaml` 由 Home Manager 管理
 - 主题：adw-gtk3-dark（dconf `prefer-dark`）、qtengine + Darkly、Papirus-Dark、Bibata-Modern-Classic 24px
 - 字体：Maple Mono NF CN / Cascadia Code，Source Han Sans / Noto Sans CJK，Noto Color Emoji；`fontconfig.defaultFonts` 固定中文/等宽/emoji 回退顺序
-- 终端：Kitty，背景 0.45，字号 17，行高 +7px，光标 beam + trail，默认 Nushell
+- 终端：Kitty（背景 0.45、字号 17、行高 +7px、beam 光标）与 Ghostty（Catppuccin Frappe、Maple Mono NF CN 17、透明度 0.45、背景模糊、无窗口装饰）；默认终端仍是 Kitty（`~/.config/hypr/variables.lua` 的 `terminal`），shell 默认为 Nushell
 - 文件：Yazi（TUI，`y` 退出后回到当前目录，`yazi` 直接启动；catppuccin-frappe 风格的文件类型高亮），Superfile 保留
 - 夜间：hyprsunset（`services.hyprsunset`），07:00 恢复（identity）、18:30 降到 3500K
 - 截图：`grim` + `slurp` → `satty`；`Print` 全屏、`SUPER+SHIFT+S` 选区（不再走 caelestia 内置的 swappy 流程）
