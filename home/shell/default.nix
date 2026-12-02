@@ -95,9 +95,9 @@
 
   programs.git = {
     enable = true;
-    settings.user = {
-      name = username;
-      email = "mopht@proton.me";
+    settings = {
+      user.name = username;
+      include.path = "/run/secrets/git-email";
     };
   };
 }

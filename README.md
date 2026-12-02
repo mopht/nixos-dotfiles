@@ -303,14 +303,15 @@ nix fmt
 - 密文在 `secrets/secrets.yaml`，Age 加密，recipients 为 `mopht_age` 与 `mopht_ssh`
 - `mopht-passwd`：`hashedPasswordFile`，`neededForUsers`
 - `danmaku-filter`：mpv 弹幕过滤表，owner 为 `mopht`，`mode = 0400`，路径 `/run/secrets/danmaku-filter`
+- `git-email`：git 提交邮箱，内容是 `[user] email` 片段，owner 为 `mopht`，`mode = 0400`；Home Manager 用 `programs.git.settings.include.path` 引入 `/run/secrets/git-email`，邮箱不再写进配置文件
 - 编辑：`sops secrets/secrets.yaml`（默认读 `~/.config/sops/age/keys.txt`）
 - sops-nix 开机时用 `/var/lib/sops-nix/key.txt` 解密；两个 key 都是 recipient，换机前都要备份
 
 ## 移植说明
 
 1. 分区/挂载：改 `hosts/desktop/disko.nix`（`device`、`label`、分区大小、子卷与挂载选项）。设备路径走 `/dev/disk/by-partlabel/<label>`，四个分区名是 `ESP`/`root`/`Game`/`Music`；换盘时保持 `label` 与实际 PARTLABEL 一致即可，也可以把 `label` 换成 `uuid = "<PARTUUID>"`。`hardware.nix` 只保留内核模块/CPU 微码，重新生成时别把 `fileSystems` 带回来；`mounts.nix` 只剩 `~/.cache` 的 tmpfiles；Snapper/autoScrub 在 `storage.nix`。`~/Music` 要是独立子卷，Snapper 才能快照；`~/.cache` 由 disko 建，手工补法见上文「`~/.cache` 子卷」。
-2. 用户名：在 `flake.nix` 顶部的 `let username` 定义一次，通过 `specialArgs` / `extraSpecialArgs` 传给所有 NixOS 与 Home Manager 模块，目录路径都由它派生。仍与用户名绑定的只剩：sops 密文里的 `mopht-passwd` 键名、git 邮箱、`.sops.yaml` 的 age key 名。
-3. 密钥：`nh os switch` 会卡在 `sops-install-secrets`。删掉 `system/sops.nix` 里的两个 secret 和 `hashedPasswordFile`（登录后自己 `passwd`，mpv 的 `blacklist_path` 相应去掉），或者把自己的 age 公钥加进 `.sops.yaml` 再 `sops updatekeys`（之后能解密你所有 secret）。
+2. 用户名：在 `flake.nix` 顶部的 `let username` 定义一次，通过 `specialArgs` / `extraSpecialArgs` 传给所有 NixOS 与 Home Manager 模块，目录路径都由它派生。仍与用户名绑定的只剩：sops 密文里的 `mopht-passwd` 键名、`.sops.yaml` 的 age key 名（git 邮箱在 sops 的 `git-email` 里）。
+3. 密钥：`nh os switch` 会卡在 `sops-install-secrets`。删掉 `system/sops.nix` 里的三个 secret（`mopht-passwd`、`danmaku-filter`、`git-email`）和 `hashedPasswordFile`（登录后自己 `passwd`，mpv 的 `blacklist_path` 与 `home/shell/default.nix` 的 `include.path` 相应去掉），或者把自己的 age 公钥加进 `.sops.yaml` 再 `sops updatekeys`（之后能解密你所有 secret）。
 4. Hyprland 配置要 clone 到 `~/.config/hypr`，否则没键位；`~/.config/caelestia` 由 Home Manager 生成。
 5. 个人项：`xdg.mimeApps`、防火墙端口、`home/apps/*` 的软件列表按需增删。
 
