@@ -34,6 +34,11 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -45,6 +50,7 @@
       moonbit-overlay,
       nix-flatpak,
       sops-nix,
+      disko,
       ...
     }:
     let
@@ -66,6 +72,8 @@
           ./hosts/desktop
 
           sops-nix.nixosModules.sops
+
+          disko.nixosModules.disko
 
           nix-index-database.nixosModules.nix-index
           {

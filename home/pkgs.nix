@@ -16,6 +16,7 @@
     fastfetch
     yt-dlp
     gobject-introspection
+    deepseek-harness
 
     quickshell
 

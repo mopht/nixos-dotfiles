@@ -3,6 +3,7 @@
 {
   imports = [
     ./hardware.nix
+    ./disko.nix
     ./gpu.nix
     ./mounts.nix
     ./storage.nix
@@ -33,18 +34,9 @@
   boot.loader.systemd-boot.editor = false;
   boot.kernelPackages = pkgs.linuxPackages_zen;
 
-  system.etc.overlay.enable = true;
-  system.etc.overlay.mutable = false;
-  services.userborn.enable = true;
-
   hardware.i2c.enable = true;
 
   boot.kernel.sysctl."vm.swappiness" = 180;
-
-  services.udisks2.enable = true;
-  services.gvfs.enable = true;
-  services.fwupd.enable = true;
-  services.smartd.enable = true;
 
   boot.loader.systemd-boot.bootCounting = {
     enable = true;

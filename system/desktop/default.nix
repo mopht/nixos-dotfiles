@@ -9,6 +9,11 @@
   security.polkit.enable = true;
   security.pam.services.greetd.enableGnomeKeyring = true;
 
+  services.udisks2.enable = true;
+  services.gvfs.enable = true;
+  services.fwupd.enable = true;
+  services.smartd.enable = true;
+
   boot.loader.systemd-boot.memtest86.enable = true;
   hardware.enableRedistributableFirmware = true;
 

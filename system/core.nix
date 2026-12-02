@@ -45,6 +45,10 @@
 
   environment.localBinInPath = true;
 
+  system.etc.overlay.enable = true;
+  system.etc.overlay.mutable = false;
+  services.userborn.enable = true;
+
   nix.gc = {
     automatic = true;
     dates = "weekly";
