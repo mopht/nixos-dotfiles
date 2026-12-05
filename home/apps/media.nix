@@ -154,7 +154,7 @@ in
       scrolltime = 15;
       fixtime = 8;
       fontname = "sans-serif";
-      fontsize = 30;
+      fontsize = 32;
       bold = false;
       displayarea = 1;
       outline = 1;

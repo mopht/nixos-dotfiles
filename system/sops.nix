@@ -11,7 +11,7 @@
     defaultSopsFormat = "yaml";
     age.keyFile = "/var/lib/sops-nix/key.txt";
 
-    secrets.mopht-passwd.neededForUsers = true;
+    secrets.user-passwd.neededForUsers = true;
 
     secrets.danmaku-filter = {
       owner = username;
@@ -26,7 +26,7 @@
     };
   };
 
-  users.users.${username}.hashedPasswordFile = config.sops.secrets.mopht-passwd.path;
+  users.users.${username}.hashedPasswordFile = config.sops.secrets.user-passwd.path;
 
   environment.shells = [
     pkgs.nushell

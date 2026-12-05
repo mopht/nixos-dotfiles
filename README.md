@@ -59,7 +59,7 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 
 `~/.cache`、`~/.local/share/Steam`、`~/.local/share/flatpak`、`~/.var`、`~/.config/QQ` 都是独立子卷（`@cache`/`@steam`/`@flatpak`/`@var`/`@qq`），所以 `/home` 的 hourly 快照不会包含它们的内容。disko 配置里已声明，装机时由 disko 创建；已有系统要先建子卷并迁移数据（`btrfs subvolume create` + `cp --reflink=auto`），再 `nh os switch`，否则这些路径会只是空目录。
 
-`systemd.tmpfiles` 会把挂载点改成 `mopht:users`，保证用户可写；挂载失败时靠 `nofail` 兜底成普通目录。
+`systemd.tmpfiles` 会把挂载点改成 `<用户名>:users`，保证用户可写；挂载失败时靠 `nofail` 兜底成普通目录。
 
 ### 快照与校验
 
@@ -158,7 +158,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - 清理：`nh clean` 保留 14 天/10 个用户代, `nix.gc`用于清理系统代
 - 日志：journald 持久化，上限 1G，`journalctl -b -1` 可查上次启动
 - 文档：关掉 NixOS manual 与 nixpkgs 包文档，man 缓存保留；Home Manager 的 man 页关闭
-- Nix：Lix，`trusted-users` 加 `mopht`，`substituters` 加 nix-community 缓存，daemon 用 batch 调度，关闭 dirty 警告
+- Nix：Lix，`trusted-users` 加当前用户，`substituters` 加 nix-community 缓存，daemon 用 batch 调度，关闭 dirty 警告
 - 网络栈：BBR 拥塞控制 + `fq`
 - `comma`：`,` 后接包名即可临时运行（来自 nix-index-database）
 - AppImage 支持 + `nix-ld`：预置一段 GTK/Qt/X11/Vulkan 动态库，外部二进制能直接跑
@@ -166,7 +166,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 
 ## 桌面环境
 
-- Hyprland + UWSM；greetd 开机以 `mopht` 自动登录（`initial_session`），注销后回到 agreety 登录提示
+- Hyprland + UWSM；greetd 开机以当前用户自动登录（`initial_session`），注销后回到 agreety 登录提示
 - `xdg.portal` 以 hyprland + gtk 为主，`NIXOS_OZONE_WL = 1` 让 Electron 走 Wayland
 - Caelestia Shell（Quickshell），配色由 caelestia 生成；24 小时制、摄氏、天气地点 shanwei、壁纸目录 `~/Pictures/Wallpapers`
 - 输入法：Fcitx5 + Rime 雾凇拼音（`rime-ice`），profile 与 `default.custom.yaml` 由 Home Manager 管理
@@ -300,18 +300,18 @@ nix fmt
 
 ## 密钥管理
 
-- 密文在 `secrets/secrets.yaml`，Age 加密，recipients 为 `mopht_age` 与 `mopht_ssh`
-- `mopht-passwd`：`hashedPasswordFile`，`neededForUsers`
-- `danmaku-filter`：mpv 弹幕过滤表，owner 为 `mopht`，`mode = 0400`，路径 `/run/secrets/danmaku-filter`
-- `git-email`：git 提交邮箱，内容是 `[user] email` 片段，owner 为 `mopht`，`mode = 0400`；Home Manager 用 `programs.git.settings.include.path` 引入 `/run/secrets/git-email`，邮箱不再写进配置文件
+- 密文在 `secrets/secrets.yaml`，Age 加密，recipients 为 `user_age` 与 `user_ssh`
+- `user-passwd`：`hashedPasswordFile`，`neededForUsers`
+- `danmaku-filter`：mpv 弹幕过滤表，owner 为当前用户，`mode = 0400`，路径 `/run/secrets/danmaku-filter`
+- `git-email`：git 提交邮箱，内容是 `[user] email` 片段，owner 为当前用户，`mode = 0400`；Home Manager 用 `programs.git.settings.include.path` 引入 `/run/secrets/git-email`，邮箱不再写进配置文件
 - 编辑：`sops secrets/secrets.yaml`（默认读 `~/.config/sops/age/keys.txt`）
 - sops-nix 开机时用 `/var/lib/sops-nix/key.txt` 解密；两个 key 都是 recipient，换机前都要备份
 
 ## 移植说明
 
 1. 分区/挂载：改 `hosts/desktop/disko.nix`（`device`、`label`、分区大小、子卷与挂载选项）。设备路径走 `/dev/disk/by-partlabel/<label>`，四个分区名是 `ESP`/`root`/`Game`/`Music`；换盘时保持 `label` 与实际 PARTLABEL 一致即可，也可以把 `label` 换成 `uuid = "<PARTUUID>"`。`hardware.nix` 只保留内核模块/CPU 微码，重新生成时别把 `fileSystems` 带回来；`mounts.nix` 只剩 `~/.cache` 的 tmpfiles；Snapper/autoScrub 在 `storage.nix`。`~/Music` 要是独立子卷，Snapper 才能快照；`~/.cache`、Steam/Flatpak/QQ 数据由 disko 建，手工补法见上文「独立子卷」。
-2. 用户名：在 `flake.nix` 顶部的 `let username` 定义一次，通过 `specialArgs` / `extraSpecialArgs` 传给所有 NixOS 与 Home Manager 模块，目录路径都由它派生。仍与用户名绑定的只剩：sops 密文里的 `mopht-passwd` 键名、`.sops.yaml` 的 age key 名（git 邮箱在 sops 的 `git-email` 里）。
-3. 密钥：`nh os switch` 会卡在 `sops-install-secrets`。删掉 `system/sops.nix` 里的三个 secret（`mopht-passwd`、`danmaku-filter`、`git-email`）和 `hashedPasswordFile`（登录后自己 `passwd`，mpv 的 `blacklist_path` 与 `home/shell/default.nix` 的 `include.path` 相应去掉），或者把自己的 age 公钥加进 `.sops.yaml` 再 `sops updatekeys`（之后能解密你所有 secret）。
+2. 用户名：在 `flake.nix` 顶部的 `let username` 定义一次，通过 `specialArgs` / `extraSpecialArgs` 传给所有 NixOS 与 Home Manager 模块，目录路径都由它派生（密码 secret 名固定为 `user-passwd`，git 邮箱在 sops 的 `git-email` 里）。
+3. 密钥：`nh os switch` 会卡在 `sops-install-secrets`。删掉 `system/sops.nix` 里的三个 secret（`user-passwd`、`danmaku-filter`、`git-email`）和 `hashedPasswordFile`（登录后自己 `passwd`，mpv 的 `blacklist_path` 与 `home/shell/default.nix` 的 `include.path` 相应去掉），或者把自己的 age 公钥加进 `.sops.yaml` 再 `sops updatekeys`（之后能解密你所有 secret）。
 4. Hyprland 配置要 clone 到 `~/.config/hypr`，否则没键位；`~/.config/caelestia` 由 Home Manager 生成。
 5. 个人项：`xdg.mimeApps`、防火墙端口、`home/apps/*` 的软件列表按需增删。
 
