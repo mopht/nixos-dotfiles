@@ -166,7 +166,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 
 ## 桌面环境
 
-- Hyprland + UWSM；greetd 开机以当前用户自动登录（`initial_session`），注销后回到 agreety 登录提示
+- Hyprland + UWSM；greetd 开机以当前用户自动登录（`initial_session`），进桌面时由caelestia lock锁定，注销后回到 agreety 登录提示
 - `xdg.portal` 以 hyprland + gtk 为主，`NIXOS_OZONE_WL = 1` 让 Electron 走 Wayland
 - Caelestia Shell（Quickshell），配色由 caelestia 生成；24 小时制、摄氏、天气地点 shanwei、壁纸目录 `~/Pictures/Wallpapers`
 - 输入法：Fcitx5 + Rime 雾凇拼音（`rime-ice`），profile 与 `default.custom.yaml` 由 Home Manager 管理
