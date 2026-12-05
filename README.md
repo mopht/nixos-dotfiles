@@ -38,7 +38,7 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 
 ### 分区
 
-分区与挂载点由 `hosts/desktop/disko.nix` 里的 disko 配置声明，设备路径用 PARTLABEL（`/dev/disk/by-partlabel/...`）：配置里给每个分区声明了 `label`（`ESP`/`root`/`Game`/`Music`），现有分区也已经用 `sgdisk -c` 打上同名标签。切换这份配置**不会重新分区**，只是由 disko 生成 `fileSystems`；真正装机/重装时才执行 disko。
+分区与挂载点由 `hosts/desktop/disko.nix` 里的 disko 配置声明，设备路径用 PARTLABEL（`/dev/disk/by-partlabel/...`）：配置里给每个分区声明了 `label`（`ESP`/`root`/`Game`/`Music`）。切换这份配置**不会重新分区**，只是由 disko 生成 `fileSystems`；真正装机/重装时才执行 disko。
 
 | 挂载点 | 类型 | 说明 |
 |--------|------|------|
