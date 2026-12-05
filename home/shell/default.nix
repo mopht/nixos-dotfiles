@@ -56,6 +56,14 @@
     options = [ "--cmd cd" ];
   };
 
+  programs.atuin = {
+    enable = true;
+    settings = {
+      auto_sync = false;
+      update_check = false;
+    };
+  };
+
   programs.kitty = {
     enable = true;
 
@@ -75,22 +83,9 @@
     };
   };
 
-  programs.ghostty = {
+  programs.difftastic = {
     enable = true;
-
-    settings = {
-      theme = "Catppuccin Frappe";
-      font-family = "Maple Mono NF CN";
-      font-size = 17;
-      background-opacity = 0.45;
-      background-blur = true;
-      window-padding-x = 22;
-      window-padding-y = 22;
-      cursor-style = "bar";
-      adjust-cell-height = 7;
-      window-decoration = false;
-      confirm-close-surface = false;
-    };
+    git.enable = true;
   };
 
   programs.git = {
@@ -98,6 +93,11 @@
     settings = {
       user.name = username;
       include.path = "/run/secrets/git-email";
+      init.defaultBranch = "main";
+      pull.rebase = true;
+      rebase.autoStash = true;
+      rerere.enable = true;
+      merge.conflictStyle = "zdiff3";
     };
   };
 }

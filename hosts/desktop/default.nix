@@ -30,6 +30,9 @@
 
   boot.kernel.sysctl = {
     "vm.page-cluster" = 0;
+    "vm.swappiness" = 180;
+    "vm.watermark_boost_factor" = 0;
+    "vm.watermark_scale_factor" = 125;
   };
 
   boot.loader.systemd-boot.enable = true;
@@ -40,8 +43,6 @@
   boot.kernelPackages = pkgs.linuxPackages_zen;
 
   hardware.i2c.enable = true;
-
-  boot.kernel.sysctl."vm.swappiness" = 180;
 
   boot.loader.systemd-boot.bootCounting = {
     enable = true;

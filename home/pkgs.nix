@@ -23,7 +23,6 @@
 
     antigravity-cli
     typora
-    loupe
     swayimg
     upscayl
     nautilus

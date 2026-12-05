@@ -25,6 +25,7 @@
   nix.registry.nixpkgs.flake = inputs.nixpkgs;
   nix.settings.warn-dirty = false;
   nix.daemonCPUSchedPolicy = "batch";
+  nix.daemonIOSchedClass = "idle";
   nix.package = pkgs.lix;
 
   nix.optimise = {
@@ -56,6 +57,8 @@
   system.etc.overlay.enable = true;
   system.etc.overlay.mutable = false;
   services.userborn.enable = true;
+
+  security.sudo.extraConfig = "Defaults timestamp_timeout=15";
 
   services.journald.settings.Journal = {
     Storage = "persistent";

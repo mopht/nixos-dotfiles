@@ -14,11 +14,11 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 | GPU 控制 | LACT（Intel Arc） |
 | 桌面环境 | Hyprland（Wayland） |
 | Shell | Nushell（默认）；Fish 备用；Carapace 补全；Starship 提示符 |
-| 终端 | Kitty / Ghostty |
+| 终端 | Kitty |
 | 编辑器 | Neovim / Neovide / Helix |
 | 浏览器 | Zen Browser |
 | 输入法 | Fcitx5 + Rime（雾凇拼音） |
-| 文件管理 | Nautilus / Yazi、Superfile（TUI） |
+| 文件管理 | Nautilus / Yazi |
 | 媒体播放 | mpv（Anime4K）/ MPD + rmpc |
 | 登录 | greetd + UWSM |
 | 代理 | Clash Verge Rev |
@@ -109,12 +109,12 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
     │   ├── fcitx5/                        # profile、default.custom.yaml
     │   └── theme.nix                      # GTK/Qt 主题、光标、暗色、字体回退
     ├── shell/
-    │   ├── default.nix                    # Nushell、Fish、Carapace、Kitty、Ghostty、Zoxide、Eza、Starship、direnv、git
+    │   ├── default.nix                    # Nushell、Fish、Carapace、Kitty、Zoxide、Eza、Starship、direnv、git
     │   └── starship.toml
     └── apps/
         ├── browser.nix                    # Zen Browser、ff2mpv
         ├── editor.nix                     # Helix、Lazygit
-        ├── file-manager.nix               # Yazi、Superfile
+        ├── file-manager.nix               # Yazi
         └── media.nix                      # mpv、OBS、rmpc、swayimg
 ```
 
@@ -172,8 +172,8 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - 输入法：Fcitx5 + Rime 雾凇拼音（`rime-ice`），profile 与 `default.custom.yaml` 由 Home Manager 管理
 - 主题：adw-gtk3-dark（dconf `prefer-dark`）、qtengine + Darkly、Papirus-Dark、Bibata-Modern-Classic 24px
 - 字体：Maple Mono NF CN / Cascadia Code，Source Han Sans / Noto Sans CJK，Noto Color Emoji；`fontconfig.defaultFonts` 固定中文/等宽/emoji 回退顺序
-- 终端：Kitty（背景 0.45、字号 17、行高 +7px、beam 光标）与 Ghostty（Catppuccin Frappe、Maple Mono NF CN 17、透明度 0.45、背景模糊、无窗口装饰）；默认终端仍是 Kitty（`~/.config/hypr/variables.lua` 的 `terminal`），shell 默认为 Nushell
-- 文件：Yazi（TUI，`y` 退出后回到当前目录，`yazi` 直接启动；catppuccin-frappe 风格的文件类型高亮），Superfile 保留
+- 终端：Kitty（背景 0.45、字号 17、行高 +7px、beam 光标），shell 默认为 Nushell
+- 文件：Yazi（TUI，`y` 退出后回到当前目录，`yazi` 直接启动；catppuccin-frappe 风格的文件类型高亮）
 - 夜间：hyprsunset（`services.hyprsunset`），07:00 恢复（identity）、18:30 降到 3500K
 - 截图：`grim` + `slurp` → `satty`；`Print` 全屏、`SUPER+SHIFT+S` 选区（不再走 caelestia 内置的 swappy 流程）
 - 默认程序：`xdg.mimeApps`（浏览器 Zen、PDF Sioyek、图片 swayimg、音视频 mpv、压缩包 File Roller、磁力 qBittorrent、目录 Nautilus、Markdown Typora）
@@ -199,7 +199,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
   - 插件：uosc、thumbfast、quality-menu、playlistmanager、mpris、evafast、memo、smartskip、reload
 - OBS：VA-API 编码 + wlrobs、背景移除、PipeWire 音频采集
 - swayimg：Lua 配置，画廊 `g`、幻灯片 `s`，`h`/`l` 切图，`Delete` 进回收站
-- Loupe、EasyEffects、Nautilus（file-roller、ffmpegthumbnailer）
+- EasyEffects、Nautilus（file-roller、ffmpegthumbnailer）
 - Spotify：Flatpak
 
 ### 游戏
@@ -243,7 +243,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - 通信：Telegram，QQ / WeChat（Flatpak），KDE Connect，LocalSend
 - 下载：qBittorrent（磁力/种子默认）
 - 文档：OnlyOffice、Typora、Sioyek
-- 图像：Loupe、swayimg、Upscayl、satty
+- 图像：swayimg、Upscayl、satty
 - 系统：Mission Center、btop、fastfetch、pavucontrol、ddcutil、brightnessctl、libqalculate、hyprpicker、ydotool
 - 文件：trash-cli、ouch、p7zip、unar/unzip、exfatprogs、fd、ripgrep、fzf、bat、jq
 
