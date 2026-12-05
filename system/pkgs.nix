@@ -69,8 +69,5 @@
     pipewire
     git
     wget
-    gcc
-    gdb
-    cmake
   ];
 }

@@ -66,6 +66,20 @@
           self.nixosConfigurations.nixos.config.home-manager.users.${username}.home.activationPackage;
       };
 
+      devShells.x86_64-linux.default = nixpkgs.legacyPackages.x86_64-linux.mkShell {
+        packages = with nixpkgs.legacyPackages.x86_64-linux; [
+          nixd
+          nixfmt-tree
+          deadnix
+          statix
+          sops
+          age
+          nh
+          nix-tree
+          lua-language-server
+        ];
+      };
+
       nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs username; };
         modules = [

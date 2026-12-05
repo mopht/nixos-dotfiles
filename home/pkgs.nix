@@ -38,28 +38,9 @@
     neovide
     tree-sitter
 
-    haskellPackages.ghc
-    haskellPackages.cabal-install
-    haskellPackages.cabal2nix
-    haskellPackages.haskell-language-server
     tree-sitter-grammars.tree-sitter-koka
-    rust-analyzer
-    mitscheme
-    akkuPackages.scheme-langserver
-    guile-lsp-server
-    guile
     nixd
-    koka
-    idris2
-    idris2Packages.idris2Lsp
-    typescript-language-server
-    spago-legacy
     lua-language-server
-    moonbit-bin.latest
-
-    bun
-    esbuild
-    nodejs
 
     cascadia-code
     source-han-sans
@@ -89,12 +70,6 @@
     unar
     gh
     bat
-    cargo
-    rustc
-    llvmPackages.clang-tools
-    llvmPackages.libcxx
-    llvmPackages.libcxxStdenv
-    llvmPackages.libcxxClang
 
     exfatprogs
     ddcutil

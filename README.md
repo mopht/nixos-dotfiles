@@ -70,7 +70,7 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 
 ```
 .
-├── flake.nix                              # 入口，定义 inputs、outputs、checks、formatter
+├── flake.nix                              # 入口，定义 inputs、outputs、checks、devShells、formatter
 ├── flake.lock
 ├── .gitignore                             # result / result-* / *.hm-bak / .direnv
 ├── .sops.yaml                             # sops 加密规则与公钥
@@ -137,7 +137,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 
 除 `nix-flatpak` 外，其余输入都 `follows` 本仓库的 nixpkgs；`zen-browser` 另外 follows `home-manager`。
 
-输出：`nixosConfigurations.nixos`（主机名 `nixos`），外加 `checks`（系统 toplevel 与 Home Manager activation）和 `formatter`（nixfmt-tree）。
+输出：`nixosConfigurations.nixos`（主机名 `nixos`），外加 `checks`（系统 toplevel 与 Home Manager activation）、`devShells.default`（维护本仓库）和 `formatter`（nixfmt-tree）。各语言工具链不在本仓库，在 `~/Project/<语言>/flake.nix`。
 
 ## 系统维护
 
@@ -162,7 +162,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - 网络栈：BBR 拥塞控制 + `fq`
 - `comma`：`,` 后接包名即可临时运行（来自 nix-index-database）
 - AppImage 支持 + `nix-ld`：预置一段 GTK/Qt/X11/Vulkan 动态库，外部二进制能直接跑
-- 系统包：`gcc`/`gdb`/`cmake`、`git`/`wget`、`pipewire`、`material-symbols`、`Papirus` 图标
+- 系统包：`git`/`wget`、`pipewire`、`material-symbols`、`Papirus` 图标；语言工具链在 devShell 里，不占系统闭包
 
 ## 桌面环境
 
@@ -213,25 +213,29 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 
 ### 开发
 
-| 语言 | 工具 |
+语言工具链不再装进 Home Manager，也不放在本仓库：每个语言目录 `~/Project/<语言>/` 有自己的 `flake.nix`，目录里的 `.envrc` 直接 `use flake`。`nixos-config` 只保留 `devShells.default` 用来维护仓库本身。
+
+| 语言 | 工具 / flake |
 |------|------|
-| Rust | rustc, cargo, rust-analyzer |
-| Haskell | GHC, cabal-install, HLS, cabal2nix |
-| C/C++ | GCC, clang-tools, libc++（含 stdenv/clang）, CMake, GDB |
-| JS/TS | Node.js, Bun, esbuild, typescript-language-server |
-| Nix | nixd（`nix fmt` 用 nixfmt-tree） |
-| MoonBit | moonbit-bin（overlay） |
-| Koka | koka, tree-sitter-koka |
-| Idris 2 | idris2, idris2Lsp |
-| Scheme | MIT/GNU Scheme, Guile, scheme-langserver, guile-lsp-server |
-| Lua | lua-language-server |
-| PureScript | spago-legacy |
-| Python | python3（pillow, pillow-heif, rawpy, pyvips, pyzmq, python-pptx） |
+| Rust | rustc, cargo, rust-analyzer（`~/Project/rust`） |
+| Haskell | GHC, cabal-install, HLS, cabal2nix（`~/Project/haskell`） |
+| C/C++ | GCC, clang-tools, libc++（含 libcxxClang）, CMake, GDB, Ninja（`~/Project/cpp`） |
+| JS/TS | Node.js, Bun, esbuild, typescript-language-server（`~/Project/js`、`tspp`、`sena_music`） |
+| Nix | nixd（`nix fmt` 用 nixfmt-tree）（`~/nixos-config#default`） |
+| MoonBit | moonbit-bin（overlay，`~/Project/moonbit`） |
+| Koka | koka, tree-sitter-koka（`~/Project/koka`） |
+| Idris 2 | idris2, idris2Lsp（`~/Project/idris2`） |
+| Scheme | MIT/GNU Scheme, Guile, scheme-langserver, guile-lsp-server（`~/Project/scheme`） |
+| Lua | lua-language-server（仍在 Home Manager） |
+| PureScript | purescript, spago-legacy（`~/Project/purescript`） |
+| Prolog | swi-prolog（`~/Project/prolog`） |
+| C# | dotnet-sdk（`~/Project/tre`） |
+| Python | python3（pillow, pillow-heif, rawpy, pyvips, pyzmq, python-pptx），仍在 Home Manager |
 
 - 默认编辑器：Neovim/Neovide（`$EDITOR`/`$VISUAL`）
 - Helix：`mtheme`（继承 everforest_dark），相对行号，`j.k` 退出插入，`Ctrl+hjkl` 切窗口
 - Lazygit、gh、Typora、sioyek、tree-sitter
-- direnv + nix-direnv，进目录激活 Flake 环境并建 GC root
+- direnv + nix-direnv：各语言目录的 `.envrc` 用本地 flake 建 GC root；根目录 `.envrc` 兜底用 `~/nixos-config#default`。也可以手动在目录里 `nix develop`
 - clangd：C17 / C++26（libc++），配置写在 `~/.config/clangd/config.yaml`
 
 ### 其他工具
@@ -291,6 +295,22 @@ nix flake check
 新增文件要 `git add`，否则 flake 看不到。
 
 `bootCounting` 开着时，起不来的新代际会被自动跳过（3 次尝试）；要立即回退仍用 `nh os rollback`。
+
+### 开发环境
+
+```bash
+cd ~/Project/haskell
+direnv allow          # 每个语言目录一次；之后子目录继承
+
+# 进入目录后可以直接用本地 devShell
+nix develop
+
+# 维护 nixos-config 本身时
+cd ~/nixos-config
+nix develop           # devShells.default
+```
+
+每个语言目录有自己的 `flake.nix`；自带 flake 的项目（`haskell/tls`、`echoserver`、`lensstart`）在自己的 `.envrc` 里 `use flake`，优先于语言目录的 flake。
 
 ### 格式化
 
