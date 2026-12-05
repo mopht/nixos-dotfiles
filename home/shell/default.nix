@@ -56,14 +56,6 @@
     options = [ "--cmd cd" ];
   };
 
-  programs.atuin = {
-    enable = true;
-    settings = {
-      auto_sync = false;
-      update_check = false;
-    };
-  };
-
   programs.kitty = {
     enable = true;
 

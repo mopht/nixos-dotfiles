@@ -1,6 +1,22 @@
-{ ... }:
+{ config, lib, ... }:
 
 {
+  # Caelestia 原生用户模板：scheme 变化时由 caelestia 展开到 state 下
+  home.file.".config/caelestia/templates/yazi-flavor.toml".source = ./caelestia-yazi-theme.toml;
+
+  # flavor.toml 指向 Caelestia 生成的文件，不随 Home Manager 代际固定
+  home.file.".config/yazi/flavors/caelestia.yazi/flavor.toml".source =
+    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.local/state/caelestia/theme/yazi-flavor.toml";
+
+  # Caelestia 还没生成主题时，给 Yazi 一个空 flavor 兜底
+  home.activation.yazi-caelestia-theme = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    flavor="$HOME/.local/state/caelestia/theme/yazi-flavor.toml"
+    if [ ! -e "$flavor" ]; then
+      mkdir -p "$(dirname "$flavor")"
+      : > "$flavor"
+    fi
+  '';
+
   programs.yazi = {
     enable = true;
     shellWrapperName = "y";
@@ -13,10 +29,10 @@
         show_symlink = true;
         sort_by = "natural";
         sort_dir_first = true;
-        linemode = "mtime";
+        linemode = "size";
         ratio = [
           1
-          3
+          4
           4
         ];
         scrolloff = 5;
@@ -27,6 +43,11 @@
         image_filter = "catmull-rom";
         image_quality = 90;
       };
+    };
+
+    plugins.joshuto-border = {
+      package = ./yazi-plugins/joshuto-border.yazi;
+      setup = true;
     };
 
     # 默认 arrow next/prev 会绕回；改用 offset 步进，到首尾停住
@@ -55,60 +76,69 @@
       ];
     };
 
-    # catppuccin-frappe 配色，只覆盖文件类型与少量高亮，其余沿用默认主题
+    # 配色由运行时的 Caelestia flavor 提供；这里只保留结构样式
     theme = {
-      mgr = {
-        cwd = {
-          fg = "#babbf1";
-          bold = true;
+      flavor = {
+        dark = "caelestia";
+        light = "caelestia";
+      };
+
+      # 去掉 indicator 的 powerline 圆角
+      indicator.padding = {
+        open = "";
+        close = "";
+      };
+
+      tabs = {
+        sep_inner = {
+          open = "";
+          close = "";
         };
-        find_keyword = {
-          fg = "#303446";
-          bg = "#e5c890";
+        sep_outer = {
+          open = "";
+          close = "";
         };
       };
 
-      filetype.rules = [
-        {
-          mime = "**/image/*";
-          fg = "#81c8be";
-        }
-        {
-          mime = "**/video/*";
-          fg = "#e78284";
-        }
-        {
-          mime = "**/audio/*";
-          fg = "#e5c890";
-        }
-        {
-          mime = "**/application/{pdf,doc,rtf}";
-          fg = "#ef9f76";
-        }
-        {
-          mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}";
-          fg = "#e5c890";
-        }
-        {
-          mime = "vfs/{absent,stale}";
-          fg = "#737994";
-        }
-        {
-          url = "*";
-          is = "orphan";
-          fg = "#e78284";
-        }
-        {
-          url = "*";
-          is = "exec";
-          fg = "#a6d189";
-        }
-        {
-          url = "*/";
-          fg = "#8caaee";
-          bold = true;
-        }
-      ];
+      status = {
+        sep_left = {
+          open = "";
+          close = "";
+        };
+        sep_right = {
+          open = "";
+          close = "";
+        };
+      };
+
+      # 弹窗也统一用直角
+      which.border_set = {
+        as = "plain";
+      };
+      confirm.border_set = {
+        as = "plain";
+      };
+      spot.border_set = {
+        as = "plain";
+      };
+      notify.border_set = {
+        as = "plain";
+      };
+      pick.border_set = {
+        as = "plain";
+      };
+      input.border_set = {
+        as = "plain";
+      };
+      cmp.border_set = {
+        as = "plain";
+      };
+      tasks.border_set = {
+        as = "plain";
+      };
+      help.border_set = {
+        as = "plain";
+      };
     };
   };
 }
