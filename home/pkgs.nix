@@ -7,6 +7,7 @@
     qt6Packages.fcitx5-configtool
     qtengine
     darkly
+    teamspeak6-client
     qbittorrent
     anime4k
     prismlauncher
