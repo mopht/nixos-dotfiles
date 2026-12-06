@@ -164,7 +164,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - GPU：`services.lact` 管理 Intel Arc 的风扇曲线/功耗/频率/监控；只读 `/etc` 下 lactd 无法写 `/etc/lact`，配置改存 `/var/lib/lact/config.yaml`（`LACT_DAEMON_CONFIG_DIR` + `StateDirectory`）
 - 保守启动：`specialisation.conservative`，使用稳定内核、`i915`（`xe.force_probe=!56a1`），并关闭 `scx-loader` 与 LACT；systemd-boot 菜单显示为 `NixOS (conservative)`
 - machine-id：只读 `/etc` 下默认每次启动生成临时 ID，这里用内核参数 `systemd.machine_id=firmware` 固定，否则 journald 会把每次启动当成不同机器
-- 分区：`hosts/desktop/disko.nix` 声明 nvme0n1（ESP + `@`/`@home`/`@cache`）和 sda（`~/Game`、`~/Music`）的 GPT 布局（PARTLABEL）与 Btrfs 子卷；NixOS 只消费 disko 生成的 `fileSystems`，切换配置不会重分现有盘，装机/重装才跑 disko
+- 分区：`hosts/desktop/disko.nix` 声明 nvme0n1（ESP + `@`/`@home`/`@cache`/`@var`/`@atuin`）和 sda（`~/Game`、`~/Music`）的 GPT 布局（PARTLABEL）与 Btrfs 子卷；NixOS 只消费 disko 生成的 `fileSystems`，切换配置不会重分现有盘，装机/重装才跑 disko
 - 启动评估：`bootCounting` 让起不来的新代际连扣 3 次后自动跳过，回退到上一代
 - polkit 代理 + GNOME Keyring：greetd 登录时由 PAM 解锁
 - 剪贴板：cliphist（文本/图片）、wl-clip-persist、wl-clipboard
