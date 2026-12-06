@@ -7,6 +7,7 @@
     ./gpu.nix
     ./mounts.nix
     ./storage.nix
+    ./specialisations.nix
     ../../system/core.nix
     ../../system/pkgs.nix
     ../../system/sops.nix

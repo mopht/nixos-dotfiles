@@ -30,7 +30,7 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 - CPU：Intel，支持 VT-x/KVM（加载 `kvm-intel`）；未配置 libvirt/QEMU；开启 Intel 微码更新
 - GPU：Intel Arc A750（`56a1`），`xe` 驱动，VA-API 硬解，含 32 位
 - 内核：`linuxPackages_zen`
-- 引导：systemd-boot，超时 1s，保留 10 个启动项，禁止编辑内核参数，带 memtest86；开启 Automatic Boot Assessment（`bootCounting`，新代际 3 次尝试，起不来自动回退）
+- 引导：systemd-boot，超时 1s（启动时按住方向键可以进入），保留 10 个启动项，禁止编辑内核参数，带 memtest86；开启 Automatic Boot Assessment（`bootCounting`，新代际 3 次尝试，起不来自动回退）；另有 `specialisation.conservative` 启动项（稳定内核、i915、关闭 scx/LACT）
 - machine-id：内核参数 `systemd.machine_id=firmware`（见「系统维护」）
 - 交换：仅 zram（内存 50%，zstd），`vm.swappiness = 180`、`vm.page-cluster = 0`
 - 根文件系统：Btrfs，`compress=zstd`、`noatime`、`discard=async`；分区与挂载点由 `hosts/desktop/disko.nix` 声明
@@ -91,7 +91,8 @@ Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 
 │       ├── disko.nix                      # 分区/子卷/挂载点（disko，PARTLABEL）
 │       ├── gpu.nix                        # Intel Arc A750：xe、VA-API、32 位、machine-id 内核参数
 │       ├── hardware.nix                   # 内核模块、CPU 微码（分区已移到 disko.nix）
-│       ├── mounts.nix                     # ~/.cache 的 tmpfiles 规则（挂载点由 disko 生成）
+│       ├── mounts.nix                     # ~/.cache/~/.var/@atuin tmpfiles，Steam/Flatpak/QQ 符号链接
+│       ├── specialisations.nix            # conservative 启动项（稳定内核/i915/无 scx/LACT）
 │       └── storage.nix                    # Snapper 与 btrfs autoScrub
 │
 ├── system/
@@ -161,6 +162,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - `upower`、`power-profiles-daemon`：电源与性能档位
 - 调度：`scx-loader` + sched_ext，默认 `scx_lavd`（游戏/交互低延迟），可用 `scxctl` 在线切换
 - GPU：`services.lact` 管理 Intel Arc 的风扇曲线/功耗/频率/监控；只读 `/etc` 下 lactd 无法写 `/etc/lact`，配置改存 `/var/lib/lact/config.yaml`（`LACT_DAEMON_CONFIG_DIR` + `StateDirectory`）
+- 保守启动：`specialisation.conservative`，使用稳定内核、`i915`（`xe.force_probe=!56a1`），并关闭 `scx-loader` 与 LACT；systemd-boot 菜单显示为 `NixOS (conservative)`
 - machine-id：只读 `/etc` 下默认每次启动生成临时 ID，这里用内核参数 `systemd.machine_id=firmware` 固定，否则 journald 会把每次启动当成不同机器
 - 分区：`hosts/desktop/disko.nix` 声明 nvme0n1（ESP + `@`/`@home`/`@cache`）和 sda（`~/Game`、`~/Music`）的 GPT 布局（PARTLABEL）与 Btrfs 子卷；NixOS 只消费 disko 生成的 `fileSystems`，切换配置不会重分现有盘，装机/重装才跑 disko
 - 启动评估：`bootCounting` 让起不来的新代际连扣 3 次后自动跳过，回退到上一代
