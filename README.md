@@ -34,7 +34,7 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 - machine-id：内核参数 `systemd.machine_id=firmware`（见「系统维护」）
 - 交换：仅 zram（内存 50%，zstd），`vm.swappiness = 180`、`vm.page-cluster = 0`
 - 根文件系统：Btrfs，`compress=zstd`、`noatime`、`discard=async`；分区与挂载点由 `hosts/desktop/disko.nix` 声明
-- `/tmp`：tmpfs，上限 4G
+- `/tmp`：tmpfs，上限 50%
 
 ### 分区
 
