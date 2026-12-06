@@ -8,6 +8,12 @@
 
   qt = {
     enable = true;
+    platformTheme = {
+      name = "qtengine";
+      package = pkgs.qtengine;
+    };
+    # style 名称由 Caelestia 写入 ~/.config/qtengine/config.json（Darkly），这里只声明包
+    style.package = pkgs.darkly;
   };
 
   gtk = {
@@ -27,12 +33,10 @@
 
   fonts.fontconfig.defaultFonts = {
     sansSerif = [
-      "Source Han Sans SC"
       "Noto Sans CJK SC"
     ];
     serif = [
       "Noto Serif"
-      "Source Han Serif SC"
       "Noto Serif CJK SC"
     ];
     monospace = [

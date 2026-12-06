@@ -76,7 +76,6 @@
           age
           nh
           nix-tree
-          lua-language-server
         ];
       };
 

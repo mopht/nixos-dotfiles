@@ -29,8 +29,6 @@ in
   fonts.fontconfig.enable = true;
   home.packages = with pkgs; [
     qt6Packages.fcitx5-configtool
-    qtengine
-    darkly
     teamspeak6-client
     qbittorrent
     anime4k
@@ -40,7 +38,6 @@ in
     onlyoffice-desktopeditors
     fastfetch
     yt-dlp
-    gobject-introspection
     deepseek-harness
 
     quickshell
@@ -69,15 +66,12 @@ in
     lua-language-server
 
     cascadia-code
-    source-han-sans
-    source-han-serif
     noto-fonts
     noto-fonts-color-emoji
     noto-fonts-cjk-sans
     noto-fonts-cjk-serif
 
     maple-mono.NF-CN
-    maple-mono.NF
 
     lazyjj
     jujutsu
@@ -115,7 +109,6 @@ in
     (writeShellScriptBin "screenshot-full" ''
       ${grim}/bin/grim - | ${satty}/bin/satty --filename -
     '')
-    libcava
 
     ffmpeg
     mutagen
@@ -146,6 +139,9 @@ in
         GTK_THEME = "Adwaita:dark";
         XCURSOR_THEME = "Bibata-Modern-Classic";
         XCURSOR_SIZE = "24";
+        XMODIFIERS = "@im=fcitx";
+        QT_IM_MODULE = "fcitx";
+        GTK_IM_MODULE = "fcitx";
       };
     };
   };

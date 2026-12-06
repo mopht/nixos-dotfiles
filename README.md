@@ -178,7 +178,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - 网络栈：BBR 拥塞控制 + `fq`，防火墙后端 `nftables`
 - `comma`：`,` 后接包名即可临时运行（来自 nix-index-database）
 - AppImage 支持 + `nix-ld`：预置一段 GTK/Qt/X11/Vulkan 动态库，外部二进制能直接跑
-- 系统包：`git`/`wget`、`pipewire`、`material-symbols`、`Papirus` 图标；语言工具链在 devShell 里，不占系统闭包
+- 系统包：`git`/`wget`、`material-symbols`、`Papirus` 图标；语言工具链在 devShell 里，不占系统闭包
 
 ## 桌面环境
 
@@ -188,7 +188,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - Caelestia Shell（Quickshell），配色由 caelestia 生成；24 小时制、摄氏、天气地点 shanwei、壁纸目录 `~/Pictures/Wallpapers`
 - 输入法：Fcitx5 + Rime 雾凇拼音（`rime-ice`），profile 与 `default.custom.yaml` 由 Home Manager 管理
 - 主题：adw-gtk3-dark（dconf `prefer-dark`）、qtengine + Darkly、Papirus-Dark、Bibata-Modern-Classic 24px
-- 字体：Maple Mono NF CN / Cascadia Code，Source Han Sans / Noto Sans CJK，Source Han Serif / Noto Serif CJK，Noto Color Emoji；`fontconfig.defaultFonts` 固定中文/等宽/emoji 回退顺序
+- 字体：Maple Mono NF CN / Cascadia Code，Noto Sans CJK，Noto Serif / Noto Serif CJK，Noto Color Emoji；`fontconfig.defaultFonts` 固定中文/等宽/emoji 回退顺序
 - 终端：Kitty（背景 0.45、字号 17、行高 +7px、beam 光标），shell 默认为 Nushell
 - 文件：Yazi（Joshuto 风格三栏、外层直角边框、`size` 行模式、透明状态栏；图标用 Caelestia 色板上色；配色走 Caelestia 原生 user template，scheme 变化时 Caelestia 自己展开到 `~/.local/state/caelestia/theme/yazi-flavor.toml`，重启 Yazi 生效）
 - 夜间：hyprsunset（`services.hyprsunset`），07:00 恢复（identity）、18:30 降到 3500K
@@ -365,7 +365,7 @@ nix fmt
 | WeChat | 即时通讯 |
 | Spotify | 音乐 |
 
-`uninstallUnmanaged = true`，没声明的 Flatpak 会被卸掉。所有应用通过全局 override 用 `Adwaita:dark`，光标为 Bibata 24px。
+`uninstallUnmanaged = true`，没声明的 Flatpak 会被卸掉。所有应用通过全局 override 用 `Adwaita:dark`，光标为 Bibata 24px，并传入 Fcitx5 输入法环境变量。
 
 ## 许可
 

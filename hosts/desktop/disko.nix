@@ -116,7 +116,7 @@ in
       type = "gpt";
       partitions = {
         ESP = esp;
-        root = root;
+        inherit root;
       };
     };
   };
