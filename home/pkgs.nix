@@ -125,13 +125,10 @@ in
     ))
   ];
 
+  # 已全部迁入 NixPak（home/apps/nixpak.nix），清空声明以配合 uninstallUnmanaged 自动清理旧 Flatpak；
+  # 确认无需 Flatpak 兜底后，可再彻底移除 nix-flatpak 与 services.flatpak.enable。
   services.flatpak.uninstallUnmanaged = true;
-  services.flatpak.packages = [
-    "com.github.tchx84.Flatseal"
-    "com.qq.QQ"
-    "com.tencent.WeChat"
-    "com.spotify.Client"
-  ];
+  services.flatpak.packages = [ ];
 
   services.flatpak.overrides.settings = {
     global = {

@@ -1,0 +1,262 @@
+{
+  inputs,
+  lib,
+  pkgs,
+  ...
+}:
+
+let
+  mkNixPak = inputs.nixpak.lib.nixpak {
+    inherit lib pkgs;
+  };
+
+  baseGuiModule =
+    { config, sloth, ... }:
+    {
+      etc.sslCertificates.enable = true;
+      locale.enable = true;
+      timeZone.enable = true;
+
+      gpu = {
+        enable = true;
+        provider = "nixos";
+      };
+
+      fonts = {
+        enable = true;
+        fonts = with pkgs; [
+          noto-fonts
+          noto-fonts-cjk-sans
+          noto-fonts-cjk-serif
+          noto-fonts-color-emoji
+          maple-mono.NF-CN
+        ];
+      };
+
+      dbus = {
+        enable = true;
+        policies = {
+          "${config.flatpak.appId}" = "own";
+          "${config.flatpak.appId}.*" = "own";
+          "org.freedesktop.DBus" = "talk";
+          "org.freedesktop.portal.*" = "talk";
+          "org.freedesktop.Notifications" = "talk";
+          "org.kde.StatusNotifierWatcher" = "talk";
+          "ca.desrt.dconf" = "talk";
+        };
+      };
+
+      bubblewrap = {
+        network = true;
+        dieWithParent = true;
+
+        sockets = {
+          wayland = true;
+          pipewire = true;
+          pulse = true;
+        };
+
+        tmpfs = [ "/tmp" ];
+
+        bind = {
+          rw = [
+            # 将 ~/.config、~/.cache、~/.local/share 隔离到 ~/.var/app/<appId> 下
+            [
+              (sloth.mkdir sloth.appConfigDir)
+              sloth.xdgConfigHome
+            ]
+            [
+              (sloth.mkdir sloth.appCacheDir)
+              sloth.xdgCacheHome
+            ]
+            [
+              (sloth.mkdir sloth.appDataDir)
+              sloth.xdgDataHome
+            ]
+            (sloth.concat' sloth.runtimeDir "/dconf")
+            [
+              (sloth.concat' sloth.runtimeDir "/doc/by-app/${config.flatpak.appId}")
+              (sloth.concat' sloth.runtimeDir "/doc")
+            ]
+          ];
+
+          ro = [
+            [
+              "${pkgs.bash}/bin/sh"
+              "/bin/sh"
+            ]
+            (sloth.concat' sloth.xdgConfigHome "/gtk-3.0")
+            (sloth.concat' sloth.xdgConfigHome "/gtk-4.0")
+            (sloth.concat' sloth.xdgConfigHome "/fontconfig")
+            (sloth.concat' sloth.xdgConfigHome "/dconf")
+          ];
+        };
+
+        env = {
+          FONTCONFIG_FILE = "/etc/fonts/fonts.conf";
+          XCURSOR_PATH = "${pkgs.bibata-cursors}/share/icons";
+        };
+      };
+    };
+
+  wrapDesktopApp =
+    {
+      name,
+      pkg,
+      binName,
+      desktopFile,
+      targetBin ? "${pkg}/bin/${binName}",
+      wrapperArgs ? [ ],
+    }:
+    pkgs.runCommandLocal name
+      {
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        inherit (pkg) meta;
+      }
+      ''
+        mkdir -p "$out/bin" "$out/share/applications"
+        ln -s "${pkg}/share/icons" "$out/share/icons"
+        cp --no-preserve=mode "${pkg}/share/applications/${desktopFile}" "$out/share/applications/${desktopFile}"
+        makeWrapper ${lib.escapeShellArg targetBin} "$out/bin/${binName}" \
+          ${lib.escapeShellArgs wrapperArgs}
+      '';
+
+  mkGuiSandbox =
+    appModule:
+    (mkNixPak {
+      config = {
+        imports = [
+          baseGuiModule
+          appModule
+        ];
+      };
+    }).config.env;
+
+  # QQ 原生模块 wrapper.node 复制时无条件调用 XOpenDisplay(NULL)，用隔离 Xvfb 兜底
+  qqWithXvfb = wrapDesktopApp {
+    name = "qq-xvfb-${pkgs.qq.version}";
+    pkg = pkgs.qq;
+    binName = "qq";
+    desktopFile = "qq.desktop";
+    targetBin = "${pkgs.xvfb-run}/bin/xvfb-run";
+    wrapperArgs = [
+      "--unset"
+      "DISPLAY"
+      "--add-flags"
+      "-d"
+      "--add-flags"
+      "-w"
+      "--add-flags"
+      "0"
+      "--add-flags"
+      "${pkgs.qq}/bin/qq"
+    ];
+  };
+
+  # 屏蔽宿主机 XWayland 与外部 Qt 插件路径，避免与微信内嵌 Qt 6.6 冲突
+  wechatWrapped = wrapDesktopApp {
+    name = "wechat-wayland-${pkgs.wechat.version}";
+    pkg = pkgs.wechat;
+    binName = "wechat";
+    desktopFile = "wechat.desktop";
+    wrapperArgs = [
+      "--unset"
+      "DISPLAY"
+      "--unset"
+      "QT_PLUGIN_PATH"
+      "--unset"
+      "QML2_IMPORT_PATH"
+      "--unset"
+      "QT_QPA_PLATFORMTHEME"
+    ];
+  };
+
+  sandboxedApps = [
+    {
+      app = {
+        package = qqWithXvfb;
+        binPath = "bin/qq";
+      };
+
+      flatpak = {
+        appId = "com.nixpak.QQ";
+        desktopFile = "qq.desktop";
+      };
+    }
+
+    (
+      { sloth, ... }:
+      {
+        app = {
+          package = wechatWrapped;
+          binPath = "bin/wechat";
+        };
+
+        flatpak = {
+          appId = "com.nixpak.WeChat";
+          desktopFile = "wechat.desktop";
+        };
+
+        dbus.policies = {
+          # Qt StatusNotifierItem 托盘需要认领 org.kde.StatusNotifierItem-<pid>-1
+          "org.kde.*" = "own";
+          "org.freedesktop.FileManager1" = "talk";
+        };
+
+        bubblewrap.bind.rw =
+          let
+            xwechatFilesDir = sloth.mkdir (sloth.concat' sloth.appDir "/xwechat_files");
+          in
+          [
+            [
+              (sloth.mkdir (sloth.concat' sloth.appDir "/.xwechat"))
+              (sloth.concat' sloth.homeDir "/.xwechat")
+            ]
+            # 同时绑定 ~/xwechat_files 与 ~/Documents/xwechat_files，兼容默认路径与 Flatpak 迁移数据
+            [
+              xwechatFilesDir
+              (sloth.concat' sloth.homeDir "/xwechat_files")
+            ]
+            [
+              xwechatFilesDir
+              (sloth.concat' sloth.xdgDocumentsDir "/xwechat_files")
+            ]
+            sloth.xdgDownloadDir
+          ];
+      }
+    )
+
+    (
+      { sloth, ... }:
+      {
+        app = {
+          package = pkgs.spotify;
+          binPath = "bin/spotify";
+        };
+
+        flatpak = {
+          appId = "com.nixpak.Spotify";
+          desktopFile = "spotify.desktop";
+        };
+
+        dbus.policies = {
+          "org.mpris.MediaPlayer2.spotify" = "own";
+          "org.freedesktop.ScreenSaver" = "talk";
+          "org.gnome.SettingsDaemon.MediaKeys" = "talk";
+        };
+
+        bubblewrap = {
+          bind.ro = [ sloth.xdgMusicDir ];
+          env = {
+            NIXOS_OZONE_WL = "1";
+            TMPDIR = "/tmp";
+            "PULSE_PROP_application.icon_name" = "spotify-client";
+          };
+        };
+      }
+    )
+  ];
+in
+{
+  home.packages = map mkGuiSandbox sandboxedApps;
+}

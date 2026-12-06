@@ -13,6 +13,7 @@
     ./apps/media.nix
     ./apps/browser.nix
     ./apps/file-manager.nix
+    ./apps/nixpak.nix
     ./misc.nix
   ];
 

@@ -128,7 +128,8 @@ Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 
         ├── caelestia-yazi-theme.toml      # Caelestia 原生用户模板 → Yazi flavor
         ├── yazi-plugins/
         │   └── joshuto-border.yazi/       # Yazi 外层直角边框
-        └── media.nix                      # mpv、OBS、rmpc、swayimg
+        ├── media.nix                      # mpv、OBS、rmpc、swayimg
+        └── nixpak.nix                     # NixPak 沙盒（QQ、WeChat、Spotify）
 ```
 
 Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfiles)，需 clone 到 `~/.config/hypr`。
@@ -140,7 +141,8 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 |-------|------|
 | [nixpkgs](https://github.com/NixOS/nixpkgs)（unstable） | 软件包源 |
 | [home-manager](https://github.com/nix-community/home-manager) | 用户环境 |
-| [nix-flatpak](https://github.com/gmodena/nix-flatpak) | 声明式 Flatpak |
+| [nix-flatpak](https://github.com/gmodena/nix-flatpak) | 声明式 Flatpak（清空迁移用） |
+| [nixpak](https://github.com/nixpak/nixpak) | Bubblewrap 应用沙盒 |
 | [nix-index-database](https://github.com/nix-community/nix-index-database) | nix-index 数据库，并提供 `comma`（`,` 命令） |
 | [moonbit-overlay](https://github.com/moonbit-community/moonbit-overlay) | MoonBit 工具链 |
 | [caelestia-shell](https://github.com/caelestia-dots/shell) | Hyprland 桌面 Shell |
@@ -217,7 +219,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - OBS：VA-API 编码 + wlrobs、背景移除、PipeWire 音频采集
 - swayimg：Lua 配置，画廊 `g`、幻灯片 `s`，`h`/`l` 切图，`Delete` 进回收站
 - EasyEffects、Nautilus（file-roller、ffmpegthumbnailer）
-- Spotify：Flatpak
+- Spotify：NixPak（`com.nixpak.Spotify`）
 
 ### 游戏
 
@@ -258,7 +260,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 
 ### 其他工具
 
-- 通信：Telegram，QQ / WeChat（Flatpak），KDE Connect，LocalSend
+- 通信：Telegram，QQ / WeChat（NixPak），KDE Connect，LocalSend
 - 下载：qBittorrent（磁力/种子默认）
 - 文档：OnlyOffice、Typora、Sioyek
 - 图像：swayimg、Upscayl、satty
@@ -356,16 +358,15 @@ nix fmt
 
 改完 `nh os switch`。
 
-## Flatpak
+## NixPak 与 Flatpak 迁移
 
-| 应用 | 用途 |
-|------|------|
-| Flatseal | 权限管理 |
-| QQ | 即时通讯 |
-| WeChat | 即时通讯 |
-| Spotify | 音乐 |
+| 应用 | App ID | 沙盒补充 |
+|------|--------|----------|
+| QQ | `com.nixpak.QQ` | 隔离 Xvfb 接管虚拟 X11，规避复制时 `XOpenDisplay(NULL)` 崩溃 |
+| WeChat | `com.nixpak.WeChat` | 原生 Wayland + `text-input-unstable-v3`，隔离 `.xwechat` / `xwechat_files`，读写 `~/Downloads` |
+| Spotify | `com.nixpak.Spotify` | 放行 `org.mpris.MediaPlayer2.spotify`，只读访问 `~/Music` |
 
-`uninstallUnmanaged = true`，没声明的 Flatpak 会被卸掉。所有应用通过全局 override 用 `Adwaita:dark`，光标为 Bibata 24px，并传入 Fcitx5 输入法环境变量。
+公共沙盒规则与桌面包装器统一放在 [nixpak.nix](home/apps/nixpak.nix)，应用数据落在 `~/.var/app/com.nixpak.*`（仍在 `@var` 子卷中）。`home/pkgs.nix` 已清空 `services.flatpak.packages` 并保留 `uninstallUnmanaged = true`，切换后会自动卸掉原 Flatpak 应用（包括 Flatseal）。
 
 ## 许可
 

@@ -63,6 +63,7 @@
   services.userborn.enable = true;
 
   security.sudo.extraConfig = "Defaults timestamp_timeout=15";
+  security.sudo-rs.enable = true;
 
   services.journald.settings.Journal = {
     Storage = "persistent";
