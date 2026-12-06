@@ -33,6 +33,8 @@
 
     umu-launcher
     localsend
+    mangohud
+    goverlay
 
     neovim
     neovide

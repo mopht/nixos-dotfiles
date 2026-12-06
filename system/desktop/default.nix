@@ -1,8 +1,12 @@
 { pkgs, username, ... }:
 
 {
-  environment.sessionVariables.QS_ICON_THEME = "Papirus-Dark";
-  environment.sessionVariables.NIXOS_OZONE_WL = "1";
+  environment.sessionVariables = {
+    QS_ICON_THEME = "Papirus-Dark";
+    NIXOS_OZONE_WL = "1";
+    # Qt6 优先 Wayland，插件缺失时回退 xcb；Qt5 的 OnlyOffice 在 home/misc.nix 单独钉回 xcb
+    QT_QPA_PLATFORM = "wayland;xcb";
+  };
   programs.hyprland.enable = true;
   programs.hyprland.withUWSM = true;
   programs.dconf.enable = true;

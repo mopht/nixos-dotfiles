@@ -96,10 +96,11 @@ Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 
 │       └── storage.nix                    # Snapper 与 btrfs autoScrub
 │
 ├── system/
-│   ├── core.nix                           # 时区、Lix、Nix 设置、tmpfs /tmp、用户与组、只读 /etc overlay + userborn
+│   ├── core.nix                           # 时区、Lix、Nix/nh 设置、tmpfs /tmp、用户与组、只读 /etc overlay + userborn
 │   ├── pkgs.nix                           # 系统包、Flatpak、nix-ld、AppImage
 │   ├── sops.nix                           # sops-nix
-│   ├── network.nix                        # 网络（NM + iwd 认证、resolved、keyfile 路径）、防火墙、打印、Avahi、代理
+│   ├── network.nix                        # 网络（NM + iwd 认证、resolved、keyfile 路径）、防火墙、打印、Avahi
+│   ├── mihomo.nix                         # Mihomo：订阅拉取/合并、TUN、定时更新、Meta 网卡防火墙放行
 │   ├── desktop/
 │   │   ├── default.nix                    # Hyprland、greetd、Portal、Sunshine、upower、udisks2/gvfs/fwupd/smartd
 │   │   └── fcitx5.nix                     # Fcitx5 + Rime
@@ -111,7 +112,7 @@ Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 
 └── home/
     ├── default.nix                        # 入口
     ├── pkgs.nix                           # 用户包、Flatpak、字体
-    ├── misc.nix                           # MPD、KDE Connect、udiskie、btop、nh、polkit、剪贴板、mimeApps、clangd
+    ├── misc.nix                           # MPD、KDE Connect、udiskie、btop、polkit、剪贴板、mimeApps、clangd
     ├── desktop/
     │   ├── caelestia.nix                  # Caelestia Shell、hyprsunset
     │   ├── fcitx5.nix                     # 输入法 profile 与 rime 配置
@@ -165,10 +166,11 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - 保守启动：`specialisation.conservative`，使用稳定内核、`i915`（`xe.force_probe=!56a1`），并关闭 `scx-loader` 与 LACT；systemd-boot 菜单显示为 `NixOS (conservative)`
 - machine-id：只读 `/etc` 下默认每次启动生成临时 ID，这里用内核参数 `systemd.machine_id=firmware` 固定，否则 journald 会把每次启动当成不同机器
 - 分区：`hosts/desktop/disko.nix` 声明 nvme0n1（ESP + `@`/`@home`/`@cache`/`@var`/`@atuin`）和 sda（`~/Game`、`~/Music`）的 GPT 布局（PARTLABEL）与 Btrfs 子卷；NixOS 只消费 disko 生成的 `fileSystems`，切换配置不会重分现有盘，装机/重装才跑 disko
+- TRIM：Btrfs 各卷用 `discard=async` 实时回收，`services.fstrim` 关闭，避免每周重复轮询
 - 启动评估：`bootCounting` 让起不来的新代际连扣 3 次后自动跳过，回退到上一代
 - polkit 代理 + GNOME Keyring：greetd 登录时由 PAM 解锁
 - 剪贴板：cliphist（文本/图片）、wl-clip-persist、wl-clipboard
-- 清理：`nh clean` 保留 14 天/10 个用户代, `nix.gc`用于清理系统代
+- 清理：系统层 `programs.nh.clean` 每周执行 `nh clean all`，保留 14 天且至少 10 代（统一清理系统代、用户代与 store）
 - 日志：journald 持久化，上限 1G，`journalctl -b -1` 可查上次启动
 - 文档：关掉 NixOS manual 与 nixpkgs 包文档，man 缓存保留；Home Manager 的 man 页关闭
 - Nix：Lix，`trusted-users` 加当前用户，`substituters` 加 nix-community 缓存，daemon 用 batch 调度，关闭 dirty 警告
@@ -182,6 +184,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 
 - Hyprland + UWSM；greetd 开机以当前用户自动登录（`initial_session`），进桌面时由caelestia lock锁定，注销后回到 agreety 登录提示
 - `xdg.portal` 以 hyprland + gtk 为主，`NIXOS_OZONE_WL = 1` 让 Electron 走 Wayland
+- Qt6 应用走 `QT_QPA_PLATFORM=wayland;xcb`（缺失 Wayland 插件时回退 xcb）；OnlyOffice 自带 Qt5，单独钉回 xcb
 - Caelestia Shell（Quickshell），配色由 caelestia 生成；24 小时制、摄氏、天气地点 shanwei、壁纸目录 `~/Pictures/Wallpapers`
 - 输入法：Fcitx5 + Rime 雾凇拼音（`rime-ice`），profile 与 `default.custom.yaml` 由 Home Manager 管理
 - 主题：adw-gtk3-dark（dconf `prefer-dark`）、qtengine + Darkly、Papirus-Dark、Bibata-Modern-Classic 24px
@@ -221,6 +224,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - Steam：Remote Play、Gamescope session
 - Proton GE（`extraCompatPackages`）
 - Gamescope `capSysNice`，GameMode
+- MangoHud + GOverlay：帧率/温度叠层与图形化配置，Steam 启动项写 `mangohud %command%`
 - CPU 调度：sched_ext + `scx_lavd`（`scx-loader`），降低游戏卡顿；GPU 侧用 LACT 调风扇/功耗
 - Steam 手柄/VR 的 udev 规则，xpadneo 接 Xbox 手柄
 - umu-launcher、PrismLauncher
@@ -266,11 +270,10 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - NetworkManager，Wi-Fi 后端为 iwd（实验性，`wifi.backend = "iwd"`）
 - iwd 只负责认证：`EnableNetworkConfiguration = false`，IP/DHCP 与 DNS 都交给 NetworkManager（`dhcp = internal`）+ systemd-resolved
 - NM 的 keyfile 连接目录改到 `/var/lib/NetworkManager/system-connections`，绕开只读 `/etc`
-- 代理：`services.mihomo`（`Meta` TUN 网卡、`127.0.0.1:7890` mixed-port、`127.0.0.1:9090/ui` `metacubexd` 面板）；`mihomo-sub-update` 定时拉取 `/run/secrets/mihomo-subscribe` 订阅，保留机场策略组与规则并用 `yq-go` 合并声明式 `sniffer` / `dns` / `tun` 覆写至 `/var/lib/mihomo-sub/config.yaml`
-- 蓝牙：Blueman、xpadneo
+- 代理：`system/mihomo.nix` 里的 `services.mihomo`（`Meta` TUN 网卡、`127.0.0.1:7890` mixed-port、`127.0.0.1:9097/ui` `metacubexd` 面板）；`mihomo-sub-update` 定时拉取 `/run/secrets/mihomo-subscribe` 订阅，保留机场策略组与规则并用 `yq-go` 合并声明式 `sniffer` / `dns` / `tun` 覆写至 `/var/lib/mihomo-sub/config.yaml`
+- 蓝牙：Caelestia 状态栏/控制中心管理（未装 Blueman）、xpadneo
 - KDE Connect：1714–1764
 - LocalSend：53317
-- Minecraft：25565
 - Avahi：`openFirewall`（5353）；CUPS 打印；usbmuxd（iOS 设备）
 - Sunshine：按需启动，未开机自启，端口由模块自行放行
 
@@ -283,7 +286,7 @@ git clone https://github.com/mopht/nixos-dotfiles.git ~/nixos-config
 sudo nixos-rebuild switch --flake ~/nixos-config#nixos
 ```
 
-`nh` 的 `flake` 指向 `~/nixos-config`（见 `home/misc.nix`），换目录要同步改。
+`nh` 的 `flake` 指向 `/home/${username}/nixos-config`（见 `system/core.nix`），换目录要同步改。
 
 ### 用 disko 装机/重装
 
@@ -347,7 +350,7 @@ nix fmt
 
 1. 分区/挂载：改 `hosts/desktop/disko.nix`（`device`、`label`、分区大小、子卷与挂载选项）。设备路径走 `/dev/disk/by-partlabel/<label>`，四个分区名是 `ESP`/`root`/`Game`/`Music`；换盘时保持 `label` 与实际 PARTLABEL 一致即可，也可以把 `label` 换成 `uuid = "<PARTUUID>"`。`hardware.nix` 只保留内核模块/CPU 微码，重新生成时别把 `fileSystems` 带回来；`mounts.nix` 负责 `~/.cache`、`~/.var`、`@atuin` 的 tmpfiles，以及 Steam/Flatpak/QQ 到 `~/.var` 的符号链接；Snapper/autoScrub 在 `storage.nix`。`~/Music` 要是独立子卷，Snapper 才能快照；`~/.cache`、`@var`、`@atuin` 由 disko 建，手工补法见上文「独立子卷」。
 2. 用户名：在 `flake.nix` 顶部的 `let username` 定义一次，通过 `specialArgs` / `extraSpecialArgs` 传给所有 NixOS 与 Home Manager 模块，目录路径都由它派生（密码 secret 名固定为 `user-passwd`，git 邮箱在 sops 的 `git-email` 里）。
-3. 密钥：`nh os switch` 会卡在 `sops-install-secrets`。删掉 `system/sops.nix` 里的四个 secret（`user-passwd`、`danmaku-filter`、`git-email`、`mihomo-subscribe`）和 `hashedPasswordFile`（登录后自己 `passwd`，mpv 的 `blacklist_path`、`home/shell/default.nix` 的 `include.path` 与 Mihomo 订阅服务相应去掉），或者把自己的 age 公钥加进 `.sops.yaml` 再 `sops updatekeys`（之后能解密你所有 secret）。
+3. 密钥：`nh os switch` 会卡在 `sops-install-secrets`。删掉 `system/sops.nix` 里的四个 secret（`user-passwd`、`danmaku-filter`、`git-email`、`mihomo-subscribe`）和 `hashedPasswordFile`（登录后自己 `passwd`，mpv 的 `blacklist_path`、`home/shell/default.nix` 的 `include.path` 与 `system/mihomo.nix` 的订阅服务相应去掉），或者把自己的 age 公钥加进 `.sops.yaml` 再 `sops updatekeys`（之后能解密你所有 secret）。
 4. Hyprland 配置要 clone 到 `~/.config/hypr`，否则没键位；`~/.config/caelestia` 由 Home Manager 生成。
 5. 个人项：`xdg.mimeApps`、防火墙端口、`home/apps/*` 的软件列表按需增删。
 

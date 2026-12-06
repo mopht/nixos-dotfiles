@@ -19,5 +19,7 @@
     extraCompatPackages = with pkgs; [
       proton-ge-bin
     ];
+    # Steam 的 FHS 环境里要能直接调用 mangohud，配合启动项 `mangohud %command%`
+    extraPackages = [ pkgs.mangohud ];
   };
 }

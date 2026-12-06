@@ -33,10 +33,14 @@
     dates = [ "Sun *-*-* 20:00:00" ];
   };
 
-  nix.gc = {
-    automatic = true;
-    dates = "weekly";
-    options = "--delete-older-than 14d";
+  programs.nh = {
+    enable = true;
+    flake = "/home/${username}/nixos-config";
+    clean = {
+      enable = true;
+      dates = "weekly";
+      extraArgs = "--keep-since 14d --keep 10";
+    };
   };
 
   nix.settings = {

@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   mimeFor = desktop: mimes: lib.genAttrs mimes (_: desktop);
@@ -22,13 +27,6 @@ in
   };
 
   programs.btop.enable = true;
-
-  programs.nh = {
-    enable = true;
-    clean.enable = true;
-    clean.extraArgs = "--keep-since 14d --keep 10";
-    flake = "${config.home.homeDirectory}/nixos-config";
-  };
 
   services.hyprpolkitagent.enable = true;
 
@@ -153,6 +151,15 @@ in
         "application/x-bittorrent"
       ]);
   };
+
+  # OnlyOffice 自带 Qt5，不认 `wayland;xcb` 回退写法：复制原 desktop 文件，把所有 Exec 钉到 xcb，
+  # 保留 Actions（新建文档等）和完整 MimeType，只改启动方式
+  home.file.".local/share/applications/onlyoffice-desktopeditors.desktop".source =
+    pkgs.runCommand "onlyoffice-desktopeditors.desktop" { }
+      ''
+        sed 's|^Exec=|Exec=env QT_QPA_PLATFORM=xcb |' \
+          ${pkgs.onlyoffice-desktopeditors}/share/applications/onlyoffice-desktopeditors.desktop > $out
+      '';
 
   home.file.".config/clangd/config.yaml".text = ''
     # Global settings for all files

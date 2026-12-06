@@ -12,6 +12,7 @@
     ../../system/pkgs.nix
     ../../system/sops.nix
     ../../system/network.nix
+    ../../system/mihomo.nix
     ../../system/desktop
     ../../system/hardware/audio.nix
     ../../system/hardware/bluetooth.nix

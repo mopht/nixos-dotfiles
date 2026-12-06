@@ -7,3 +7,4 @@ result-*
 
 # direnv
 .direnv/
+AGENTS.md

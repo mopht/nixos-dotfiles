@@ -1,6 +1,9 @@
 { username, ... }:
 
 {
+  # Btrfs 各卷都用 discard=async 实时回收，weekly fstrim 只是重复轮询
+  services.fstrim.enable = false;
+
   services.btrfs.autoScrub = {
     enable = true;
     interval = "monthly";
