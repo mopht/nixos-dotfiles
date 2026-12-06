@@ -33,7 +33,7 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 - 引导：systemd-boot，超时 1s（启动时按住方向键可以进入），保留 10 个启动项，禁止编辑内核参数，带 memtest86；开启 Automatic Boot Assessment（`bootCounting`，新代际 3 次尝试，起不来自动回退）；另有 `specialisation.conservative` 启动项（稳定内核、i915、关闭 scx/LACT）
 - machine-id：内核参数 `systemd.machine_id=firmware`（见「系统维护」）
 - 交换：仅 zram（内存 50%，zstd），`vm.swappiness = 180`、`vm.page-cluster = 0`
-- 根文件系统：Btrfs，`compress=zstd`、`noatime`、`discard=async`；分区与挂载点由 `hosts/desktop/disko.nix` 声明
+- 根文件系统：Btrfs，`compress=zstd`、`noatime`、`discard=async`；分区与挂载点由 `hosts/desktop/disko.nix` 声明, 没有备份盘（没钱）
 - `/tmp`：tmpfs，上限 50%
 
 ### 分区
