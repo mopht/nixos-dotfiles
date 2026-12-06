@@ -3,7 +3,6 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nix-flatpak.url = "github:gmodena/nix-flatpak/";
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -53,7 +52,6 @@
       nix-index-database,
       home-manager,
       moonbit-overlay,
-      nix-flatpak,
       sops-nix,
       disko,
       ...
@@ -98,7 +96,6 @@
             programs.nix-index-database.comma.enable = true;
           }
 
-          nix-flatpak.nixosModules.nix-flatpak
           {
             nixpkgs.overlays = [ moonbit-overlay.overlays.default ];
           }

@@ -203,26 +203,57 @@ let
           "org.freedesktop.FileManager1" = "talk";
         };
 
-        bubblewrap.bind.rw =
-          let
-            xwechatFilesDir = sloth.mkdir (sloth.concat' sloth.appDir "/xwechat_files");
-          in
-          [
+        bubblewrap.bind = {
+          rw =
+            let
+              xwechatFilesDir = sloth.mkdir (sloth.concat' sloth.appDir "/xwechat_files");
+            in
             [
-              (sloth.mkdir (sloth.concat' sloth.appDir "/.xwechat"))
-              (sloth.concat' sloth.homeDir "/.xwechat")
-            ]
-            # 同时绑定 ~/xwechat_files 与 ~/Documents/xwechat_files，兼容默认路径与 Flatpak 迁移数据
+              [
+                (sloth.mkdir (sloth.concat' sloth.appDir "/.xwechat"))
+                (sloth.concat' sloth.homeDir "/.xwechat")
+              ]
+              # 同时绑定 ~/xwechat_files 与 ~/Documents/xwechat_files，兼容默认路径与 Flatpak 迁移数据
+              [
+                xwechatFilesDir
+                (sloth.concat' sloth.homeDir "/xwechat_files")
+              ]
+              [
+                xwechatFilesDir
+                (sloth.concat' sloth.xdgDocumentsDir "/xwechat_files")
+              ]
+              sloth.xdgDownloadDir
+            ];
+
+          # 微信会读取 machine-id、os-release、网卡 MAC、DMI 与 lsblk 序列号做设备指纹；
+          # 缺了这些只读标识会退化成随机/残缺设备号，触发登录风控和反复实名认证。
+          ro = [
+            "/etc/machine-id"
             [
-              xwechatFilesDir
-              (sloth.concat' sloth.homeDir "/xwechat_files")
+              "/etc/machine-id"
+              "/var/lib/dbus/machine-id"
             ]
             [
-              xwechatFilesDir
-              (sloth.concat' sloth.xdgDocumentsDir "/xwechat_files")
+              "/etc/machine-id"
+              "/usr/local/var/lib/dbus/machine-id"
             ]
-            sloth.xdgDownloadDir
+            "/etc/os-release"
+            [
+              "/etc/os-release"
+              "/usr/lib/os-release"
+            ]
+            "/etc/hostname"
+            "/sys/class/net"
+            "/sys/devices/virtual/net"
+            "/sys/class/dmi"
+            "/sys/devices/virtual/dmi"
+            "/sys/block"
+            "/sys/class/block"
+            "/sys/dev/block"
+            "/sys/devices/virtual/block"
+            "/sys/devices/system/cpu"
           ];
+        };
       }
     )
 

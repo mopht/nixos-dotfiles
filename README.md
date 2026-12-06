@@ -48,24 +48,22 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 | `~/Game` | Btrfs（独立分区） | 游戏存储，`compress=zstd:1`、`nofail` |
 | `~/Music` | Btrfs 子卷 `music`（独立分区） | 音乐，参与 Snapper 快照 |
 | `~/.cache` | Btrfs 子卷 `@cache` | 缓存，不参与 `/home` 快照 |
-| `~/.var` | Btrfs 子卷 `@var` | 应用数据（Steam/Flatpak/QQ 等），不参与 `/home` 快照 |
+| `~/.var` | Btrfs 子卷 `@var` | 应用数据（Steam、NixPak 沙盒等），不参与 `/home` 快照 |
 | `~/.local/share/atuin` | Btrfs 子卷 `@atuin` | Atuin 历史数据库，不参与 `/home` 快照 |
 
-`@`/`@home`/`@cache`/`@var`/`@atuin` 都在 nvme0n1 上；`~/Game`、`~/Music` 在 sda 的两个分区上。`@var`、`@atuin` 是嵌套挂载的子卷，Snapper 对 `/home` 打快照时不会包含它们的内容。`~/.local/share/Steam`、`~/.local/share/flatpak`、`~/.config/QQ` 现在只是指向 `~/.var` 内目录的符号链接，不再单独建子卷。
+`@`/`@home`/`@cache`/`@var`/`@atuin` 都在 nvme0n1 上；`~/Game`、`~/Music` 在 sda 的两个分区上。`@var`、`@atuin` 是嵌套挂载的子卷，Snapper 对 `/home` 打快照时不会包含它们的内容。`~/.local/share/Steam` 是指向 `~/.var/steam` 的符号链接；QQ、WeChat、Spotify 迁入 NixPak 后数据直接落在 `~/.var/app/com.nixpak.*`（仍在 `@var` 内），不再额外建 `~/.var/flatpak`、`~/.var/qq-config` 与对应符号链接。
 
 ### 独立子卷（快照排除）
 
 `~/.cache`、`~/.var`、`~/.local/share/atuin` 是独立子卷（`@cache`/`@var`/`@atuin`），所以 `/home` 的 hourly 快照不会包含它们的内容。disko 配置里已声明，装机时由 disko 创建；已有系统要先建子卷并迁移数据（`btrfs subvolume create` + `cp --reflink=auto`），再 `nh os switch`。
 
-`~/.var/steam`、`~/.var/flatpak`、`~/.var/qq-config` 是 `@var` 里的普通目录；`systemd.tmpfiles` 负责建目录并创建：
+NixPak 应用的持久化目录默认就在 `~/.var/app/` 下，直接落在 `@var` 子卷里；`~/.var/steam` 则是 `@var` 里的普通目录，`systemd.tmpfiles` 负责建目录并创建：
 
 ```text
-~/.local/share/Steam   -> ~/.var/steam
-~/.local/share/flatpak -> ~/.var/flatpak
-~/.config/QQ           -> ~/.var/qq-config
+~/.local/share/Steam -> ~/.var/steam
 ```
 
-这样 Steam/Flatpak/QQ 的数据都留在同一个 `@var` 子卷里，`/home` 快照只保存符号链接。
+这样 Steam 与 NixPak 沙盒应用的数据都留在同一个 `@var` 子卷里，`/home` 快照不复制这些大体积应用数据（Steam 只保存一个符号链接）。
 
 Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 `@atuin` 就自动切过去。要让它使用 `~/.local/share/atuin`，需要先停止 Atuin，把 `~/.atuin/data/*` 移到 `~/.local/share/atuin/`，再把 `~/.atuin` 改名为 `~/.atuin.bak`；之后 `atuin info` 的 `client db path` 应变成 `~/.local/share/atuin/history.db`，不再出现 legacy 路径警告。
 
@@ -91,13 +89,13 @@ Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 
 │       ├── disko.nix                      # 分区/子卷/挂载点（disko，PARTLABEL）
 │       ├── gpu.nix                        # Intel Arc A750：xe、VA-API、32 位、machine-id 内核参数
 │       ├── hardware.nix                   # 内核模块、CPU 微码（分区已移到 disko.nix）
-│       ├── mounts.nix                     # ~/.cache/~/.var/@atuin tmpfiles，Steam/Flatpak/QQ 符号链接
+│       ├── mounts.nix                     # ~/.cache/~/.var/@atuin tmpfiles，Steam 符号链接
 │       ├── specialisations.nix            # conservative 启动项（稳定内核/i915/无 scx/LACT）
 │       └── storage.nix                    # Snapper 与 btrfs autoScrub
 │
 ├── system/
 │   ├── core.nix                           # 时区、Lix、Nix/nh 设置、tmpfs /tmp、用户与组、只读 /etc overlay + userborn
-│   ├── pkgs.nix                           # 系统包、Flatpak、nix-ld、AppImage
+│   ├── pkgs.nix                           # 系统包、nix-ld、AppImage
 │   ├── sops.nix                           # sops-nix
 │   ├── network.nix                        # 网络（NM + iwd 认证、resolved、keyfile 路径）、防火墙、打印、Avahi
 │   ├── mihomo.nix                         # Mihomo：订阅拉取/合并、TUN、定时更新、Meta 网卡防火墙放行
@@ -111,7 +109,7 @@ Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 
 │
 └── home/
     ├── default.nix                        # 入口
-    ├── pkgs.nix                           # 用户包、Flatpak、字体
+    ├── pkgs.nix                           # 用户包、字体
     ├── misc.nix                           # MPD、KDE Connect、udiskie、btop、polkit、剪贴板、mimeApps、clangd
     ├── desktop/
     │   ├── caelestia.nix                  # Caelestia Shell、hyprsunset
@@ -141,7 +139,6 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 |-------|------|
 | [nixpkgs](https://github.com/NixOS/nixpkgs)（unstable） | 软件包源 |
 | [home-manager](https://github.com/nix-community/home-manager) | 用户环境 |
-| [nix-flatpak](https://github.com/gmodena/nix-flatpak) | 声明式 Flatpak（清空迁移用） |
 | [nixpak](https://github.com/nixpak/nixpak) | Bubblewrap 应用沙盒 |
 | [nix-index-database](https://github.com/nix-community/nix-index-database) | nix-index 数据库，并提供 `comma`（`,` 命令） |
 | [moonbit-overlay](https://github.com/moonbit-community/moonbit-overlay) | MoonBit 工具链 |
@@ -150,7 +147,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 | [sops-nix](https://github.com/Mic92/sops-nix) | Secrets（Age/sops） |
 | [disko](https://github.com/nix-community/disko) | 声明式分区（`hosts/desktop/disko.nix`） |
 
-除 `nix-flatpak` 外，其余输入都 `follows` 本仓库的 nixpkgs；`zen-browser` 另外 follows `home-manager`。
+所有输入都 `follows` 本仓库的 nixpkgs；`zen-browser` 另外 follows `home-manager`。
 
 输出：`nixosConfigurations.nixos`（主机名 `nixos`），外加 `checks`（系统 toplevel 与 Home Manager activation）、`devShells.default`（维护本仓库）和 `formatter`（nixfmt-tree）。各语言工具链不在本仓库，在 `~/Project/<语言>/flake.nix`。
 
@@ -163,6 +160,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - `fwupd`、`smartd`：固件更新、磁盘健康
 - `udisks2`、`gvfs`、`udiskie`：外置存储自动挂载与托盘/通知
 - `upower`、`power-profiles-daemon`：电源与性能档位
+- 开启`sudo-rs`
 - 调度：`scx-loader` + sched_ext，默认 `scx_lavd`（游戏/交互低延迟），可用 `scxctl` 在线切换
 - GPU：`services.lact` 管理 Intel Arc 的风扇曲线/功耗/频率/监控；只读 `/etc` 下 lactd 无法写 `/etc/lact`，配置改存 `/var/lib/lact/config.yaml`（`LACT_DAEMON_CONFIG_DIR` + `StateDirectory`）
 - 保守启动：`specialisation.conservative`，使用稳定内核、`i915`（`xe.force_probe=!56a1`），并关闭 `scx-loader` 与 LACT；systemd-boot 菜单显示为 `NixOS (conservative)`
@@ -350,7 +348,7 @@ nix fmt
 
 ## 移植说明
 
-1. 分区/挂载：改 `hosts/desktop/disko.nix`（`device`、`label`、分区大小、子卷与挂载选项）。设备路径走 `/dev/disk/by-partlabel/<label>`，四个分区名是 `ESP`/`root`/`Game`/`Music`；换盘时保持 `label` 与实际 PARTLABEL 一致即可，也可以把 `label` 换成 `uuid = "<PARTUUID>"`。`hardware.nix` 只保留内核模块/CPU 微码，重新生成时别把 `fileSystems` 带回来；`mounts.nix` 负责 `~/.cache`、`~/.var`、`@atuin` 的 tmpfiles，以及 Steam/Flatpak/QQ 到 `~/.var` 的符号链接；Snapper/autoScrub 在 `storage.nix`。`~/Music` 要是独立子卷，Snapper 才能快照；`~/.cache`、`@var`、`@atuin` 由 disko 建，手工补法见上文「独立子卷」。
+1. 分区/挂载：改 `hosts/desktop/disko.nix`（`device`、`label`、分区大小、子卷与挂载选项）。设备路径走 `/dev/disk/by-partlabel/<label>`，四个分区名是 `ESP`/`root`/`Game`/`Music`；换盘时保持 `label` 与实际 PARTLABEL 一致即可，也可以把 `label` 换成 `uuid = "<PARTUUID>"`。`hardware.nix` 只保留内核模块/CPU 微码，重新生成时别把 `fileSystems` 带回来；`mounts.nix` 负责 `~/.cache`、`~/.var`、`@atuin` 的 tmpfiles，以及 Steam 到 `~/.var/steam` 的符号链接；Snapper/autoScrub 在 `storage.nix`。`~/Music` 要是独立子卷，Snapper 才能快照；`~/.cache`、`@var`、`@atuin` 由 disko 建，手工补法见上文「独立子卷」。
 2. 用户名：在 `flake.nix` 顶部的 `let username` 定义一次，通过 `specialArgs` / `extraSpecialArgs` 传给所有 NixOS 与 Home Manager 模块，目录路径都由它派生（密码 secret 名固定为 `user-passwd`，git 邮箱在 sops 的 `git-email` 里）。
 3. 密钥：`nh os switch` 会卡在 `sops-install-secrets`。删掉 `system/sops.nix` 里的四个 secret（`user-passwd`、`danmaku-filter`、`git-email`、`mihomo-subscribe`）和 `hashedPasswordFile`（登录后自己 `passwd`，mpv 的 `blacklist_path`、`home/shell/default.nix` 的 `include.path` 与 `system/mihomo.nix` 的订阅服务相应去掉），或者把自己的 age 公钥加进 `.sops.yaml` 再 `sops updatekeys`（之后能解密你所有 secret）。
 4. Hyprland 配置要 clone 到 `~/.config/hypr`，否则没键位；`~/.config/caelestia` 由 Home Manager 生成。
@@ -358,15 +356,15 @@ nix fmt
 
 改完 `nh os switch`。
 
-## NixPak 与 Flatpak 迁移
+## NixPak 沙盒
 
 | 应用 | App ID | 沙盒补充 |
 |------|--------|----------|
 | QQ | `com.nixpak.QQ` | 隔离 Xvfb 接管虚拟 X11，规避复制时 `XOpenDisplay(NULL)` 崩溃 |
-| WeChat | `com.nixpak.WeChat` | 原生 Wayland + `text-input-unstable-v3`，隔离 `.xwechat` / `xwechat_files`，读写 `~/Downloads` |
+| WeChat | `com.nixpak.WeChat` | 原生 Wayland + `text-input-unstable-v3`，隔离 `.xwechat` / `xwechat_files`，读写 `~/Downloads`，只读挂载硬件/系统标识避免登录风控 |
 | Spotify | `com.nixpak.Spotify` | 放行 `org.mpris.MediaPlayer2.spotify`，只读访问 `~/Music` |
 
-公共沙盒规则与桌面包装器统一放在 [nixpak.nix](home/apps/nixpak.nix)，应用数据落在 `~/.var/app/com.nixpak.*`（仍在 `@var` 子卷中）。`home/pkgs.nix` 已清空 `services.flatpak.packages` 并保留 `uninstallUnmanaged = true`，切换后会自动卸掉原 Flatpak 应用（包括 Flatseal）。
+公共沙盒规则与桌面包装器统一放在 [nixpak.nix](home/apps/nixpak.nix)，应用数据落在 `~/.var/app/com.nixpak.*`（仍在 `@var` 子卷中）；原 Flatpak 与 `~/.var/qq-config` 软链已移除。
 
 ## 许可
 

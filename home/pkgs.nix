@@ -1,7 +1,6 @@
 {
   lib,
   pkgs,
-  inputs,
   ...
 }:
 
@@ -25,7 +24,6 @@ let
   };
 in
 {
-  imports = [ inputs.nix-flatpak.homeManagerModules.nix-flatpak ];
   fonts.fontconfig.enable = true;
   home.packages = with pkgs; [
     qt6Packages.fcitx5-configtool
@@ -124,22 +122,4 @@ in
       ]
     ))
   ];
-
-  # 已全部迁入 NixPak（home/apps/nixpak.nix），清空声明以配合 uninstallUnmanaged 自动清理旧 Flatpak；
-  # 确认无需 Flatpak 兜底后，可再彻底移除 nix-flatpak 与 services.flatpak.enable。
-  services.flatpak.uninstallUnmanaged = true;
-  services.flatpak.packages = [ ];
-
-  services.flatpak.overrides.settings = {
-    global = {
-      Environment = {
-        GTK_THEME = "Adwaita:dark";
-        XCURSOR_THEME = "Bibata-Modern-Classic";
-        XCURSOR_SIZE = "24";
-        XMODIFIERS = "@im=fcitx";
-        QT_IM_MODULE = "fcitx";
-        GTK_IM_MODULE = "fcitx";
-      };
-    };
-  };
 }

@@ -58,7 +58,6 @@
     libxshmfence
   ];
 
-  services.flatpak.enable = true;
   environment.systemPackages = with pkgs; [
     papirus-icon-theme
     material-symbols
