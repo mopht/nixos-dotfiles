@@ -30,7 +30,11 @@
       "Source Han Sans SC"
       "Noto Sans CJK SC"
     ];
-    serif = [ "Noto Serif" ];
+    serif = [
+      "Noto Serif"
+      "Source Han Serif SC"
+      "Noto Serif CJK SC"
+    ];
     monospace = [
       "Maple Mono NF CN"
       "Cascadia Code"

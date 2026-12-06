@@ -75,8 +75,10 @@ in
     ];
 
     config = {
-      ytdl-format = "bestvideo+bestaudio/best";
-      ytdl-raw-options = ''cookies-from-browser=firefox:${config.home.homeDirectory}/.config/zen/${config.programs.zen-browser.profiles.default.path},format-sort="res,fps,vcodec:av01:vp9:hevc:h264,tbr"'';
+      # 优先在非 AVC（即 AV1、HEVC、VP9）中按排序规则选最优流；若老视频仅有 AVC 则自动回退，防止播放报错
+      ytdl-format = "bestvideo[vcodec!^=avc]+bestaudio/bestvideo+bestaudio/best";
+      # 在剩余的 AV1 / HEVC / VP9 轨道中：分辨率最高 -> 优先 SDR（防泛白） -> 码率（tbr）最高
+      ytdl-raw-options = ''cookies-from-browser=firefox:${config.home.homeDirectory}/.config/zen/${config.programs.zen-browser.profiles.default.path},format-sort="res,hdr:sdr,tbr,vcodec:av01:vp9:hevc:h264"'';
       target-colorspace-hint = false;
       autocreate-playlist = "filter";
       save-position-on-quit = true;

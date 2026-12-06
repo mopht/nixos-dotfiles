@@ -13,6 +13,11 @@
 
     secrets.user-passwd.neededForUsers = true;
 
+    secrets.mihomo-subscribe = {
+      owner = username;
+      mode = "0400";
+    };
+
     secrets.danmaku-filter = {
       owner = username;
       mode = "0400";

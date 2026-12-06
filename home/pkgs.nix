@@ -44,9 +44,11 @@
 
     cascadia-code
     source-han-sans
+    source-han-serif
     noto-fonts
     noto-fonts-color-emoji
     noto-fonts-cjk-sans
+    noto-fonts-cjk-serif
 
     maple-mono.NF-CN
     maple-mono.NF
@@ -66,6 +68,7 @@
     libnotify
     xz
     fd
+    file
     unzip
     unar
     gh

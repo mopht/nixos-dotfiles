@@ -1,5 +1,8 @@
-{ config, ... }:
+{ config, lib, ... }:
 
+let
+  mimeFor = desktop: mimes: lib.genAttrs mimes (_: desktop);
+in
 {
   services.kdeconnect = {
     enable = true;
@@ -41,51 +44,114 @@
 
   services.easyeffects.enable = true;
 
+  services.udiskie = {
+    enable = true;
+    automount = true;
+    notify = true;
+    tray = "auto";
+  };
+
   xdg.mimeApps = {
     enable = true;
-    defaultApplications = {
-      "x-scheme-handler/http" = "zen-beta.desktop";
-      "x-scheme-handler/https" = "zen-beta.desktop";
-      "x-scheme-handler/chrome" = "zen-beta.desktop";
-      "text/html" = "zen-beta.desktop";
-      "application/x-extension-htm" = "zen-beta.desktop";
-      "application/x-extension-html" = "zen-beta.desktop";
-      "application/x-extension-shtml" = "zen-beta.desktop";
-      "application/xhtml+xml" = "zen-beta.desktop";
-      "application/x-extension-xhtml" = "zen-beta.desktop";
-      "application/x-extension-xht" = "zen-beta.desktop";
-      "application/pdf" = "sioyek.desktop";
-      "text/markdown" = "typora.desktop";
-      "audio/mpeg" = "mpv.desktop";
-      "audio/flac" = "mpv.desktop";
-      "audio/ogg" = "mpv.desktop";
-
-      "x-scheme-handler/tg" = "org.telegram.desktop.desktop";
-      "x-scheme-handler/ton" = "org.telegram.desktop.desktop";
-      "x-scheme-handler/tonsite" = "org.telegram.desktop.desktop";
-
-      "x-scheme-handler/clash" = "clash-verge.desktop";
-      "x-scheme-handler/clash-verge" = "clash-verge.desktop";
-
-      "inode/directory" = "org.gnome.Nautilus.desktop";
-
-      "image/jpeg" = "swayimg.desktop";
-      "image/png" = "swayimg.desktop";
-      "image/webp" = "swayimg.desktop";
-      "image/gif" = "swayimg.desktop";
-
-      "video/mp4" = "mpv.desktop";
-      "video/x-matroska" = "mpv.desktop";
-      "video/webm" = "mpv.desktop";
-
-      "application/zip" = "org.gnome.FileRoller.desktop";
-      "application/x-tar" = "org.gnome.FileRoller.desktop";
-      "application/x-7z-compressed" = "org.gnome.FileRoller.desktop";
-      "application/x-rar" = "org.gnome.FileRoller.desktop";
-
-      "x-scheme-handler/magnet" = "org.qbittorrent.qBittorrent.desktop";
-      "application/x-bittorrent" = "org.qbittorrent.qBittorrent.desktop";
-    };
+    defaultApplications =
+      (mimeFor "zen-beta.desktop" [
+        "x-scheme-handler/http"
+        "x-scheme-handler/https"
+        "x-scheme-handler/chrome"
+        "text/html"
+        "application/x-extension-htm"
+        "application/x-extension-html"
+        "application/x-extension-shtml"
+        "application/xhtml+xml"
+        "application/x-extension-xhtml"
+        "application/x-extension-xht"
+      ])
+      // (mimeFor "sioyek.desktop" [
+        "application/pdf"
+      ])
+      // (mimeFor "typora.desktop" [
+        "text/markdown"
+        "text/x-markdown"
+      ])
+      // (mimeFor "onlyoffice-desktopeditors.desktop" [
+        "application/msword"
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        "application/vnd.ms-excel"
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        "application/vnd.ms-powerpoint"
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+        "application/vnd.oasis.opendocument.text"
+        "application/vnd.oasis.opendocument.spreadsheet"
+        "application/vnd.oasis.opendocument.presentation"
+      ])
+      // (mimeFor "org.telegram.desktop.desktop" [
+        "x-scheme-handler/tg"
+        "x-scheme-handler/ton"
+        "x-scheme-handler/tonsite"
+      ])
+      // (mimeFor "org.gnome.Nautilus.desktop" [
+        "inode/directory"
+      ])
+      // (mimeFor "swayimg.desktop" [
+        "image/jpeg"
+        "image/png"
+        "image/webp"
+        "image/gif"
+        "image/bmp"
+        "image/tiff"
+        "image/svg+xml"
+        "image/avif"
+        "image/heif"
+        "image/heic"
+        "image/jxl"
+        "image/x-icon"
+        "image/vnd.microsoft.icon"
+      ])
+      // (mimeFor "mpv.desktop" [
+        "audio/mpeg"
+        "audio/flac"
+        "audio/ogg"
+        "audio/mp4"
+        "audio/aac"
+        "audio/opus"
+        "audio/wav"
+        "audio/x-wav"
+        "audio/webm"
+        "audio/x-ape"
+        "audio/x-flac"
+        "audio/x-vorbis+ogg"
+        "audio/x-matroska"
+        "video/mp4"
+        "video/x-matroska"
+        "video/webm"
+        "video/quicktime"
+        "video/x-msvideo"
+        "video/x-flv"
+        "video/mpeg"
+        "video/ogg"
+        "video/mp2t"
+        "video/3gpp"
+      ])
+      // (mimeFor "org.gnome.FileRoller.desktop" [
+        "application/zip"
+        "application/x-tar"
+        "application/x-7z-compressed"
+        "application/x-rar"
+        "application/vnd.rar"
+        "application/gzip"
+        "application/x-gzip"
+        "application/x-bzip2"
+        "application/x-xz"
+        "application/zstd"
+        "application/x-compressed-tar"
+        "application/x-bzip-compressed-tar"
+        "application/x-xz-compressed-tar"
+        "application/x-zstd-compressed-tar"
+      ])
+      // (mimeFor "org.qbittorrent.qBittorrent.desktop" [
+        "x-scheme-handler/magnet"
+        "application/x-bittorrent"
+      ]);
   };
 
   home.file.".config/clangd/config.yaml".text = ''

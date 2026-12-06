@@ -6,6 +6,7 @@
   programs.hyprland.enable = true;
   programs.hyprland.withUWSM = true;
   programs.dconf.enable = true;
+  services.dbus.implementation = "broker";
   security.polkit.enable = true;
   security.pam.services.greetd.enableGnomeKeyring = true;
 

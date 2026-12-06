@@ -14,7 +14,7 @@
   documentation.man.cache.enable = true;
 
   boot.tmp.useTmpfs = true;
-  boot.tmp.tmpfsSize = "50%";
+  boot.tmp.tmpfsSize = "4G";
   boot.consoleLogLevel = 3;
 
   boot.kernel.sysctl = {
