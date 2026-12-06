@@ -61,24 +61,15 @@ let
           mountOptions = btrfsNofail;
         };
 
-        # 不参与 /home 的 hourly 快照：应用数据/运行时体积大且频繁变化
-        "@steam" = {
-          mountpoint = "/home/${username}/.local/share/Steam";
-          mountOptions = btrfsNofail;
-        };
-
-        "@flatpak" = {
-          mountpoint = "/home/${username}/.local/share/flatpak";
-          mountOptions = btrfsNofail;
-        };
-
+        # 不参与 /home 的 hourly 快照：应用数据集中在 @var
         "@var" = {
           mountpoint = "/home/${username}/.var";
           mountOptions = btrfsNofail;
         };
 
-        "@qq" = {
-          mountpoint = "/home/${username}/.config/QQ";
+        # Atuin 历史数据库单独成卷，避免 /home 快照复制
+        "@atuin" = {
+          mountpoint = "/home/${username}/.local/share/atuin";
           mountOptions = btrfsNofail;
         };
       };

@@ -51,6 +51,26 @@
     '';
   };
 
+  programs.atuin = {
+    enable = true;
+    daemon.enable = true;
+    settings = {
+      auto_sync = false;
+      update_check = false;
+
+      daemon = {
+        enabled = true;
+        systemd_socket = true;
+        autostart = false;
+      };
+
+      search_mode = "daemon-fuzzy";
+
+      style = "compact";
+      inline_height = 20;
+    };
+  };
+
   programs.zoxide = {
     enable = true;
     options = [ "--cmd cd" ];

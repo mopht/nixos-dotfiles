@@ -139,7 +139,10 @@ format = '(\[[+$added]($added_style)\])(\[[-$deleted]($deleted_style)\])'
 format = '([\[$all\]]($style))'
 
 [jobs]
-format = '\[[$symbol$number]($style)\]'
+symbol_threshold = 2
+number_threshold = 2
+format = "[$symbol$number]($style) "
+# format = '\[[$symbol$number]($style)\]'
 
 [julia]
 format = '\[[$symbol($version)]($style)\]'

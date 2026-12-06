@@ -48,22 +48,28 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 | `~/Game` | Btrfs（独立分区） | 游戏存储，`compress=zstd:1`、`nofail` |
 | `~/Music` | Btrfs 子卷 `music`（独立分区） | 音乐，参与 Snapper 快照 |
 | `~/.cache` | Btrfs 子卷 `@cache` | 缓存，不参与 `/home` 快照 |
-| `~/.local/share/Steam` | Btrfs 子卷 `@steam` | Steam 客户端/兼容数据，不参与 `/home` 快照 |
-| `~/.local/share/flatpak` | Btrfs 子卷 `@flatpak` | Flatpak 运行时，不参与 `/home` 快照 |
-| `~/.var` | Btrfs 子卷 `@var` | Flatpak 应用数据（QQ/微信/Spotify 等），不参与 `/home` 快照 |
-| `~/.config/QQ` | Btrfs 子卷 `@qq` | QQ 配置与缓存，不参与 `/home` 快照 |
+| `~/.var` | Btrfs 子卷 `@var` | 应用数据（Steam/Flatpak/QQ 等），不参与 `/home` 快照 |
+| `~/.local/share/atuin` | Btrfs 子卷 `@atuin` | Atuin 历史数据库，不参与 `/home` 快照 |
 
-`@`/`@home`/`@cache` 以及 `@steam`/`@flatpak`/`@var`/`@qq` 都在 nvme0n1 上；`~/Game`、`~/Music` 在 sda 的两个分区上。后四个是嵌套挂载的子卷，Snapper 对 `/home` 打快照时不会包含它们的内容。
+`@`/`@home`/`@cache`/`@var`/`@atuin` 都在 nvme0n1 上；`~/Game`、`~/Music` 在 sda 的两个分区上。`@var`、`@atuin` 是嵌套挂载的子卷，Snapper 对 `/home` 打快照时不会包含它们的内容。`~/.local/share/Steam`、`~/.local/share/flatpak`、`~/.config/QQ` 现在只是指向 `~/.var` 内目录的符号链接，不再单独建子卷。
 
 ### 独立子卷（快照排除）
 
-`~/.cache`、`~/.local/share/Steam`、`~/.local/share/flatpak`、`~/.var`、`~/.config/QQ` 都是独立子卷（`@cache`/`@steam`/`@flatpak`/`@var`/`@qq`），所以 `/home` 的 hourly 快照不会包含它们的内容。disko 配置里已声明，装机时由 disko 创建；已有系统要先建子卷并迁移数据（`btrfs subvolume create` + `cp --reflink=auto`），再 `nh os switch`，否则这些路径会只是空目录。
+`~/.cache`、`~/.var`、`~/.local/share/atuin` 是独立子卷（`@cache`/`@var`/`@atuin`），所以 `/home` 的 hourly 快照不会包含它们的内容。disko 配置里已声明，装机时由 disko 创建；已有系统要先建子卷并迁移数据（`btrfs subvolume create` + `cp --reflink=auto`），再 `nh os switch`。
 
-`systemd.tmpfiles` 会把挂载点改成 `<用户名>:users`，保证用户可写；挂载失败时靠 `nofail` 兜底成普通目录。
+`~/.var/steam`、`~/.var/flatpak`、`~/.var/qq-config` 是 `@var` 里的普通目录；`systemd.tmpfiles` 负责建目录并创建：
+
+```text
+~/.local/share/Steam   -> ~/.var/steam
+~/.local/share/flatpak -> ~/.var/flatpak
+~/.config/QQ           -> ~/.var/qq-config
+```
+
+这样 Steam/Flatpak/QQ 的数据都留在同一个 `@var` 子卷里，`/home` 快照只保存符号链接。
 
 ### 快照与校验
 
-- Snapper：`home`（`/home`）保留 5h/7d/2w/2m，`music`（`~/Music`）保留 2h/7d/2w/2m；每小时打点，每天清理；`@cache`/`@steam`/`@flatpak`/`@var`/`@qq` 是嵌套子卷，不进入 `/home` 快照
+- Snapper：`home`（`/home`）保留 5h/7d/2w/2m，`music`（`~/Music`）保留 2h/7d/2w/2m；每小时打点，每天清理；`@cache`/`@var`/`@atuin` 是嵌套子卷，不进入 `/home` 快照
 - autoScrub：每月一次，覆盖 `/`（含 `@home`）、`~/Game`、`~/Music`
 
 ## 项目结构
@@ -109,7 +115,7 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
     │   ├── fcitx5/                        # profile、default.custom.yaml
     │   └── theme.nix                      # GTK/Qt 主题、光标、暗色、字体回退
     ├── shell/
-    │   ├── default.nix                    # Nushell、Fish、Carapace、Kitty、Zoxide、Eza、Starship、direnv、git
+    │   ├── default.nix                    # Nushell、Fish、Atuin、Carapace、Kitty、Zoxide、Eza、Starship、direnv、git
     │   └── starship.toml
     └── apps/
         ├── browser.nix                    # Zen Browser、ff2mpv
@@ -332,7 +338,7 @@ nix fmt
 
 ## 移植说明
 
-1. 分区/挂载：改 `hosts/desktop/disko.nix`（`device`、`label`、分区大小、子卷与挂载选项）。设备路径走 `/dev/disk/by-partlabel/<label>`，四个分区名是 `ESP`/`root`/`Game`/`Music`；换盘时保持 `label` 与实际 PARTLABEL 一致即可，也可以把 `label` 换成 `uuid = "<PARTUUID>"`。`hardware.nix` 只保留内核模块/CPU 微码，重新生成时别把 `fileSystems` 带回来；`mounts.nix` 只剩 `~/.cache` 的 tmpfiles；Snapper/autoScrub 在 `storage.nix`。`~/Music` 要是独立子卷，Snapper 才能快照；`~/.cache`、Steam/Flatpak/QQ 数据由 disko 建，手工补法见上文「独立子卷」。
+1. 分区/挂载：改 `hosts/desktop/disko.nix`（`device`、`label`、分区大小、子卷与挂载选项）。设备路径走 `/dev/disk/by-partlabel/<label>`，四个分区名是 `ESP`/`root`/`Game`/`Music`；换盘时保持 `label` 与实际 PARTLABEL 一致即可，也可以把 `label` 换成 `uuid = "<PARTUUID>"`。`hardware.nix` 只保留内核模块/CPU 微码，重新生成时别把 `fileSystems` 带回来；`mounts.nix` 负责 `~/.cache`、`~/.var`、`@atuin` 的 tmpfiles，以及 Steam/Flatpak/QQ 到 `~/.var` 的符号链接；Snapper/autoScrub 在 `storage.nix`。`~/Music` 要是独立子卷，Snapper 才能快照；`~/.cache`、`@var`、`@atuin` 由 disko 建，手工补法见上文「独立子卷」。
 2. 用户名：在 `flake.nix` 顶部的 `let username` 定义一次，通过 `specialArgs` / `extraSpecialArgs` 传给所有 NixOS 与 Home Manager 模块，目录路径都由它派生（密码 secret 名固定为 `user-passwd`，git 邮箱在 sops 的 `git-email` 里）。
 3. 密钥：`nh os switch` 会卡在 `sops-install-secrets`。删掉 `system/sops.nix` 里的三个 secret（`user-passwd`、`danmaku-filter`、`git-email`）和 `hashedPasswordFile`（登录后自己 `passwd`，mpv 的 `blacklist_path` 与 `home/shell/default.nix` 的 `include.path` 相应去掉），或者把自己的 age 公钥加进 `.sops.yaml` 再 `sops updatekeys`（之后能解密你所有 secret）。
 4. Hyprland 配置要 clone 到 `~/.config/hypr`，否则没键位；`~/.config/caelestia` 由 Home Manager 生成。
