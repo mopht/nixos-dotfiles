@@ -67,6 +67,8 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 
 这样 Steam/Flatpak/QQ 的数据都留在同一个 `@var` 子卷里，`/home` 快照只保存符号链接。
 
+Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 `@atuin` 就自动切过去。要让它使用 `~/.local/share/atuin`，需要先停止 Atuin，把 `~/.atuin/data/*` 移到 `~/.local/share/atuin/`，再把 `~/.atuin` 改名为 `~/.atuin.bak`；之后 `atuin info` 的 `client db path` 应变成 `~/.local/share/atuin/history.db`，不再出现 legacy 路径警告。
+
 ### 快照与校验
 
 - Snapper：`home`（`/home`）保留 5h/7d/2w/2m，`music`（`~/Music`）保留 2h/7d/2w/2m；每小时打点，每天清理；`@cache`/`@var`/`@atuin` 是嵌套子卷，不进入 `/home` 快照

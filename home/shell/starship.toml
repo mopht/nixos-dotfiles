@@ -141,7 +141,7 @@ format = '([\[$all\]]($style))'
 [jobs]
 symbol_threshold = 2
 number_threshold = 2
-format = "[$symbol$number]($style) "
+format = "[$symbol$number]($style)"
 # format = '\[[$symbol$number]($style)\]'
 
 [julia]
