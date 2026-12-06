@@ -131,6 +131,7 @@ let
       coreutils
       yq-go
     ];
+
     text = ''
       install -d -m 0700 "${mihomoStateDir}"
       [ -s "${mihomoFetchedFile}" ]
