@@ -1,8 +1,6 @@
 _:
 
 {
-  programs.lazygit.enable = true;
-
   systemd.user.sessionVariables = {
     EDITOR = "nvim";
     VISUAL = "nvim";
@@ -96,4 +94,24 @@ _:
       ];
     };
   };
+
+  home.file.".config/clangd/config.yaml".text = ''
+    # Global settings for all files
+    CompileFlags:
+      Add: [-Wall, -Wextra]
+
+    ---
+    # Settings strictly for C++ files
+    If:
+      PathMatch: [.*\.cpp, .*\.hpp, .*\.cc]
+    CompileFlags:
+      Add: [-std=c++26, -stdlib=libc++, -xc++]
+
+    ---
+    # Settings strictly for C files
+    If:
+      PathMatch: .*\.c
+    CompileFlags:
+      Add: [-std=c17, -xc]
+  '';
 }

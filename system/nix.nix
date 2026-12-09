@@ -1,0 +1,54 @@
+{
+  inputs,
+  pkgs,
+  username,
+  ...
+}:
+
+{
+  nix = {
+    registry.nixpkgs.flake = inputs.nixpkgs;
+
+    # 构建不影响前台交互：daemon 用 batch CPU 与 idle IO 调度
+    daemonCPUSchedPolicy = "batch";
+    daemonIOSchedClass = "idle";
+
+    package = pkgs.lix;
+
+    optimise = {
+      automatic = true;
+      dates = [ "Sun *-*-* 20:00:00" ];
+    };
+
+    settings = {
+      experimental-features = [
+        "nix-command"
+        "flakes"
+      ];
+
+      trusted-users = [ username ];
+
+      substituters = [ "https://nix-community.cachix.org" ];
+      trusted-public-keys = [ "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=" ];
+    };
+  };
+
+  nixpkgs = {
+    config.allowUnfree = true;
+    # MoonBit 的工具链不在 nixpkgs 里，走 overlay 补
+    overlays = [ inputs.moonbit-overlay.overlays.default ];
+  };
+
+  programs.nh = {
+    enable = true;
+    flake = "/home/${username}/nixos-config";
+    clean = {
+      enable = true;
+      dates = "weekly";
+      extraArgs = "--keep-since 14d --keep 10";
+    };
+  };
+
+  # 来自 nix-index-database：`,` 后接包名即可临时运行
+  programs.nix-index-database.comma.enable = true;
+}

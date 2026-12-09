@@ -51,7 +51,6 @@
       nixpkgs,
       nix-index-database,
       home-manager,
-      moonbit-overlay,
       sops-nix,
       disko,
       ...
@@ -88,17 +87,8 @@
           ./hosts/desktop
 
           sops-nix.nixosModules.sops
-
           disko.nixosModules.disko
-
           nix-index-database.nixosModules.nix-index
-          {
-            programs.nix-index-database.comma.enable = true;
-          }
-
-          {
-            nixpkgs.overlays = [ moonbit-overlay.overlays.default ];
-          }
 
           home-manager.nixosModules.home-manager
           {

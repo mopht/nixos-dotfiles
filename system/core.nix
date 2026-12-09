@@ -1,9 +1,4 @@
-{
-  inputs,
-  pkgs,
-  username,
-  ...
-}:
+{ pkgs, username, ... }:
 
 {
   system.stateVersion = "26.11";
@@ -17,49 +12,14 @@
   boot.tmp.tmpfsSize = "4G";
   boot.consoleLogLevel = 3;
 
-  boot.kernel.sysctl = {
-    "net.ipv4.tcp_congestion_control" = "bbr";
-    "net.core.default_qdisc" = "fq";
-  };
-
-  nix.registry.nixpkgs.flake = inputs.nixpkgs;
-  nix.daemonCPUSchedPolicy = "batch";
-  nix.daemonIOSchedClass = "idle";
-  nix.package = pkgs.lix;
-
-  nix.optimise = {
-    automatic = true;
-    dates = [ "Sun *-*-* 20:00:00" ];
-  };
-
-  programs.nh = {
-    enable = true;
-    flake = "/home/${username}/nixos-config";
-    clean = {
-      enable = true;
-      dates = "weekly";
-      extraArgs = "--keep-since 14d --keep 10";
-    };
-  };
-
-  nix.settings = {
-    experimental-features = [
-      "nix-command"
-      "flakes"
-    ];
-
-    trusted-users = [ username ];
-
-    substituters = [ "https://nix-community.cachix.org" ];
-    trusted-public-keys = [ "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs=" ];
-  };
-  nixpkgs.config.allowUnfree = true;
-
   environment.localBinInPath = true;
 
+  # 只读 /etc：需要写入的状态都挪到 /var/lib 或 /run（NetworkManager、LACT 见各自模块）
   system.etc.overlay.enable = true;
   system.etc.overlay.mutable = false;
   services.userborn.enable = true;
+
+  services.dbus.implementation = "broker";
 
   # sudo-rs 的默认认证超时本来就是 15 分钟；security.sudo.extraConfig 在 sudo-rs 下不生效
   security.sudo-rs = {
@@ -68,10 +28,18 @@
     extraConfig = "Defaults !pwfeedback";
   };
 
+  # 日志与崩溃转储都限量，避免长期占满根分区
   services.journald.settings.Journal = {
     Storage = "persistent";
     SystemMaxUse = "1G";
   };
+
+  systemd.coredump.settings.Coredump = {
+    MaxUse = "1G";
+    KeepFree = "2G";
+  };
+
+  systemd.oomd.enable = true;
 
   users.users.${username} = {
     isNormalUser = true;

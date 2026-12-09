@@ -86,22 +86,28 @@ Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 
 │
 ├── hosts/
 │   └── desktop/
-│       ├── default.nix                    # 主机入口：导入、内核、启动、bootCounting、scx-loader、LACT、zram
+│       ├── default.nix                    # 主机入口：导入模块、i2c、ydotool/uinput udev
+│       ├── boot.nix                       # systemd-boot、bootCounting、zen 内核、kernel 参数、console
+│       ├── performance.nix                # zram、vm sysctl、scx-loader
 │       ├── disko.nix                      # 分区/子卷/挂载点（disko，PARTLABEL）
-│       ├── gpu.nix                        # Intel Arc A750：xe、VA-API、32 位、machine-id 内核参数
-│       ├── hardware.nix                   # 内核模块、CPU 微码（分区已移到 disko.nix）
+│       ├── gpu.nix                        # Intel Arc A750：xe、VA-API、32 位、LACT
+│       ├── hardware.nix                   # 内核模块、CPU 微码、非自由固件（分区已移到 disko.nix）
 │       ├── mounts.nix                     # ~/.cache/~/.var/@atuin tmpfiles，Steam 符号链接
 │       ├── specialisations.nix            # conservative 启动项（稳定内核/i915/无 scx/LACT）
 │       └── storage.nix                    # Snapper 与 btrfs autoScrub
 │
 ├── system/
-│   ├── core.nix                           # 时区、Lix、Nix/nh 设置、tmpfs /tmp、用户与组、只读 /etc overlay + userborn
+│   ├── core.nix                           # 时区、文档、tmpfs /tmp、用户与组、只读 /etc overlay + userborn、sudo、journald/coredump/oomd
+│   ├── nix.nix                            # Lix、nix 设置、optimise、nh、overlay、comma
 │   ├── pkgs.nix                           # 系统包、nix-ld、AppImage
 │   ├── sops.nix                           # sops-nix
-│   ├── network.nix                        # 网络（NM + iwd 认证、resolved、keyfile 路径）、防火墙、打印、Avahi
+│   ├── network.nix                        # 网络（NM + iwd 认证、resolved、keyfile 路径）、BBR、防火墙、打印、Avahi
 │   ├── mihomo.nix                         # Mihomo：订阅拉取/合并、TUN、定时更新、Meta 网卡防火墙放行
 │   ├── desktop/
-│   │   ├── default.nix                    # Hyprland、greetd、Portal、Sunshine、upower、udisks2/gvfs/fwupd/smartd
+│   │   ├── default.nix                    # 导入
+│   │   ├── hyprland.nix                   # Hyprland/UWSM、会话变量、Portal、polkit、dconf
+│   │   ├── greetd.nix                     # greetd 自动登录、GNOME Keyring
+│   │   ├── services.nix                   # udisks2/gvfs/fwupd/smartd/upower、Sunshine
 │   │   └── fcitx5.nix                     # Fcitx5 + Rime
 │   └── hardware/
 │       ├── audio.nix                      # PipeWire、power-profiles-daemon
@@ -110,22 +116,37 @@ Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 
 │
 └── home/
     ├── default.nix                        # 入口
-    ├── pkgs.nix                           # 用户包、字体
-    ├── misc.nix                           # MPD、KDE Connect、udiskie、btop、polkit、剪贴板、mimeApps、clangd
+    ├── services.nix                       # KDE Connect、btop、polkit agent、剪贴板、EasyEffects、udiskie
     ├── desktop/
     │   ├── caelestia.nix                  # Caelestia Shell、hyprsunset
     │   ├── fcitx5.nix                     # 输入法 profile 与 rime 配置
     │   ├── fcitx5/                        # profile、default.custom.yaml
+    │   ├── mime.nix                       # xdg.mimeApps、OnlyOffice 的 xcb 启动项
     │   └── theme.nix                      # GTK/Qt 主题、光标、暗色、字体回退
+    ├── packages/
+    │   ├── default.nix                    # 导入
+    │   ├── apps.nix                       # GUI 应用
+    │   ├── cli.nix                        # CLI 工具、截图脚本
+    │   ├── dev.nix                        # 编辑器/LSP、jj、Python
+    │   ├── fonts.nix                      # 字体与 fontconfig
+    │   ├── localsend.nix                  # LocalSend 包装（绕上游 LD_LIBRARY_PATH 问题）
+    │   └── media.nix                      # Anime4K、ffmpeg、yt-dlp、go-musicfox
     ├── shell/
-    │   ├── default.nix                    # Nushell、Fish、Atuin、Carapace、Kitty、Zoxide、Eza、Starship、direnv、git
+    │   ├── default.nix                    # Nushell、Fish、Atuin、Carapace、Zoxide、Eza、Starship、direnv
     │   └── starship.toml
     └── apps/
         ├── browser.nix                    # Zen Browser、ff2mpv
-        ├── editor.nix                     # Helix、Lazygit
+        ├── editor.nix                     # Helix、clangd 配置
+        ├── git.nix                        # git、difftastic、lazygit
+        ├── terminal.nix                   # Kitty
         ├── file-manager.nix               # Yazi（外框用 nixpkgs full-border + 一行补丁）
         ├── caelestia-yazi-theme.toml      # Caelestia 原生用户模板 → Yazi flavor
-        ├── media.nix                      # mpv、OBS、rmpc、swayimg
+        ├── media/
+        │   ├── default.nix                # 导入
+        │   ├── mpv.nix                    # mpv + Anime4K + 弹幕
+        │   ├── music.nix                  # MPD + rmpc + mpdris2
+        │   ├── obs.nix                    # OBS + 插件
+        │   └── swayimg.nix                # swayimg Lua 配置
         └── nixpak.nix                     # NixPak 沙盒（QQ、WeChat、Spotify）
 ```
 
@@ -290,7 +311,7 @@ git clone https://github.com/mopht/nixos-dotfiles.git ~/nixos-config
 sudo nixos-rebuild switch --flake ~/nixos-config#mopht
 ```
 
-`nh` 的 `flake` 指向 `/home/${username}/nixos-config`（见 `system/core.nix`），换目录要同步改。
+`nh` 的 `flake` 指向 `/home/${username}/nixos-config`（见 `system/nix.nix`），换目录要同步改。
 
 ### 用 disko 装机/重装
 
@@ -354,7 +375,7 @@ nix fmt
 
 1. 分区/挂载：改 `hosts/desktop/disko.nix`（`device`、`label`、分区大小、子卷与挂载选项）。设备路径走 `/dev/disk/by-partlabel/<label>`，四个分区名是 `ESP`/`root`/`Game`/`Music`；换盘时保持 `label` 与实际 PARTLABEL 一致即可，也可以把 `label` 换成 `uuid = "<PARTUUID>"`。`hardware.nix` 只保留内核模块/CPU 微码，重新生成时别把 `fileSystems` 带回来；`mounts.nix` 负责 `~/.cache`、`~/.var`、`@atuin` 的 tmpfiles，以及 Steam 到 `~/.var/steam` 的符号链接；Snapper/autoScrub 在 `storage.nix`。`~/Music` 要是独立子卷，Snapper 才能快照；`~/.cache`、`@var`、`@atuin` 由 disko 建，手工补法见上文「独立子卷」。
 2. 用户名：在 `flake.nix` 顶部的 `let username` 定义一次，通过 `specialArgs` / `extraSpecialArgs` 传给所有 NixOS 与 Home Manager 模块，目录路径都由它派生（密码 secret 名固定为 `user-passwd`，git 邮箱在 sops 的 `git-email` 里）。
-3. 密钥：`nh os switch` 会卡在 `sops-install-secrets`。删掉 `system/sops.nix` 里的四个 secret（`user-passwd`、`danmaku-filter`、`git-email`、`mihomo-subscribe`）和 `hashedPasswordFile`（登录后自己 `passwd`，mpv 的 `blacklist_path`、`home/shell/default.nix` 的 `include.path` 与 `system/mihomo.nix` 的订阅服务相应去掉），或者把自己的 age 公钥加进 `.sops.yaml` 再 `sops updatekeys`（之后能解密你所有 secret）。
+3. 密钥：`nh os switch` 会卡在 `sops-install-secrets`。删掉 `system/sops.nix` 里的四个 secret（`user-passwd`、`danmaku-filter`、`git-email`、`mihomo-subscribe`）和 `hashedPasswordFile`（登录后自己 `passwd`，mpv 的 `blacklist_path`、`home/apps/git.nix` 的 `include.path` 与 `system/mihomo.nix` 的订阅服务相应去掉），或者把自己的 age 公钥加进 `.sops.yaml` 再 `sops updatekeys`（之后能解密你所有 secret）。
 4. Hyprland 配置要 clone 到 `~/.config/hypr`，否则没键位；`~/.config/caelestia` 由 Home Manager 生成。
 5. 个人项：`xdg.mimeApps`、防火墙端口、`home/apps/*` 的软件列表按需增删。
 

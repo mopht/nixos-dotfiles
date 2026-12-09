@@ -4,17 +4,23 @@
   imports = [
     inputs.caelestia-shell.homeManagerModules.default
     inputs.zen-browser.homeModules.beta
-    ./pkgs.nix
+
+    ./apps/browser.nix
+    ./apps/editor.nix
+    ./apps/file-manager.nix
+    ./apps/git.nix
+    ./apps/media
+    ./apps/nixpak.nix
+    ./apps/terminal.nix
+
     ./desktop/caelestia.nix
     ./desktop/fcitx5.nix
+    ./desktop/mime.nix
     ./desktop/theme.nix
+
+    ./packages
+    ./services.nix
     ./shell
-    ./apps/editor.nix
-    ./apps/media.nix
-    ./apps/browser.nix
-    ./apps/file-manager.nix
-    ./apps/nixpak.nix
-    ./misc.nix
   ];
 
   home.username = username;

@@ -34,6 +34,12 @@
 
   networking.nftables.enable = true;
 
+  # 拥塞控制：BBR + fq，减少上传/下载并行时的排队延迟
+  boot.kernel.sysctl = {
+    "net.ipv4.tcp_congestion_control" = "bbr";
+    "net.core.default_qdisc" = "fq";
+  };
+
   # 代理、TUN 网卡与 Meta 网卡的防火墙放行见 system/mihomo.nix
   networking.firewall = rec {
     enable = true;

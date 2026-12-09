@@ -1,54 +1,9 @@
-{
-  config,
-  lib,
-  pkgs,
-  ...
-}:
+{ lib, pkgs, ... }:
 
 let
   mimeFor = desktop: mimes: lib.genAttrs mimes (_: desktop);
 in
 {
-  services.kdeconnect = {
-    enable = true;
-    indicator = true;
-  };
-  services.mpd = {
-    enable = true;
-    musicDirectory = "${config.home.homeDirectory}/Music/file";
-    playlistDirectory = "${config.home.homeDirectory}/Music/playlists";
-    dataDir = "${config.xdg.stateHome}/mpd";
-    extraConfig = ''
-      audio_output {
-        type "pipewire"
-        name "PipeWire"
-      }
-    '';
-  };
-
-  programs.btop.enable = true;
-
-  services.hyprpolkitagent.enable = true;
-
-  services.cliphist = {
-    enable = true;
-    allowImages = true;
-  };
-
-  services.wl-clip-persist = {
-    enable = true;
-    clipboardType = "regular";
-  };
-
-  services.easyeffects.enable = true;
-
-  services.udiskie = {
-    enable = true;
-    automount = true;
-    notify = true;
-    tray = "auto";
-  };
-
   xdg.mimeApps = {
     enable = true;
     defaultApplications =
@@ -160,24 +115,4 @@ in
         sed 's|^Exec=|Exec=env QT_QPA_PLATFORM=xcb |' \
           ${pkgs.onlyoffice-desktopeditors}/share/applications/onlyoffice-desktopeditors.desktop > $out
       '';
-
-  home.file.".config/clangd/config.yaml".text = ''
-    # Global settings for all files
-    CompileFlags:
-      Add: [-Wall, -Wextra]
-
-    ---
-    # Settings strictly for C++ files
-    If:
-      PathMatch: [.*\.cpp, .*\.hpp, .*\.cc]
-    CompileFlags:
-      Add: [-std=c++26, -stdlib=libc++, -xc++]
-
-    ---
-    # Settings strictly for C files
-    If:
-      PathMatch: .*\.c
-    CompileFlags:
-      Add: [-std=c17, -xc]
-  '';
 }
