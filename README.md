@@ -122,10 +122,8 @@ Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 
     └── apps/
         ├── browser.nix                    # Zen Browser、ff2mpv
         ├── editor.nix                     # Helix、Lazygit
-        ├── file-manager.nix               # Yazi
+        ├── file-manager.nix               # Yazi（外框用 nixpkgs full-border + 一行补丁）
         ├── caelestia-yazi-theme.toml      # Caelestia 原生用户模板 → Yazi flavor
-        ├── yazi-plugins/
-        │   └── joshuto-border.yazi/       # Yazi 外层直角边框
         ├── media.nix                      # mpv、OBS、rmpc、swayimg
         └── nixpak.nix                     # NixPak 沙盒（QQ、WeChat、Spotify）
 ```

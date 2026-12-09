@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
   # Caelestia 原生用户模板：scheme 变化时由 caelestia 展开到 state 下
@@ -46,8 +51,14 @@
     };
 
     plugins.joshuto-border = {
-      package = ./yazi-plugins/joshuto-border.yazi;
+      package = pkgs.yaziPlugins.full-border.overrideAttrs (old: {
+        postInstall = (old.postInstall or "") + ''
+          substituteInPlace $out/main.lua --replace-fail \
+            'set(ui.Border(ui.Edge.ALL):area(c[2]), opts):style(style),' ""
+        '';
+      });
       setup = true;
+      settings.set = "plain";
     };
 
     # 默认 arrow next/prev 会绕回；改用 offset 步进，到首尾停住
