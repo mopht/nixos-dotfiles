@@ -26,6 +26,10 @@
         "flakes"
       ];
 
+      # 保护 nix-direnv 开发环境依赖不被 GC 误清
+      keep-outputs = true;
+      keep-derivations = true;
+
       trusted-users = [ username ];
 
       substituters = [ "https://nix-community.cachix.org" ];

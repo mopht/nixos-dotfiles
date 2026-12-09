@@ -27,5 +27,10 @@
   home.homeDirectory = "/home/${username}";
   home.stateVersion = "26.11";
 
+  xdg.userDirs = {
+    enable = true;
+    createDirectories = true;
+  };
+
   manual.manpages.enable = false;
 }

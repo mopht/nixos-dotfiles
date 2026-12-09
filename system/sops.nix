@@ -24,7 +24,7 @@
     };
 
     # git 提交邮箱，内容是 [user] email 片段；
-    # 由 programs.git.settings.include.path 引入（见 home/shell/default.nix）
+    # 由 programs.git.settings.include.path 引入（见 home/apps/git.nix）
     secrets.git-email = {
       owner = username;
       mode = "0400";

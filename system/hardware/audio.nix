@@ -1,6 +1,8 @@
 _:
 
 {
+  security.rtkit.enable = true;
+
   services.power-profiles-daemon.enable = true;
 
   services.pipewire = {
