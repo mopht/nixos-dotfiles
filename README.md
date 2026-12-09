@@ -23,6 +23,7 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 | 登录 | greetd + UWSM |
 | 代理 | Mihomo（TUN 模式 + `metacubexd` 面板 + 声明式覆写/订阅同步） |
 | 密钥 | sops-nix（Age），密码 hash、弹幕过滤表、git 邮箱、Mihomo 订阅 |
+| 密码 | Bitwarden 桌面版（浏览器内置密码管理器关闭） |
 | 主题 | Caelestia Shell / adw-gtk3-dark / Papirus-Dark / Bibata |
 
 ## 硬件与存储
@@ -30,7 +31,7 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 - CPU：Intel，支持 VT-x/KVM（加载 `kvm-intel`）；未配置 libvirt/QEMU；开启 Intel 微码更新
 - GPU：Intel Arc A750（`56a1`），`xe` 驱动，VA-API 硬解，含 32 位
 - 内核：`linuxPackages_zen`
-- 引导：systemd-boot，超时 1s（启动时按住方向键可以进入），保留 10 个启动项，禁止编辑内核参数，带 memtest86；开启 Automatic Boot Assessment（`bootCounting`，新代际 3 次尝试，起不来自动回退）；另有 `specialisation.conservative` 启动项（稳定内核、i915、关闭 scx/LACT）
+- 引导：systemd-boot，超时 1s（启动时按住方向键可以进入），保留 10 代（每代另有 conservative 变体，菜单约 21 项），禁止编辑内核参数，带 memtest86；开启 Automatic Boot Assessment（`bootCounting`，新代际 3 次尝试，起不来自动回退）；另有 `specialisation.conservative` 启动项（稳定内核、i915、关闭 scx/LACT）
 - machine-id：内核参数 `systemd.machine_id=firmware`（见「系统维护」）
 - 交换：仅 zram（内存 50%，zstd），`vm.swappiness = 180`、`vm.page-cluster = 0`
 - 根文件系统：Btrfs，`compress=zstd`、`noatime`、`discard=async`；分区与挂载点由 `hosts/desktop/disko.nix` 声明, 没有备份盘（没钱）
@@ -153,12 +154,12 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 
 - `systemd-oomd`：内存压力高时终止进程
 - `/etc` 用 overlay 且设为只读（`system.etc.overlay.mutable = false`），配合 `services.userborn` 在开机时按声明写用户/组；用户密码文件落在 `/var/lib/nixos`
-- 只读 `/etc` 的两个连带项：NetworkManager 的连接改存 `/var/lib/NetworkManager/system-connections`
+- 只读 `/etc` 的连带项：NetworkManager 的连接改存 `/var/lib/NetworkManager/system-connections`，lactd 的配置改存 `/var/lib/lact`（见下）
 - `nix.optimise`：每周日 20:00 去重 store
 - `fwupd`、`smartd`：固件更新、磁盘健康
 - `udisks2`、`gvfs`、`udiskie`：外置存储自动挂载与托盘/通知
 - `upower`、`power-profiles-daemon`：电源与性能档位
-- 开启`sudo-rs`
+- 开启 `sudo-rs`，关闭 pwfeedback（输密码不显示星号）
 - 调度：`scx-loader` + sched_ext，默认 `scx_lavd`（游戏/交互低延迟），可用 `scxctl` 在线切换
 - GPU：`services.lact` 管理 Intel Arc 的风扇曲线/功耗/频率/监控；只读 `/etc` 下 lactd 无法写 `/etc/lact`，配置改存 `/var/lib/lact/config.yaml`（`LACT_DAEMON_CONFIG_DIR` + `StateDirectory`）
 - 保守启动：`specialisation.conservative`，使用稳定内核、`i915`（`xe.force_probe=!56a1`），并关闭 `scx-loader` 与 LACT；systemd-boot 菜单显示为 `NixOS (conservative)`
@@ -171,16 +172,16 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - 清理：系统层 `programs.nh.clean` 每周执行 `nh clean all`，保留 14 天且至少 10 代（统一清理系统代、用户代与 store）
 - 日志：journald 持久化，上限 1G，`journalctl -b -1` 可查上次启动
 - 文档：关掉 NixOS manual 与 nixpkgs 包文档，man 缓存保留；Home Manager 的 man 页关闭
-- Nix：Lix，`trusted-users` 加当前用户，`substituters` 加 nix-community 缓存，daemon 用 batch 调度，关闭 dirty 警告
+- Nix：Lix，`trusted-users` 加当前用户，`substituters` 加 nix-community 缓存，daemon 用 batch CPU 与 idle IO 调度
 - D-Bus：`dbus-broker`
 - 网络栈：BBR 拥塞控制 + `fq`，防火墙后端 `nftables`
 - `comma`：`,` 后接包名即可临时运行（来自 nix-index-database）
 - AppImage 支持 + `nix-ld`：预置一段 GTK/Qt/X11/Vulkan 动态库，外部二进制能直接跑
-- 系统包：`git`/`wget`、`material-symbols`、`Papirus` 图标；语言工具链在 devShell 里，不占系统闭包
+- 系统包：`git`/`wget`、`material-symbols`、`Papirus` 图标、`wsdd`（WS-Discovery）；语言工具链在 devShell 里，不占系统闭包
 
 ## 桌面环境
 
-- Hyprland + UWSM；greetd 开机以当前用户自动登录（`initial_session`），进桌面时由caelestia lock锁定，注销后回到 agreety 登录提示
+- Hyprland + UWSM；greetd 开机以当前用户自动登录（`initial_session`），进桌面时由 caelestia lock 锁定，注销后回到 agreety 登录提示
 - `xdg.portal` 以 hyprland + gtk 为主，`NIXOS_OZONE_WL = 1` 让 Electron 走 Wayland
 - Qt6 应用走 `QT_QPA_PLATFORM=wayland;xcb`（缺失 Wayland 插件时回退 xcb）；OnlyOffice 自带 Qt5，单独钉回 xcb
 - Caelestia Shell（Quickshell），配色由 caelestia 生成；24 小时制、摄氏、天气地点 shanwei、壁纸目录 `~/Pictures/Wallpapers`
@@ -198,7 +199,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 ### 浏览器
 
 - Zen Browser：`ff2mpv-rust` 可以把网页视频交由 mpv 播放
-- 策略：关遥测、体验研究、Pocket、内置更新、密码管理器
+- 策略：关遥测、体验研究、Pocket、内置更新、密码管理器（密码存 Bitwarden）
 - 图形：Wayland 分数缩放、VA-API、WebRender
 - 界面：透明标签栏，隐藏 tabbar/toolbar，workspaces 续用上次状态
 - container：Personal / Dev / Media（强制启用）
@@ -246,21 +247,24 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 | PureScript | purescript, spago-legacy（`~/Project/purescript`） |
 | Prolog | swi-prolog（`~/Project/prolog`） |
 | C# | dotnet-sdk（`~/Project/tre`） |
-| Python | python3（pillow, pillow-heif, rawpy, pyvips, pyzmq, python-pptx），仍在 Home Manager |
+| Python | python3（pillow、pillow-heif、rawpy、pyvips、pyzmq、python-pptx），仍在 Home Manager |
 
 - 默认编辑器：Neovim/Neovide（`$EDITOR`/`$VISUAL`）
 - Helix：`mtheme`（继承 everforest_dark），相对行号，`j.k` 退出插入，`Ctrl+hjkl` 切窗口
-- Lazygit、gh、Typora、sioyek、tree-sitter
-- direnv + nix-direnv：各语言目录的 `.envrc` 用本地 flake 建 GC root；根目录 `.envrc` 兜底用 `~/nixos-config#default`。也可以手动在目录里 `nix develop`
+- Lazygit、jujutsu + lazyjj、gh、Typora、sioyek、tree-sitter、mutagen
+- direnv + nix-direnv：各语言目录的 `.envrc` 用本地 flake 建 GC root，`~/Project/.envrc` 兜底用 `~/nixos-config#default`；也可以手动在目录里 `nix develop`
 - clangd：C17 / C++26（libc++），配置写在 `~/.config/clangd/config.yaml`
+- AI 工具：DeepSeek Harness、Antigravity CLI
 
 ### 其他工具
 
-- 通信：Telegram，QQ / WeChat（NixPak），KDE Connect，LocalSend
+- 通信：Telegram，QQ / WeChat（NixPak），TeamSpeak 6，KDE Connect，LocalSend
 - 下载：qBittorrent（磁力/种子默认）
 - 文档：OnlyOffice、Typora、Sioyek
 - 图像：swayimg、Upscayl、satty
+- 密码：Bitwarden（桌面版）
 - 系统：Mission Center、btop、fastfetch、pavucontrol、ddcutil、brightnessctl、libqalculate、hyprpicker、ydotool
+- 排查：dig（DNS）、yq、smartctl、nvme-cli、compsize（Btrfs 压缩率）
 - 文件：trash-cli、ouch、p7zip、unar/unzip、exfatprogs、fd、ripgrep、fzf、bat、jq
 
 ## 网络
@@ -328,7 +332,7 @@ cd ~/nixos-config
 nix develop           # devShells.default
 ```
 
-每个语言目录有自己的 `flake.nix`；自带 flake 的项目（`haskell/tls`、`echoserver`、`lensstart`）在自己的 `.envrc` 里 `use flake`，优先于语言目录的 flake。
+每个语言目录有自己的 `flake.nix`；自带 flake 的项目（`haskell/tls`、`haskell/echoserver`、`haskell/lensstart`）在自己的 `.envrc` 里 `use flake`，优先于语言目录的 flake。
 
 ### 格式化
 

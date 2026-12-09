@@ -35,7 +35,7 @@ in
     go-musicfox
     onlyoffice-desktopeditors
     fastfetch
-    bitwarden
+    bitwarden-desktop
     yt-dlp
     deepseek-harness
 
@@ -93,6 +93,12 @@ in
     gh
     bat
 
+    dig
+    yq
+    smartmontools
+    nvme-cli
+    compsize
+
     exfatprogs
     ddcutil
     brightnessctl
@@ -119,7 +125,7 @@ in
         rawpy
         pillow-heif
         pillow
-        vips
+        pyvips
       ]
     ))
   ];
