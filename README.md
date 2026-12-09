@@ -147,7 +147,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 
 所有输入都 `follows` 本仓库的 nixpkgs；`zen-browser` 另外 follows `home-manager`。
 
-输出：`nixosConfigurations.nixos`（主机名 `nixos`），外加 `checks`（系统 toplevel 与 Home Manager activation）、`devShells.default`（维护本仓库）和 `formatter`（nixfmt-tree）。各语言工具链不在本仓库，在 `~/Project/<语言>/flake.nix`。
+输出：`nixosConfigurations.mopht`（主机名与用户名同名，`nh os switch` 默认按本机 hostname 选配置），外加 `checks`（系统 toplevel 与 Home Manager activation）、`devShells.default`（维护本仓库）和 `formatter`（nixfmt-tree）。各语言工具链不在本仓库，在 `~/Project/<语言>/flake.nix`。
 
 ## 系统维护
 
@@ -272,6 +272,8 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - 蓝牙：Caelestia 状态栏/控制中心管理（未装 Blueman）、xpadneo
 - KDE Connect：1714–1764
 - LocalSend：53317
+- 主机名与用户名一致（`mopht`）：`nh` / `nixos-rebuild` 默认用本机 hostname 去 `nixosConfigurations` 里挑配置，flake 输出名也由 `username` 生成
+- mDNS 只由 avahi 提供：`services.resolved.settings.Resolve.MulticastDNS = false`，避免 resolved 与 avahi 抢主机名（表现为 avahi 一路退化成 `mopht-2.local`、`-3.local`）
 - Avahi：`openFirewall`（5353）；CUPS 打印；usbmuxd（iOS 设备）
 - Sunshine：按需启动，未开机自启，端口由模块自行放行
 
@@ -281,7 +283,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 
 ```bash
 git clone https://github.com/mopht/nixos-dotfiles.git ~/nixos-config
-sudo nixos-rebuild switch --flake ~/nixos-config#nixos
+sudo nixos-rebuild switch --flake ~/nixos-config#mopht
 ```
 
 `nh` 的 `flake` 指向 `/home/${username}/nixos-config`（见 `system/core.nix`），换目录要同步改。
@@ -291,8 +293,8 @@ sudo nixos-rebuild switch --flake ~/nixos-config#nixos
 **会清空目标盘**；已有系统切配置不需要跑这个。
 
 ```bash
-sudo nix run github:nix-community/disko -- --mode destroy,format,mount --flake .#nixos
-sudo nixos-install --flake .#nixos
+sudo nix run github:nix-community/disko -- --mode destroy,format,mount --flake .#mopht
+sudo nixos-install --flake .#mopht
 ```
 
 ### 日常更新

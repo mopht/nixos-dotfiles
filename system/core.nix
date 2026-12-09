@@ -23,7 +23,6 @@
   };
 
   nix.registry.nixpkgs.flake = inputs.nixpkgs;
-  nix.settings.warn-dirty = false;
   nix.daemonCPUSchedPolicy = "batch";
   nix.daemonIOSchedClass = "idle";
   nix.package = pkgs.lix;

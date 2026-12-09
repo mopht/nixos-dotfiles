@@ -1,16 +1,23 @@
-_:
+{ username, ... }:
 
 {
   services.usbmuxd.enable = true;
 
-  networking.hostName = "nixos";
+  # 主机名与用户名一致：nh / nixos-rebuild 默认拿本机 hostname 去 nixosConfigurations
+  # 里挑配置，flake 的输出名也从 username 生成（见 flake.nix），两边必须同名
+  networking.hostName = username;
   networking.networkmanager = {
     enable = true;
     wifi.backend = "iwd";
     settings.keyfile.path = "/var/lib/NetworkManager/system-connections";
   };
 
-  services.resolved.enable = true;
+  # mDNS 只留给 avahi（nss-mdns）：resolved 再开一份会跟 avahi 抢主机名，
+  # 日志里会一路退化成 <hostname>-2.local / -3.local
+  services.resolved = {
+    enable = true;
+    settings.Resolve.MulticastDNS = false;
+  };
   networking.wireless.iwd.settings = {
     General.EnableNetworkConfiguration = false;
   };

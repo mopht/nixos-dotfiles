@@ -89,7 +89,6 @@ in
     file
     unzip
     unar
-    wsdd
     gh
     bat
 

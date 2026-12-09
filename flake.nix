@@ -64,9 +64,9 @@
       formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt-tree;
 
       checks.x86_64-linux = {
-        nixos = self.nixosConfigurations.nixos.config.system.build.toplevel;
+        nixos = self.nixosConfigurations.${username}.config.system.build.toplevel;
         home-manager =
-          self.nixosConfigurations.nixos.config.home-manager.users.${username}.home.activationPackage;
+          self.nixosConfigurations.${username}.config.home-manager.users.${username}.home.activationPackage;
       };
 
       devShells.x86_64-linux.default = nixpkgs.legacyPackages.x86_64-linux.mkShell {
@@ -82,7 +82,7 @@
         ];
       };
 
-      nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
+      nixosConfigurations.${username} = nixpkgs.lib.nixosSystem {
         specialArgs = { inherit inputs username; };
         modules = [
           ./hosts/desktop
