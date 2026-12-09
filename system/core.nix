@@ -21,7 +21,6 @@
 
   services.dbus.implementation = "broker";
 
-  # sudo-rs 的默认认证超时本来就是 15 分钟；security.sudo.extraConfig 在 sudo-rs 下不生效
   security.sudo-rs = {
     enable = true;
     # 0.2.13 起 pwfeedback 默认打开（输密码打星号），这里关掉
