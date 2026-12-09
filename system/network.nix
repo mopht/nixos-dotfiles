@@ -15,10 +15,7 @@ _:
     General.EnableNetworkConfiguration = false;
   };
 
-  services.printing = {
-    enable = true;
-    drivers = [ ];
-  };
+  services.printing.enable = true;
 
   services.avahi = {
     enable = true;

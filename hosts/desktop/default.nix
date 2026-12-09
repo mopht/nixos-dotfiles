@@ -24,11 +24,8 @@
     SUBSYSTEM=="misc", KERNEL=="uinput", GROUP="ydotool", MODE="0660", OPTIONS+="static_node=uinput"
   '';
 
-  zramSwap = {
-    enable = true;
-    memoryPercent = 50;
-    algorithm = "zstd";
-  };
+  # algorithm = "zstd"、memoryPercent = 50 都是上游默认值
+  zramSwap.enable = true;
 
   boot.kernel.sysctl = {
     "vm.page-cluster" = 0;

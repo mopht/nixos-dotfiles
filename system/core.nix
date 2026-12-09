@@ -62,7 +62,7 @@
   system.etc.overlay.mutable = false;
   services.userborn.enable = true;
 
-  security.sudo.extraConfig = "Defaults timestamp_timeout=15";
+  # sudo-rs 的默认认证超时本来就是 15 分钟；security.sudo.extraConfig 在 sudo-rs 下不生效
   security.sudo-rs.enable = true;
 
   services.journald.settings.Journal = {
