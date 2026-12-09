@@ -120,6 +120,10 @@ let
         "+.stun.*.*.*"
         "+.bilivideo.com"
         "+.bilivideo.cn"
+        "+.pool.ntp.org"
+        "time.cloudflare.com"
+        "ntp.aliyun.com"
+        "time1.cloud.tencent.com"
         "geosite:private"
       ];
     };
