@@ -30,5 +30,5 @@
 
   # 分区与挂载点由 hosts/desktop/disko.nix 声明（disko），这里不再写 fileSystems。
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
-  hardware.cpu.intel.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
+  hardware.cpu.intel.updateMicrocode = true;
 }

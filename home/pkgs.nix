@@ -35,6 +35,7 @@ in
     go-musicfox
     onlyoffice-desktopeditors
     fastfetch
+    bitwarden
     yt-dlp
     deepseek-harness
 

@@ -15,7 +15,6 @@
 
     glib
     gtk3
-    wsdd
     gdk-pixbuf
     pango
     cairo
@@ -62,6 +61,7 @@
   environment.systemPackages = with pkgs; [
     papirus-icon-theme
     material-symbols
+    wsdd
     git
     wget
   ];
