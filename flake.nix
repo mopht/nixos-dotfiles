@@ -68,6 +68,8 @@
           self.nixosConfigurations.${username}.config.home-manager.users.${username}.home.activationPackage;
       };
 
+      packages.x86_64-linux.dsh-tui = nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/dsh-tui { };
+
       devShells.x86_64-linux.default = nixpkgs.legacyPackages.x86_64-linux.mkShell {
         packages = with nixpkgs.legacyPackages.x86_64-linux; [
           nixd

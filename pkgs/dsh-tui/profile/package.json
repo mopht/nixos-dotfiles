@@ -1,0 +1,16 @@
+{
+  "name": "dsh-profile-dsh-tui",
+  "version": "0.20.2",
+  "private": true,
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "@deepseek-ai/dsh-base",
+        "@deepseek-harness-tui/dsh-tui"
+      ]
+    }
+  },
+  "dependencies": {
+    "@deepseek-harness-tui/dsh-tui": "0.20.2"
+  }
+}

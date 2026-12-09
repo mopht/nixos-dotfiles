@@ -84,6 +84,11 @@ Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 
 ├── secrets/
 │   └── secrets.yaml                       # Age 密文
 │
+├── pkgs/
+│   └── dsh-tui/                           # 自打：dsh-TUI（pnpm profile，安装时复制到 ~/.dsh）
+│       ├── default.nix
+│       └── profile/                       # profile 清单、pnpm 锁与 cordis patch
+│
 ├── hosts/
 │   └── desktop/
 │       ├── default.nix                    # 主机入口：导入模块、i2c、ydotool/uinput udev
@@ -128,6 +133,7 @@ Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 
     │   ├── apps.nix                       # GUI 应用
     │   ├── cli.nix                        # CLI 工具、截图脚本
     │   ├── dev.nix                        # 编辑器/LSP、jj、Python
+    │   ├── dsh-tui.nix                    # dsh-TUI 与 ~/.dsh/profiles/dsh-tui 的复制接线
     │   ├── fonts.nix                      # 字体与 fontconfig
     │   ├── localsend.nix                  # LocalSend 包装（绕上游 LD_LIBRARY_PATH 问题）
     │   └── media.nix                      # Anime4K、ffmpeg、yt-dlp、go-musicfox
@@ -275,90 +281,21 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - Lazygit、jujutsu + lazyjj、gh、Typora、sioyek、tree-sitter、mutagen
 - direnv + nix-direnv：各语言目录的 `.envrc` 用本地 flake 建 GC root，`~/Project/.envrc` 兜底用 `~/nixos-config#default`；也可以手动在目录里 `nix develop`
 - clangd：C17 / C++26（libc++），配置写在 `~/.config/clangd/config.yaml`
-- AI 工具：DeepSeek Harness、Antigravity CLI
+- AI 工具：DeepSeek Harness、dsh-TUI（`dsh-tui` / `dst`）、Antigravity CLI
 
-### 其他工具
+#### dsh-TUI
 
-- 通信：Telegram，QQ / WeChat（NixPak），TeamSpeak 6，KDE Connect，LocalSend
-- 下载：qBittorrent（磁力/种子默认）
-- 文档：OnlyOffice、Typora、Sioyek
-- 图像：swayimg、Upscayl、satty
-- 密码：Bitwarden（桌面版）
-- 系统：Mission Center、btop、fastfetch、pavucontrol、ddcutil、brightnessctl、libqalculate、hyprpicker、ydotool
-- 排查：dig（DNS）、yq、smartctl、nvme-cli、compsize（Btrfs 压缩率）
-- 文件：trash-cli、ouch、p7zip、unar/unzip、exfatprogs、fd、ripgrep、fzf、bat、jq
+nixpkgs 没有 dsh-TUI，`pkgs/dsh-tui` 用和官方 `dsh plugin` 一样的 pnpm 设置（`nodeLinker: hoisted`、`autoInstallPeers: false`）把包和运行时依赖装成一份 profile。Home Manager 在代际切换时把它 reflink 复制到 `~/.dsh/profiles/dsh-tui`，store 路径没变就跳过，所以日常开关只多一次判断。
 
-## 网络
+不能直接软链到 store：dsh 每次启动都会重写 profile 的 `cordis.yml`，而且模块解析要求 profile 是真实路径，整目录软链过去会让 `@deepseek-ai/*` 的 import 全部失败。复制出来的副本是可写的，`cordis.yml` 由 dsh 自己维护；`/update`、`dsh plugin` 对副本的改动不归 Nix 管，换版本时会被整目录重刷。个人覆盖写 `~/.dsh/cordis.patch.yml`，主题放 `~/.dsh-tui/`。
 
-- NetworkManager，Wi-Fi 后端为 iwd（实验性，`wifi.backend = "iwd"`）
-- iwd 只负责认证：`EnableNetworkConfiguration = false`，IP/DHCP 与 DNS 都交给 NetworkManager（`dhcp = internal`）+ systemd-resolved
-- NM 的 keyfile 连接目录改到 `/var/lib/NetworkManager/system-connections`，绕开只读 `/etc`
-- 代理：`system/mihomo.nix` 里的 `services.mihomo`（`Meta` TUN 网卡、`127.0.0.1:7890` mixed-port、`127.0.0.1:9097/ui` `metacubexd` 面板）；`mihomo-sub-update` 定时拉取 `/run/secrets/mihomo-subscribe` 订阅，保留机场策略组与规则并用 `yq-go` 合并声明式 `sniffer` / `dns` / `tun` 覆写至 `/var/lib/mihomo-sub/config.yaml`
-- 蓝牙：Caelestia 状态栏/控制中心管理（未装 Blueman）、xpadneo
-- KDE Connect：1714–1764
-- LocalSend：53317
-- 主机名与用户名一致（`mopht`）：`nh` / `nixos-rebuild` 默认用本机 hostname 去 `nixosConfigurations` 里挑配置，flake 输出名也由 `username` 生成
-- mDNS 只由 avahi 提供：`services.resolved.settings.Resolve.MulticastDNS = false`，避免 resolved 与 avahi 抢主机名（表现为 avahi 一路退化成 `mopht-2.local`、`-3.local`）
-- Avahi：`openFirewall`（5353）；CUPS 打印；usbmuxd（iOS 设备）
-- Sunshine：按需启动，未开机自启，端口由模块自行放行
-
-## 使用
-
-### 首次部署
+升级 TUI：改 `pkgs/dsh-tui/profile/package.json` 里的版本，重新生成锁，再把 `pnpmDeps` 的 hash 换成构建报的 `sha256`：
 
 ```bash
-git clone https://github.com/mopht/nixos-dotfiles.git ~/nixos-config
-sudo nixos-rebuild switch --flake ~/nixos-config#mopht
-```
-
-`nh` 的 `flake` 指向 `/home/${username}/nixos-config`（见 `system/nix.nix`），换目录要同步改。
-
-### 用 disko 装机/重装
-
-**会清空目标盘**；已有系统切配置不需要跑这个。
-
-```bash
-sudo nix run github:nix-community/disko -- --mode destroy,format,mount --flake .#mopht
-sudo nixos-install --flake .#mopht
-```
-
-### 日常更新
-
-```bash
-nix flake update
-
-# 大更新（内核/nixpkgs）建议先 boot，重启验证后再 switch
-nh os switch
-# nh os boot / nh os rollback
-
-# 提交前求值 + 构建校验
-nix flake check
-```
-
-新增文件要 `git add`，否则 flake 看不到。
-
-`bootCounting` 开着时，起不来的新代际会被自动跳过（3 次尝试）；要立即回退仍用 `nh os rollback`。
-
-### 开发环境
-
-```bash
-cd ~/Project/haskell
-direnv allow          # 每个语言目录一次；之后子目录继承
-
-# 进入目录后可以直接用本地 devShell
-nix develop
-
-# 维护 nixos-config 本身时
-cd ~/nixos-config
-nix develop           # devShells.default
-```
-
-每个语言目录有自己的 `flake.nix`；自带 flake 的项目（`haskell/tls`、`haskell/echoserver`、`haskell/lensstart`）在自己的 `.envrc` 里 `use flake`，优先于语言目录的 flake。
-
-### 格式化
-
-```bash
-nix fmt
+cd pkgs/dsh-tui/profile
+nix shell nixpkgs#pnpm_11 -c pnpm install --lockfile-only
+cd ../../..
+nix build .#dsh-tui 2>&1 | grep -A2 'hash mismatch'
 ```
 
 ## 密钥管理

@@ -1,0 +1,4 @@
+# Your patch layer for this dsh profile, applied after every bundle layer.
+# Keep this file: dsh writes the per-user layer here, and the Nix profile is read-only,
+# so overrides belong in $DSH_HOME/cordis.patch.yml instead.
+[]

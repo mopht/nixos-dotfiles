@@ -35,8 +35,14 @@
 
   nixpkgs = {
     config.allowUnfree = true;
-    # MoonBit 的工具链不在 nixpkgs 里，走 overlay 补
-    overlays = [ inputs.moonbit-overlay.overlays.default ];
+    overlays = [
+      # MoonBit 的工具链不在 nixpkgs 里，走 overlay 补
+      inputs.moonbit-overlay.overlays.default
+      # 本仓库自己打包的 dsh-TUI（nixpkgs 没有）
+      (final: prev: {
+        dsh-tui = final.callPackage ../pkgs/dsh-tui { };
+      })
+    ];
   };
 
   programs.nh = {
