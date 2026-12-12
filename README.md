@@ -290,6 +290,8 @@ nixpkgs 没有 dsh-TUI，`pkgs/dsh-tui` 用和官方 `dsh plugin` 一样的 pnpm
 
 不能直接软链到 store：dsh 每次启动都会重写 profile 的 `cordis.yml`，而且模块解析要求 profile 是真实路径，整目录软链过去会让 `@deepseek-ai/*` 的 import 全部失败。复制出来的副本是可写的，`cordis.yml` 由 dsh 自己维护；`/update`、`dsh plugin` 对副本的改动不归 Nix 管，换版本时会被整目录重刷。个人覆盖写 `~/.dsh/cordis.patch.yml`，主题放 `~/.dsh-tui/`。
 
+界面密度在 TUI 内 `/settings` 里调（外观与布局：极简界面、页边距、转录边栏；底栏与侧栏各有分页），值存在 `~/.dsh-tui/settings.json`，不进 Nix。屏幕小就开「极简界面」（`minimal`，去掉开屏大标题）、页边距 `none`、转录边栏 `hidden`，再关掉底栏的上下文进度条。
+
 升级 TUI：改 `pkgs/dsh-tui/profile/package.json` 里的版本，重新生成锁，再把 `pnpmDeps` 的 hash 换成构建报的 `sha256`：
 
 ```bash
