@@ -29,6 +29,20 @@
       owner = username;
       mode = "0400";
     };
+
+    secrets.github-token = {
+      owner = username;
+      mode = "0400";
+    };
+
+    # 供 system/nix.nix 通过 !include 注入 GitHub API 令牌，避免匿名限流
+    templates."nix-access-tokens.conf" = {
+      owner = username;
+      mode = "0400";
+      content = ''
+        access-tokens = github.com=${config.sops.placeholder.github-token}
+      '';
+    };
   };
 
   users.users.${username}.hashedPasswordFile = config.sops.secrets.user-passwd.path;

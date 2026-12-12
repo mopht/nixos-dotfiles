@@ -1,5 +1,24 @@
-_:
+{ pkgs, ... }:
 
+let
+  tomlFormat = pkgs.formats.toml { };
+
+  sunsetrConfig = tomlFormat.generate "sunsetr.toml" {
+    backend = "hyprland";
+    transition_mode = "geo";
+    smoothing = true;
+    day_temp = 6500;
+    night_temp = 3500;
+    day_gamma = 100;
+    night_gamma = 100;
+    update_interval = 30;
+  };
+
+  sunsetrGeo = tomlFormat.generate "geo.toml" {
+    latitude = 22.7862;
+    longitude = 115.3753;
+  };
+in
 {
   programs.caelestia = {
     enable = true;
@@ -16,40 +35,31 @@ _:
     };
   };
 
-  services.hyprsunset = {
-    enable = true;
-    settings.profile = [
-      {
-        time = "07:00";
-        identity = true;
-      }
-      {
-        time = "18:30";
-        temperature = 3500;
-      }
-    ];
+  home.packages = [ pkgs.sunsetr ];
+
+  xdg.configFile = {
+    "sunsetr/sunsetr.toml".source = sunsetrConfig;
+    "sunsetr/geo.toml".source = sunsetrGeo;
   };
 
-  services.hypridle = {
-    enable = true;
-    settings = {
-      general = {
-        lock_cmd = "caelestia shell lock lock";
-        before_sleep_cmd = "loginctl lock-session";
-        after_sleep_cmd = "hyprctl dispatch dpms on";
-      };
-
-      listener = [
-        {
-          timeout = 600;
-          on-timeout = "loginctl lock-session";
-        }
-        {
-          timeout = 900;
-          on-timeout = "hyprctl dispatch dpms off";
-          on-resume = "hyprctl dispatch dpms on";
-        }
+  systemd.user.services.sunsetr = {
+    Unit = {
+      Description = "sunsetr - Automatic blue light filter for Wayland";
+      After = [ "graphical-session.target" ];
+      PartOf = [ "graphical-session.target" ];
+      ConditionEnvironment = "WAYLAND_DISPLAY";
+      X-Restart-Triggers = [
+        "${sunsetrConfig}"
+        "${sunsetrGeo}"
       ];
     };
+
+    Service = {
+      ExecStart = "${pkgs.sunsetr}/bin/sunsetr";
+      Restart = "on-failure";
+      RestartSec = 5;
+    };
+
+    Install.WantedBy = [ "graphical-session.target" ];
   };
 }

@@ -211,7 +211,8 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - Hyprland + UWSM；greetd 开机以当前用户自动登录（`initial_session`），进桌面时由 caelestia lock 锁定，注销后回到 agreety 登录提示
 - `xdg.portal` 以 hyprland + gtk 为主，`NIXOS_OZONE_WL = 1` 让 Electron 走 Wayland
 - Qt6 应用走 `QT_QPA_PLATFORM=wayland;xcb`（缺失 Wayland 插件时回退 xcb）；OnlyOffice 自带 Qt5，单独钉回 xcb
-- Caelestia Shell（Quickshell），配色由 caelestia 生成；24 小时制、摄氏、天气地点 shanwei、壁纸目录 `~/Pictures/Wallpapers`
+- Caelestia Shell（Quickshell），配色由 caelestia 生成；24 小时制、摄氏、天气地点锁定、壁纸目录 `~/Pictures/Wallpapers`
+- 自动锁定: caelestia自带一个自动锁定
 - 输入法：Fcitx5 + Rime 雾凇拼音（`rime-ice`），profile 与 `default.custom.yaml` 由 Home Manager 管理
 - 主题：adw-gtk3-dark（dconf `prefer-dark`）、qtengine + Darkly、Papirus-Dark、Bibata-Modern-Classic 24px
 - 字体：Maple Mono NF CN / Cascadia Code，Noto Sans CJK，Noto Serif / Noto Serif CJK，Noto Color Emoji；`fontconfig.defaultFonts` 固定中文/等宽/emoji 回退顺序
