@@ -2,8 +2,50 @@
 
 let
   mimeFor = desktop: mimes: lib.genAttrs mimes (_: desktop);
+
+  exeMimes = [
+    "application/vnd.microsoft.portable-executable"
+    "application/x-ms-dos-executable"
+    "application/x-msdownload"
+    "application/x-dosexec"
+  ];
+
+  # 双击运行 .exe 前先切到所在目录，复现系统声明的 Proton-GE 跳过每次联网查更新，
+  # 并切断文件管理器的 stdio 管道、记录日志便于排查
+  umuOpenExe = pkgs.writeShellApplication {
+    name = "umu-open-exe";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.libnotify
+      pkgs.umu-launcher
+    ];
+    text = ''
+      exe="$1"
+      log_dir="''${XDG_STATE_HOME:-$HOME/.local/state}"
+      log_file="$log_dir/umu-open-exe.log"
+      mkdir -p "$log_dir"
+
+      export PROTONPATH="''${PROTONPATH:-${pkgs.proton-ge-bin.steamcompattool}}"
+      export UMU_RUNTIME_UPDATE="''${UMU_RUNTIME_UPDATE:-0}"
+
+      notify-send -a "umu-launcher" "正在启动" "$(basename -- "$exe")" || true
+      cd -- "$(dirname -- "$exe")"
+      printf '\n[%s] launching: %s\n' "$(date -Is)" "$exe" >> "$log_file"
+      exec umu-run "$exe" </dev/null >>"$log_file" 2>&1
+    '';
+  };
 in
 {
+  xdg.desktopEntries.umu-launcher = {
+    name = "umu-launcher";
+    comment = "Run Windows executables with umu-launcher";
+    exec = "${umuOpenExe}/bin/umu-open-exe %f";
+    terminal = false;
+    type = "Application";
+    noDisplay = true;
+    mimeType = exeMimes;
+  };
+
   xdg.mimeApps = {
     enable = true;
     defaultApplications =
@@ -104,7 +146,8 @@ in
       // (mimeFor "org.qbittorrent.qBittorrent.desktop" [
         "x-scheme-handler/magnet"
         "application/x-bittorrent"
-      ]);
+      ])
+      // (mimeFor "umu-launcher.desktop" exeMimes);
   };
 
   # OnlyOffice 自带 Qt5，不认 `wayland;xcb` 回退写法：复制原 desktop 文件，把所有 Exec 钉到 xcb，
