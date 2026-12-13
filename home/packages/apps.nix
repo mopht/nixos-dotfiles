@@ -1,6 +1,16 @@
 { pkgs, ... }:
 
 {
+  programs.sioyek = {
+    enable = true;
+    config = {
+      default_dark_mode = "1";
+      should_launch_new_window = "1";
+      ui_font = "Noto Sans CJK SC";
+      font_size = "14";
+    };
+  };
+
   home.packages = with pkgs; [
     # 输入法与通信
     qt6Packages.fcitx5-configtool
@@ -23,7 +33,6 @@
     # 文档与图像
     onlyoffice-desktopeditors
     marktext
-    sioyek
     swayimg
     upscayl
 

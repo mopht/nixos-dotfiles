@@ -27,11 +27,13 @@
       experimental-features = [
         "nix-command"
         "flakes"
+        "cgroups"
       ];
 
-      # 按需读取 Flake 源码（不整仓拷进 /nix/store）+ 自动并行求值
+      # 按需读取 Flake 源码（不整仓拷进 /nix/store）+ 自动并行求值 + cgroup 隔离构建进程
       lazy-trees = true;
       eval-cores = 0;
+      use-cgroups = true;
 
       # 保护 nix-direnv 开发环境依赖不被 GC 误清
       keep-outputs = true;
@@ -55,6 +57,9 @@
       !include ${config.sops.templates."nix-access-tokens.conf".path}
     '';
   };
+
+  # 配合 nix.settings.use-cgroups，把 cgroup 子树委派给 nix-daemon 管理
+  systemd.services.nix-daemon.serviceConfig.Delegate = true;
 
   nixpkgs = {
     config.allowUnfree = true;

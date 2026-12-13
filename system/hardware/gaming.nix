@@ -1,6 +1,8 @@
 { pkgs, ... }:
 
 {
+  boot.kernelModules = [ "ntsync" ];
+
   programs.gamemode = {
     enable = true;
     settings.general = {

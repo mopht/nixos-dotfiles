@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 let
   ocrTesseract = pkgs.tesseract.override {
@@ -10,6 +10,20 @@ let
   };
 in
 {
+  programs.satty = {
+    enable = true;
+    settings = {
+      general = {
+        early-exit = true;
+        initial-tool = "brush";
+        copy-command = "wl-copy";
+        output-filename = "${config.home.homeDirectory}/Pictures/Screenshots/satty-%Y%m%d-%H%M%S.png";
+        save-after-copy = false;
+      };
+      font.family = "Maple Mono NF CN";
+    };
+  };
+
   home.packages = with pkgs; [
     # 文件与文本
     ripgrep
@@ -41,7 +55,6 @@ in
     # 截图、OCR 与硬件录屏
     grim
     slurp
-    satty
     ocrTesseract
     wl-screenrec
     (writeShellScriptBin "screenshot-region" ''

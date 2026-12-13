@@ -135,8 +135,7 @@ Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 
     │   ├── cli.nix                        # CLI 工具、截图脚本
     │   ├── dev.nix                        # 编辑器/LSP、jj、Python
     │   ├── dsh-tui.nix                    # dsh-TUI 与 ~/.dsh/profiles/dsh-tui 的复制接线
-    │   ├── fonts.nix                      # 字体与 fontconfig
-    │   └── media.nix                      # ffmpeg、yt-dlp、go-musicfox
+    │   └── media.nix                      # ffmpeg、yt-dlp
     ├── shell/
     │   ├── default.nix                    # Nushell、Atuin、Carapace、Zoxide、Eza、Starship、direnv
     │   └── starship.toml

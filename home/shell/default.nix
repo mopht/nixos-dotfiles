@@ -85,4 +85,9 @@ _:
     enable = true;
     options = [ "--cmd cd" ];
   };
+
+  programs.television = {
+    enable = true;
+    enableNushellIntegration = true;
+  };
 }

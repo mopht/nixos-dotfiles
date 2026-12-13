@@ -31,21 +31,33 @@
     };
   };
 
-  fonts.fontconfig.defaultFonts = {
-    sansSerif = [
-      "Noto Sans"
-      "Noto Sans CJK SC"
-    ];
-    serif = [
-      "Noto Serif"
-      "Noto Serif CJK SC"
-    ];
-    monospace = [
-      "Maple Mono NF CN"
-      "Cascadia Code"
-    ];
-    emoji = [ "Noto Color Emoji" ];
+  fonts.fontconfig = {
+    enable = true;
+    defaultFonts = {
+      sansSerif = [
+        "Noto Sans"
+        "Noto Sans CJK SC"
+      ];
+      serif = [
+        "Noto Serif"
+        "Noto Serif CJK SC"
+      ];
+      monospace = [
+        "Maple Mono NF CN"
+        "Cascadia Code"
+      ];
+      emoji = [ "Noto Color Emoji" ];
+    };
   };
+
+  home.packages = with pkgs; [
+    cascadia-code
+    noto-fonts
+    noto-fonts-color-emoji
+    noto-fonts-cjk-sans
+    noto-fonts-cjk-serif
+    maple-mono.NF-CN
+  ];
 
   home.pointerCursor = {
     enable = true;
