@@ -103,7 +103,7 @@ Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 
 │
 ├── system/
 │   ├── core.nix                           # 时区、文档、tmpfs /tmp、用户与组、只读 /etc overlay + userborn、sudo、journald/coredump/oomd
-│   ├── nix.nix                            # Lix、nix 设置、optimise、nh、overlay、comma
+│   ├── nix.nix                            # nix 设置、optimise、nh、overlay、comma
 │   ├── pkgs.nix                           # 系统包、nix-ld、AppImage
 │   ├── sops.nix                           # sops-nix
 │   ├── network.nix                        # 网络（NM + iwd 认证、resolved、keyfile 路径）、BBR、防火墙、打印、Avahi
