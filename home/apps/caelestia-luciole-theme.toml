@@ -1,0 +1,39 @@
+# Native Caelestia user template for Luciole.
+# Caelestia expands {{ name.hex }} and writes this to:
+#   ~/.local/state/caelestia/theme/luciole-colors.toml
+# ~/.config/luciole/colors.toml symlinks to that generated file.
+
+[colors]
+primary = "#{{ primary.hex }}"
+on_primary = "#{{ onPrimary.hex }}"
+primary_container = "#{{ primaryContainer.hex }}"
+on_primary_container = "#{{ onPrimaryContainer.hex }}"
+
+secondary = "#{{ secondary.hex }}"
+on_secondary = "#{{ onSecondary.hex }}"
+secondary_container = "#{{ secondaryContainer.hex }}"
+on_secondary_container = "#{{ onSecondaryContainer.hex }}"
+
+tertiary = "#{{ tertiary.hex }}"
+on_tertiary = "#{{ onTertiary.hex }}"
+tertiary_container = "#{{ tertiaryContainer.hex }}"
+on_tertiary_container = "#{{ onTertiaryContainer.hex }}"
+
+error = "#{{ error.hex }}"
+on_error = "#{{ onError.hex }}"
+error_container = "#{{ errorContainer.hex }}"
+on_error_container = "#{{ onErrorContainer.hex }}"
+
+surface = "#{{ surface.hex }}"
+surface_container_low = "#{{ surfaceContainerLow.hex }}"
+surface_container = "#{{ surfaceContainer.hex }}"
+surface_container_high = "#{{ surfaceContainerHigh.hex }}"
+surface_container_highest = "#{{ surfaceContainerHighest.hex }}"
+on_surface = "#{{ onSurface.hex }}"
+on_surface_variant = "#{{ onSurfaceVariant.hex }}"
+
+outline_variant = "#{{ outlineVariant.hex }}"
+hover = "#{{ tertiaryContainer.hex }}"
+on_hover = "#{{ onTertiaryContainer.hex }}"
+shadow = "#{{ shadow.hex }}"
+scrim = "#{{ scrim.hex }}"

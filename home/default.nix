@@ -3,6 +3,7 @@
 {
   imports = [
     inputs.caelestia-shell.homeManagerModules.default
+    inputs.luciole.homeModules.default
     inputs.zen-browser.homeModules.beta
 
     ./apps/browser.nix

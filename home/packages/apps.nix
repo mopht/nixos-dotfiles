@@ -16,13 +16,12 @@
 
     # 文档与图像
     onlyoffice-desktopeditors
-    typora
+    marktext
     sioyek
     swayimg
     upscayl
 
     # 桌面与系统
-    nautilus
     file-roller
     ffmpegthumbnailer
     mission-center

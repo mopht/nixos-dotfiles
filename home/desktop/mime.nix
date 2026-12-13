@@ -84,7 +84,7 @@ in
       // (mimeFor "sioyek.desktop" [
         "application/pdf"
       ])
-      // (mimeFor "typora.desktop" [
+      // (mimeFor "marktext.desktop" [
         "text/markdown"
         "text/x-markdown"
       ])
@@ -104,7 +104,7 @@ in
         "x-scheme-handler/ton"
         "x-scheme-handler/tonsite"
       ])
-      // (mimeFor "org.gnome.Nautilus.desktop" [
+      // (mimeFor "dev.noctalia.luciole.desktop" [
         "inode/directory"
       ])
       // (mimeFor "swayimg.desktop" [

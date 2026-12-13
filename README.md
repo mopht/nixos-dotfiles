@@ -18,7 +18,7 @@ Hyprland 的键位、窗口规则通过 `hyprland-dotfiles` Flake input 纳管�
 | 编辑器 | Neovim / Neovide / Helix |
 | 浏览器 | Zen Browser |
 | 输入法 | Fcitx5 + Rime（雾凇拼音） |
-| 文件管理 | Nautilus / Yazi |
+| 文件管理 | Luciole / Yazi |
 | 媒体播放 | mpv（Anime4K）/ MPD + rmpc |
 | 登录 | greetd + UWSM |
 | 代理 | Mihomo（TUN 模式 + `metacubexd` 面板 + 声明式覆写/订阅同步） |
@@ -173,8 +173,9 @@ Hyprland 配置在仓库 [hyprland-dotfiles](https://github.com/mopht/hyprland-d
 | [sops-nix](https://github.com/Mic92/sops-nix) | Secrets（Age/sops） |
 | [disko](https://github.com/nix-community/disko) | 声明式分区（`hosts/desktop/disko.nix`） |
 | [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfiles) | Hyprland Lua 配置（私有仓库，SSH 拉取，`flake = false`） |
+| [luciole](https://github.com/noctalia-dev/luciole) | 原生 Wayland 文件管理器（含 Home Manager 模块） |
 
-所有输入都 `follows` 本仓库的 nixpkgs；`zen-browser` 另外 follows `home-manager`。
+除 `luciole`（为命中 `noctalia.cachix.org` 二进制缓存，跟踪 `cachix` 分支且不 `follows`）外，其余输入都 `follows` 本仓库的 nixpkgs；`zen-browser` 另外 follows `home-manager`。
 
 输出：`nixosConfigurations.mopht`（主机名与用户名同名，`nh os switch` 默认按本机 hostname 选配置），外加 `checks`（系统 toplevel 与 Home Manager activation）、`devShells.default`（维护本仓库）和 `formatter`（nixfmt-tree）。各语言工具链不在本仓库，在 `~/Project/<语言>/flake.nix`。
 
@@ -221,7 +222,7 @@ Hyprland 配置在仓库 [hyprland-dotfiles](https://github.com/mopht/hyprland-d
 - 文件：Yazi（三栏直角边框 `full-border`、`size` 行模式、透明状态栏，`ouch` 压缩/预览 + `mediainfo` 媒体预览；图标用 Caelestia 色板上色；配色走 Caelestia 原生 user template，scheme 变化时 Caelestia 自己展开到 `~/.local/state/caelestia/theme/yazi-flavor.toml`，重启 Yazi 生效）
 - 夜间：sunsetr（按经纬度平滑过渡，白天 6500K / 夜间 3500K，`geo.toml` 软链到 `/run/secrets/sunsetr-geo`）
 - 截图：`grim` + `slurp` → `satty`；`Print` 全屏、`SUPER+SHIFT+S` 选区（不再走 caelestia 内置的 swappy 流程）
-- 默认程序：`xdg.mimeApps`（浏览器 Zen、PDF Sioyek、图片 swayimg、音视频 mpv、压缩包 File Roller、磁力 qBittorrent、目录 Nautilus、Markdown Typora、文档 OnlyOffice）
+- 默认程序：`xdg.mimeApps`（浏览器 Zen、PDF Sioyek、图片 swayimg、音视频 mpv、压缩包 File Roller、磁力 qBittorrent、目录 Luciole、Markdown MarkText、文档 OnlyOffice）
 
 ## 应用
 
@@ -244,7 +245,7 @@ Hyprland 配置在仓库 [hyprland-dotfiles](https://github.com/mopht/hyprland-d
   - 插件：uosc、thumbfast、quality-menu、playlistmanager、mpris、evafast、memo、smartskip、reload
 - OBS：VA-API 编码 + wlrobs、背景移除、PipeWire 音频采集
 - swayimg：Lua 配置，画廊 `g`、幻灯片 `s`，`h`/`l` 切图，`Delete` 进回收站
-- EasyEffects、Nautilus（file-roller、ffmpegthumbnailer）
+- EasyEffects、file-roller、ffmpegthumbnailer
 
 ### 游戏
 
@@ -279,7 +280,7 @@ Hyprland 配置在仓库 [hyprland-dotfiles](https://github.com/mopht/hyprland-d
 
 - 默认编辑器：Neovim/Neovide（`$EDITOR`/`$VISUAL`）
 - Helix：`mtheme`（继承 everforest_dark），相对行号，`j.k` 退出插入，`Ctrl+hjkl` 切窗口
-- Lazygit、jujutsu + lazyjj、gh、Typora、sioyek、tree-sitter、mutagen
+- Lazygit、jujutsu + lazyjj、gh、MarkText、sioyek、tree-sitter、mutagen
 - direnv + nix-direnv：各语言目录的 `.envrc` 用本地 flake 建 GC root，`~/Project/.envrc` 兜底用 `~/nixos-config#default`；也可以手动在目录里 `nix develop`
 - clangd：C17 / C++26（libc++），配置写在 `~/.config/clangd/config.yaml`
 - AI 工具：DeepSeek Harness、dsh-TUI（`dsh-tui` / `dst`）、Antigravity CLI

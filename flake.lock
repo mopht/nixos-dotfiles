@@ -136,16 +136,35 @@
     "hyprland-dotfiles": {
       "flake": false,
       "locked": {
-        "lastModified": 1796221199,
-        "narHash": "sha256-w83/CIecnLqmAqFNLAcrnhW7mcs2S6zYOyjPhOFmlis=",
+        "lastModified": 1797160889,
+        "narHash": "sha256-jx8G7RdvTOWN/syZv+gNmC5REPAVo5clNcoveu6j/Oo=",
         "owner": "mopht",
         "repo": "hyprland-dotfiles",
-        "rev": "b441a8fae3d7a3f7fdce91eb4d2ecef2aa1dd105",
+        "rev": "a83c70fc92a3e348c296dc216520f743abf66d6e",
         "type": "github"
       },
       "original": {
         "owner": "mopht",
         "repo": "hyprland-dotfiles",
+        "type": "github"
+      }
+    },
+    "luciole": {
+      "inputs": {
+        "nixpkgs": "nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1797096870,
+        "narHash": "sha256-Ks2YzZWpNh1YIv7B1H+xW+rqiphMkyVH3NldZVjbu+M=",
+        "owner": "noctalia-dev",
+        "repo": "luciole",
+        "rev": "7c45f3997c46905090922daeec3192985d2e96a0",
+        "type": "github"
+      },
+      "original": {
+        "owner": "noctalia-dev",
+        "ref": "cachix",
+        "repo": "luciole",
         "type": "github"
       }
     },
@@ -236,6 +255,19 @@
     },
     "nixpkgs": {
       "locked": {
+        "lastModified": 1796087880,
+        "narHash": "sha256-F5k2iGWFHyuGmoT591I+1h26ZbdInh3jETd62cCn8W4=",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1133805.c555305170f8/nixexprs.tar.zst"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
+      }
+    },
+    "nixpkgs_2": {
+      "locked": {
         "lastModified": 1796840808,
         "narHash": "sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y=",
         "owner": "NixOS",
@@ -277,10 +309,11 @@
         "disko": "disko",
         "home-manager": "home-manager",
         "hyprland-dotfiles": "hyprland-dotfiles",
+        "luciole": "luciole",
         "moonbit-overlay": "moonbit-overlay",
         "nix-index-database": "nix-index-database",
         "nixpak": "nixpak",
-        "nixpkgs": "nixpkgs",
+        "nixpkgs": "nixpkgs_2",
         "sops-nix": "sops-nix",
         "zen-browser": "zen-browser"
       }
