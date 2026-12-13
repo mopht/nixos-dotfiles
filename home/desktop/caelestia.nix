@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  osConfig,
+  pkgs,
+  ...
+}:
 
 let
   tomlFormat = pkgs.formats.toml { };
@@ -34,7 +39,8 @@ in
 
   xdg.configFile = {
     "sunsetr/sunsetr.toml".source = sunsetrConfig;
-    "sunsetr/geo.toml".source = config.lib.file.mkOutOfStoreSymlink "/run/secrets/sunsetr-geo";
+    "sunsetr/geo.toml".source =
+      config.lib.file.mkOutOfStoreSymlink osConfig.sops.secrets.sunsetr-geo.path;
   };
 
   systemd.user.services.sunsetr = {

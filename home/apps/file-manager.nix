@@ -28,6 +28,12 @@
     enableNushellIntegration = true;
     enableFishIntegration = true;
 
+    # poppler-utils / resvg / ffmpeg / 7zz / imagemagick 已由 nixpkgs 的 yazi 包装器自带
+    extraPackages = with pkgs; [
+      mediainfo
+      ouch
+    ];
+
     settings = {
       mgr = {
         show_hidden = true;
@@ -48,17 +54,58 @@
         image_filter = "catmull-rom";
         image_quality = 90;
       };
+
+      opener.extract = [
+        {
+          run = ''ouch d -y "$@"'';
+          desc = "Extract here with ouch";
+          for = "unix";
+        }
+      ];
+
+      plugin = {
+        prepend_preloaders = [
+          {
+            mime = "{audio,video,image}/*";
+            run = "mediainfo";
+          }
+          {
+            mime = "application/subrip";
+            run = "mediainfo";
+          }
+        ];
+
+        prepend_previewers = [
+          {
+            mime = "application/{*zip,tar,bzip2,7z*,rar,xz,zstd,java-archive}";
+            run = "ouch --show-file-icons";
+          }
+          {
+            mime = "{audio,video,image}/*";
+            run = "mediainfo";
+          }
+          {
+            mime = "application/subrip";
+            run = "mediainfo";
+          }
+        ];
+      };
     };
 
-    plugins.joshuto-border = {
-      package = pkgs.yaziPlugins.full-border.overrideAttrs (old: {
-        postInstall = (old.postInstall or "") + ''
-          substituteInPlace $out/main.lua --replace-fail \
-            'set(ui.Border(ui.Edge.ALL):area(c[2]), opts):style(style),' ""
-        '';
-      });
-      setup = true;
-      settings.set = "plain";
+    plugins = {
+      joshuto-border = {
+        package = pkgs.yaziPlugins.full-border.overrideAttrs (old: {
+          postInstall = (old.postInstall or "") + ''
+            substituteInPlace $out/main.lua --replace-fail \
+              'set(ui.Border(ui.Edge.ALL):area(c[2]), opts):style(style),' ""
+          '';
+        });
+        setup = true;
+        settings.set = "plain";
+      };
+
+      ouch = pkgs.yaziPlugins.ouch;
+      mediainfo = pkgs.yaziPlugins.mediainfo;
     };
 
     # 默认 arrow next/prev 会绕回；改用 offset 步进，到首尾停住
@@ -83,6 +130,11 @@
           on = "<Up>";
           run = "arrow -1";
           desc = "Previous file";
+        }
+        {
+          on = "C";
+          run = "plugin ouch";
+          desc = "Compress with ouch";
         }
       ];
     };

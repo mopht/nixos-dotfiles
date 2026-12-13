@@ -1,11 +1,11 @@
-{ username, ... }:
+{ osConfig, username, ... }:
 
 {
   programs.git = {
     enable = true;
     settings = {
       user.name = username;
-      include.path = "/run/secrets/git-email";
+      include.path = osConfig.sops.secrets.git-email.path;
       init.defaultBranch = "main";
       pull.rebase = true;
       rebase.autoStash = true;

@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  osConfig,
   pkgs,
   ...
 }:
@@ -148,7 +149,7 @@ in
       displayarea = 1;
       outline = 1;
 
-      blacklist_path = "/run/secrets/danmaku-filter";
+      blacklist_path = osConfig.sops.secrets.danmaku-filter.path;
     };
 
     scriptOpts.ytdl_hook.all_formats = false;
