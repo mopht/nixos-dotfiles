@@ -136,7 +136,6 @@ Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 
     │   ├── dev.nix                        # 编辑器/LSP、jj、Python
     │   ├── dsh-tui.nix                    # dsh-TUI 与 ~/.dsh/profiles/dsh-tui 的复制接线
     │   ├── fonts.nix                      # 字体与 fontconfig
-    │   ├── localsend.nix                  # LocalSend 包装（绕上游 LD_LIBRARY_PATH 问题）
     │   └── media.nix                      # ffmpeg、yt-dlp、go-musicfox
     ├── shell/
     │   ├── default.nix                    # Nushell、Atuin、Carapace、Zoxide、Eza、Starship、direnv

@@ -6,6 +6,7 @@
     qt6Packages.fcitx5-configtool
     teamspeak6-client
     telegram-desktop
+    localsend
 
     # 下载与游戏
     qbittorrent
