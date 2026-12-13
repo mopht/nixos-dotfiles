@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "artcnn": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1792681269,
+        "narHash": "sha256-BkqWmtx8++14lFhl8UNviDlMcnHIFTMDIVbekqMUhwA=",
+        "owner": "Artoriuz",
+        "repo": "ArtCNN",
+        "rev": "0837e5326e710f49e2ab0a8d995da0708047442e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Artoriuz",
+        "repo": "ArtCNN",
+        "type": "github"
+      }
+    },
     "bdwgc": {
       "flake": false,
       "locked": {
@@ -521,6 +537,7 @@
     },
     "root": {
       "inputs": {
+        "artcnn": "artcnn",
         "caelestia-shell": "caelestia-shell",
         "determinate": "determinate",
         "disko": "disko",

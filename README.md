@@ -19,7 +19,7 @@ Hyprland 的键位、窗口规则通过 `hyprland-dotfiles` Flake input 纳管�
 | 浏览器 | Zen Browser |
 | 输入法 | Fcitx5 + Rime（雾凇拼音） |
 | 文件管理 | Luciole / Yazi |
-| 媒体播放 | mpv（Anime4K）/ MPD + rmpc |
+| 媒体播放 | mpv（ArtCNN）/ MPD + rmpc |
 | 登录 | greetd + UWSM |
 | 代理 | Mihomo（TUN 模式 + `metacubexd` 面板 + 声明式覆写/订阅同步） |
 | 密钥 | sops-nix（Age），密码 hash、弹幕过滤表、git 邮箱、Mihomo 订阅、GitHub 令牌、sunsetr 经纬度 |
@@ -149,7 +149,7 @@ Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 
         ├── caelestia-yazi-theme.toml      # Caelestia 原生用户模板 → Yazi flavor
         ├── media/
         │   ├── default.nix                # 导入
-        │   ├── mpv.nix                    # mpv + Anime4K + 弹幕
+        │   ├── mpv.nix                    # mpv + ArtCNN + 弹幕
         │   ├── music.nix                  # MPD + rmpc + mpdris2
         │   ├── obs.nix                    # OBS + 插件
         │   └── swayimg.nix                # swayimg Lua 配置
@@ -241,7 +241,7 @@ Hyprland 配置在仓库 [hyprland-dotfiles](https://github.com/mopht/hyprland-d
 - 音频：PipeWire，含 PulseAudio/ALSA 兼容
 - MPD：PipeWire 输出，音乐在 `~/Music/file`，列表在 `~/Music/playlists`；客户端 rmpc、go-musicfox，`mpdris2-rs` 提供 MPRIS 控制
 - mpv：Vulkan + Wayland（`gpu-next` + `waylandvk`）+ VA-API
-  - Anime4K：L 档 `Ctrl+1/2/3`，VL 档 `Ctrl+5/6/7`，`Ctrl+0` 清除
+  - ArtCNN：`C4F16` 档 `Ctrl+1/2/3`（标准/降噪/去锐化），`C4F32` 高画质档 `Ctrl+5/6/7`，`Ctrl+0` 清除
   - 弹幕 uosc-danmaku，过滤表来自 sops（`/run/secrets/danmaku-filter`）；yt-dlp 复用 Zen 的 cookies
   - 插件：uosc、thumbfast、quality-menu、playlistmanager、mpris、evafast、memo、smartskip、reload
 - OBS：VA-API 编码 + wlrobs、背景移除、PipeWire 音频采集
