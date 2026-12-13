@@ -19,6 +19,11 @@
   system.etc.overlay.mutable = false;
   services.userborn.enable = true;
 
+  # system.etc.overlay 挂载 etc-metadata.erofs 时会占用 loop 设备，避免 udisks2/Nautilus 侧边栏误显示
+  services.udev.extraRules = ''
+    SUBSYSTEM=="block", KERNEL=="loop*", ATTR{loop/backing_file}=="/nix/store/*-etc-metadata.erofs", ENV{UDISKS_IGNORE}="1"
+  '';
+
   services.dbus.implementation = "broker";
 
   security.sudo-rs = {

@@ -4,11 +4,31 @@ let
   mimeFor = desktop: mimes: lib.genAttrs mimes (_: desktop);
 
   exeMimes = [
+    "application/x-windows-exe"
     "application/vnd.microsoft.portable-executable"
     "application/x-ms-dos-executable"
     "application/x-msdownload"
     "application/x-dosexec"
   ];
+
+  # shared-mime-info 把 Windows PE/MZ 归在 application/x-executable 子类下；
+  # 带 +x 权限的 .exe 会被新版 Nautilus 当成原生可执行文件拦截，直接跳过 mimeapps.list 导致双击无反应。
+  # 注册一个不继承 application/x-executable 的独立 MIME 类型，让 Nautilus 正常走 umu-launcher.desktop。
+  windowsExeMime = pkgs.writeTextDir "share/mime/packages/windows-exe.xml" ''
+    <?xml version="1.0" encoding="UTF-8"?>
+    <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+      <mime-type type="application/x-windows-exe">
+        <comment>Windows executable</comment>
+        <generic-icon name="application-x-executable"/>
+        <magic priority="95">
+          <match type="string" value="MZ" offset="0">
+            <match type="string" value="PE\0\0" offset="64:256"/>
+          </match>
+        </magic>
+        <glob pattern="*.exe" weight="80"/>
+      </mime-type>
+    </mime-info>
+  '';
 
   # 双击运行 .exe 前先切到所在目录，复现系统声明的 Proton-GE 跳过每次联网查更新，
   # 并切断文件管理器的 stdio 管道、记录日志便于排查
@@ -36,6 +56,8 @@ let
   };
 in
 {
+  home.packages = [ windowsExeMime ];
+
   xdg.desktopEntries.umu-launcher = {
     name = "umu-launcher";
     comment = "Run Windows executables with umu-launcher";
