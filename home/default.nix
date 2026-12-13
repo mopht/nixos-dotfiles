@@ -15,6 +15,7 @@
 
     ./desktop/caelestia.nix
     ./desktop/fcitx5.nix
+    ./desktop/hyprland.nix
     ./desktop/mime.nix
     ./desktop/theme.nix
 

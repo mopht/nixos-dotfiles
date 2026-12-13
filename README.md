@@ -1,7 +1,7 @@
 # NixOS 桌面配置
 
 NixOS 桌面配置，系统与用户环境分别由 NixOS 模块和 Home Manager 声明，用 Flakes 组织。
-Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
+Hyprland 的键位、窗口规则通过 `hyprland-dotfiles` Flake input 纳管。
 
 ## 概览
 
@@ -126,6 +126,7 @@ Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 
     │   ├── caelestia.nix                  # Caelestia Shell、sunsetr
     │   ├── fcitx5.nix                     # 输入法 profile 与 rime 配置
     │   ├── fcitx5/                        # profile、default.custom.yaml
+    │   ├── hyprland.nix                   # Hyprland Lua 配置软链（来自 hyprland-dotfiles input）
     │   ├── mime.nix                       # xdg.mimeApps、OnlyOffice 的 xcb 启动项
     │   └── theme.nix                      # GTK/Qt 主题、光标、暗色、字体回退
     ├── packages/
@@ -156,7 +157,7 @@ Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 
         └── nixpak.nix                     # NixPak 沙盒（QQ、WeChat）
 ```
 
-Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfiles)，需 clone 到 `~/.config/hypr`。
+Hyprland 配置在私有仓库 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfiles)，已作为 `flake = false` input 由 `home/desktop/hyprland.nix` 软链到 `~/.config/hypr`。
 `~/.config/hypr/scheme/current.lua` 由 caelestia 换配色时生成，不入库。
 
 ## Flake 输入
@@ -172,6 +173,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 | [zen-browser](https://github.com/0xc000022070/zen-browser-flake) | Zen Browser |
 | [sops-nix](https://github.com/Mic92/sops-nix) | Secrets（Age/sops） |
 | [disko](https://github.com/nix-community/disko) | 声明式分区（`hosts/desktop/disko.nix`） |
+| [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfiles) | Hyprland Lua 配置（私有仓库，SSH 拉取，`flake = false`） |
 
 所有输入都 `follows` 本仓库的 nixpkgs；`zen-browser` 另外 follows `home-manager`。
 
@@ -315,7 +317,7 @@ nix build .#dsh-tui 2>&1 | grep -A2 'hash mismatch'
 1. 分区/挂载：改 `hosts/desktop/disko.nix`（`device`、`label`、分区大小、子卷与挂载选项）。设备路径走 `/dev/disk/by-partlabel/<label>`，四个分区名是 `ESP`/`root`/`Game`/`Music`；换盘时保持 `label` 与实际 PARTLABEL 一致即可，也可以把 `label` 换成 `uuid = "<PARTUUID>"`。`hardware.nix` 只保留内核模块/CPU 微码，重新生成时别把 `fileSystems` 带回来；`mounts.nix` 负责 `~/.cache`、`~/.var`、`@atuin` 的 tmpfiles，以及 Steam 到 `~/.var/steam` 的符号链接；Snapper/autoScrub 在 `storage.nix`。`~/Music` 要是独立子卷，Snapper 才能快照；`~/.cache`、`@var`、`@atuin` 由 disko 建，手工补法见上文「独立子卷」。
 2. 用户名：在 `flake.nix` 顶部的 `let username` 定义一次，通过 `specialArgs` / `extraSpecialArgs` 传给所有 NixOS 与 Home Manager 模块，目录路径都由它派生（密码 secret 名固定为 `user-passwd`，git 邮箱在 sops 的 `git-email` 里）。
 3. 密钥：`nh os switch` 会卡在 `sops-install-secrets`。删掉 `system/sops.nix` 里的六个 secret（`user-passwd`、`danmaku-filter`、`git-email`、`mihomo-subscribe`、`github-token`、`sunsetr-geo`）及模板和 `hashedPasswordFile`（登录后自己 `passwd`，mpv 的 `blacklist_path`、`home/apps/git.nix` 的 `include.path`、`system/nix.nix` 的 `!include`、`home/desktop/caelestia.nix` 的 `geo.toml` 软链与 `system/mihomo.nix` 的订阅服务相应替换或去掉），或者把自己的 age 公钥加进 `.sops.yaml` 再 `sops updatekeys`（之后能解密所有 secret）。
-4. Hyprland 配置要 clone 到 `~/.config/hypr`，否则没键位；`~/.config/caelestia` 由 Home Manager 生成。
+4. Hyprland 配置通过私有仓库 `hyprland-dotfiles`（SSH）自动拉取；`~/.config/caelestia` 由 Home Manager 生成。
 5. 个人项：`xdg.mimeApps`、防火墙端口、`home/apps/*` 的软件列表按需增删。
 
 改完 `nh os switch`。

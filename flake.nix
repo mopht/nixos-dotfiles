@@ -43,6 +43,11 @@
       url = "github:nixpak/nixpak";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    hyprland-dotfiles = {
+      url = "git+ssh://git@github.com/mopht/hyprland-dotfiles.git";
+      flake = false;
+    };
   };
 
   outputs =

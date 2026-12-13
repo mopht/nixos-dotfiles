@@ -133,6 +133,22 @@
         "type": "github"
       }
     },
+    "hyprland-dotfiles": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796221199,
+        "narHash": "sha256-w83/CIecnLqmAqFNLAcrnhW7mcs2S6zYOyjPhOFmlis=",
+        "ref": "refs/heads/main",
+        "rev": "b441a8fae3d7a3f7fdce91eb4d2ecef2aa1dd105",
+        "revCount": 17,
+        "type": "git",
+        "url": "ssh://git@github.com/mopht/hyprland-dotfiles.git"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/mopht/hyprland-dotfiles.git"
+      }
+    },
     "m3shapes": {
       "inputs": {
         "nixpkgs": [
@@ -260,6 +276,7 @@
         "caelestia-shell": "caelestia-shell",
         "disko": "disko",
         "home-manager": "home-manager",
+        "hyprland-dotfiles": "hyprland-dotfiles",
         "moonbit-overlay": "moonbit-overlay",
         "nix-index-database": "nix-index-database",
         "nixpak": "nixpak",
