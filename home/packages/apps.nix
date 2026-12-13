@@ -11,7 +11,6 @@
     qbittorrent
     prismlauncher
     umu-launcher
-    mangohud
     goverlay
 
     # 文档与图像

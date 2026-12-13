@@ -256,36 +256,6 @@ let
         };
       }
     )
-
-    (
-      { sloth, ... }:
-      {
-        app = {
-          package = pkgs.spotify;
-          binPath = "bin/spotify";
-        };
-
-        flatpak = {
-          appId = "com.nixpak.Spotify";
-          desktopFile = "spotify.desktop";
-        };
-
-        dbus.policies = {
-          "org.mpris.MediaPlayer2.spotify" = "own";
-          "org.freedesktop.ScreenSaver" = "talk";
-          "org.gnome.SettingsDaemon.MediaKeys" = "talk";
-        };
-
-        bubblewrap = {
-          bind.ro = [ sloth.xdgMusicDir ];
-          env = {
-            NIXOS_OZONE_WL = "1";
-            TMPDIR = "/tmp";
-            "PULSE_PROP_application.icon_name" = "spotify-client";
-          };
-        };
-      }
-    )
   ];
 in
 {

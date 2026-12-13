@@ -6,7 +6,6 @@
     neovide
     tree-sitter
     tree-sitter-grammars.tree-sitter-koka
-    nixd
     lua-language-server
 
     lazyjj

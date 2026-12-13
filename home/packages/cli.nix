@@ -10,10 +10,6 @@
     jq
     yq
     ouch
-    p7zip
-    unzip
-    unar
-    xz
     file
     gh
     fastfetch

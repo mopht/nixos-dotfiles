@@ -13,7 +13,7 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 | CPU 调度 | sched_ext（scx-loader，scx_lavd） |
 | GPU 控制 | LACT（Intel Arc） |
 | 桌面环境 | Hyprland（Wayland） |
-| Shell | Nushell（默认）；Fish 备用；Carapace 补全；Starship 提示符 |
+| Shell | Nushell（默认）；Carapace 补全；Starship 提示符 |
 | 终端 | Kitty |
 | 编辑器 | Neovim / Neovide / Helix |
 | 浏览器 | Zen Browser |
@@ -52,7 +52,7 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 | `~/.var` | Btrfs 子卷 `@var` | 应用数据（Steam、NixPak 沙盒等），不参与 `/home` 快照 |
 | `~/.local/share/atuin` | Btrfs 子卷 `@atuin` | Atuin 历史数据库，不参与 `/home` 快照 |
 
-`@`/`@home`/`@cache`/`@var`/`@atuin` 都在 nvme0n1 上；`~/Game`、`~/Music` 在 sda 的两个分区上。`@var`、`@atuin` 是嵌套挂载的子卷，Snapper 对 `/home` 打快照时不会包含它们的内容。`~/.local/share/Steam` 是指向 `~/.var/steam` 的符号链接；QQ、WeChat、Spotify 迁入 NixPak 后数据直接落在 `~/.var/app/com.nixpak.*`（仍在 `@var` 内），不再额外建 `~/.var/flatpak`、`~/.var/qq-config` 与对应符号链接。
+`@`/`@home`/`@cache`/`@var`/`@atuin` 都在 nvme0n1 上；`~/Game`、`~/Music` 在 sda 的两个分区上。`@var`、`@atuin` 是嵌套挂载的子卷，Snapper 对 `/home` 打快照时不会包含它们的内容。`~/.local/share/Steam` 是指向 `~/.var/steam` 的符号链接；QQ、WeChat 迁入 NixPak 后数据直接落在 `~/.var/app/com.nixpak.*`（仍在 `@var` 内），不再额外建 `~/.var/flatpak`、`~/.var/qq-config` 与对应符号链接。
 
 ### 独立子卷（快照排除）
 
@@ -136,16 +136,16 @@ Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 
     │   ├── dsh-tui.nix                    # dsh-TUI 与 ~/.dsh/profiles/dsh-tui 的复制接线
     │   ├── fonts.nix                      # 字体与 fontconfig
     │   ├── localsend.nix                  # LocalSend 包装（绕上游 LD_LIBRARY_PATH 问题）
-    │   └── media.nix                      # Anime4K、ffmpeg、yt-dlp、go-musicfox
+    │   └── media.nix                      # ffmpeg、yt-dlp、go-musicfox
     ├── shell/
-    │   ├── default.nix                    # Nushell、Fish、Atuin、Carapace、Zoxide、Eza、Starship、direnv
+    │   ├── default.nix                    # Nushell、Atuin、Carapace、Zoxide、Eza、Starship、direnv
     │   └── starship.toml
     └── apps/
         ├── browser.nix                    # Zen Browser、ff2mpv
         ├── editor.nix                     # Helix、clangd 配置
         ├── git.nix                        # git、difftastic、lazygit
         ├── terminal.nix                   # Kitty
-        ├── file-manager.nix               # Yazi（外框用 nixpkgs full-border + 一行补丁）
+        ├── file-manager.nix               # Yazi（full-border、ouch、mediainfo）
         ├── caelestia-yazi-theme.toml      # Caelestia 原生用户模板 → Yazi flavor
         ├── media/
         │   ├── default.nix                # 导入
@@ -153,7 +153,7 @@ Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 
         │   ├── music.nix                  # MPD + rmpc + mpdris2
         │   ├── obs.nix                    # OBS + 插件
         │   └── swayimg.nix                # swayimg Lua 配置
-        └── nixpak.nix                     # NixPak 沙盒（QQ、WeChat、Spotify）
+        └── nixpak.nix                     # NixPak 沙盒（QQ、WeChat）
 ```
 
 Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfiles)，需 clone 到 `~/.config/hypr`。
@@ -204,7 +204,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - 网络栈：BBR 拥塞控制 + `fq`，防火墙后端 `nftables`
 - `comma`：`,` 后接包名即可临时运行（来自 nix-index-database）
 - AppImage 支持 + `nix-ld`：预置一段 GTK/Qt/X11/Vulkan 动态库，外部二进制能直接跑
-- 系统包：`git`/`wget`、`material-symbols`、`Papirus` 图标、`wsdd`（WS-Discovery）；语言工具链在 devShell 里，不占系统闭包
+- 系统包：`git`/`wget`、`material-symbols`、`wsdd`（WS-Discovery）；语言工具链在 devShell 里，不占系统闭包
 
 ## 桌面环境
 
@@ -217,7 +217,7 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - 主题：adw-gtk3-dark（dconf `prefer-dark`）、qtengine + Darkly、Papirus-Dark、Bibata-Modern-Classic 24px
 - 字体：Maple Mono NF CN / Cascadia Code，Noto Sans / Noto Sans CJK，Noto Serif / Noto Serif CJK，Noto Color Emoji；`fontconfig.defaultFonts` 固定西文/中文/等宽/emoji 回退顺序
 - 终端：Kitty（背景 0.45、字号 17、行高 +7px、beam 光标），shell 默认为 Nushell
-- 文件：Yazi（Joshuto 风格三栏、外层直角边框、`size` 行模式、透明状态栏；图标用 Caelestia 色板上色；配色走 Caelestia 原生 user template，scheme 变化时 Caelestia 自己展开到 `~/.local/state/caelestia/theme/yazi-flavor.toml`，重启 Yazi 生效）
+- 文件：Yazi（三栏直角边框 `full-border`、`size` 行模式、透明状态栏，`ouch` 压缩/预览 + `mediainfo` 媒体预览；图标用 Caelestia 色板上色；配色走 Caelestia 原生 user template，scheme 变化时 Caelestia 自己展开到 `~/.local/state/caelestia/theme/yazi-flavor.toml`，重启 Yazi 生效）
 - 夜间：sunsetr（按经纬度平滑过渡，白天 6500K / 夜间 3500K，`geo.toml` 软链到 `/run/secrets/sunsetr-geo`）
 - 截图：`grim` + `slurp` → `satty`；`Print` 全屏、`SUPER+SHIFT+S` 选区（不再走 caelestia 内置的 swappy 流程）
 - 默认程序：`xdg.mimeApps`（浏览器 Zen、PDF Sioyek、图片 swayimg、音视频 mpv、压缩包 File Roller、磁力 qBittorrent、目录 Nautilus、Markdown Typora、文档 OnlyOffice）
@@ -244,7 +244,6 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - OBS：VA-API 编码 + wlrobs、背景移除、PipeWire 音频采集
 - swayimg：Lua 配置，画廊 `g`、幻灯片 `s`，`h`/`l` 切图，`Delete` 进回收站
 - EasyEffects、Nautilus（file-roller、ffmpegthumbnailer）
-- Spotify：NixPak（`com.nixpak.Spotify`）
 
 ### 游戏
 
@@ -327,7 +326,6 @@ nix build .#dsh-tui 2>&1 | grep -A2 'hash mismatch'
 |------|--------|----------|
 | QQ | `com.nixpak.QQ` | 隔离 Xvfb 接管虚拟 X11，规避复制时 `XOpenDisplay(NULL)` 崩溃 |
 | WeChat | `com.nixpak.WeChat` | 原生 Wayland + `text-input-unstable-v3`，隔离 `.xwechat` / `xwechat_files`，读写 `~/Downloads`，只读挂载硬件/系统标识避免登录风控 |
-| Spotify | `com.nixpak.Spotify` | 放行 `org.mpris.MediaPlayer2.spotify`，只读访问 `~/Music` |
 
 公共沙盒规则与桌面包装器统一放在 [nixpak.nix](home/apps/nixpak.nix)，应用数据落在 `~/.var/app/com.nixpak.*`（仍在 `@var` 子卷中）；原 Flatpak 与 `~/.var/qq-config` 软链已移除。
 

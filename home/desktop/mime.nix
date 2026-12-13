@@ -21,9 +21,7 @@ let
         <comment>Windows executable</comment>
         <generic-icon name="application-x-executable"/>
         <magic priority="95">
-          <match type="string" value="MZ" offset="0">
-            <match type="string" value="PE\0\0" offset="64:256"/>
-          </match>
+          <match type="string" value="MZ" offset="0"/>
         </magic>
         <glob pattern="*.exe" weight="80"/>
       </mime-type>

@@ -59,7 +59,6 @@
   ];
 
   environment.systemPackages = with pkgs; [
-    papirus-icon-theme
     material-symbols
     wsdd
     git

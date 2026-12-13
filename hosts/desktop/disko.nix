@@ -14,12 +14,7 @@ let
     "discard=async"
   ];
 
-  btrfsNofail = [
-    "compress=zstd"
-    "nofail"
-    "noatime"
-    "discard=async"
-  ];
+  btrfsNofail = btrfsOpts ++ [ "nofail" ];
 
   esp = {
     size = "612M";

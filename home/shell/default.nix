@@ -1,7 +1,6 @@
 _:
 
 {
-  programs.fish.enable = true;
   programs.carapace.enable = true;
   programs.starship.enable = true;
 

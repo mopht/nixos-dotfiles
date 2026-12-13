@@ -26,7 +26,6 @@
     enable = true;
     shellWrapperName = "y";
     enableNushellIntegration = true;
-    enableFishIntegration = true;
 
     # poppler-utils / resvg / ffmpeg / 7zz / imagemagick 已由 nixpkgs 的 yazi 包装器自带
     extraPackages = with pkgs; [
@@ -93,13 +92,8 @@
     };
 
     plugins = {
-      joshuto-border = {
-        package = pkgs.yaziPlugins.full-border.overrideAttrs (old: {
-          postInstall = (old.postInstall or "") + ''
-            substituteInPlace $out/main.lua --replace-fail \
-              'set(ui.Border(ui.Edge.ALL):area(c[2]), opts):style(style),' ""
-          '';
-        });
+      full-border = {
+        package = pkgs.yaziPlugins.full-border;
         setup = true;
         settings.set = "plain";
       };

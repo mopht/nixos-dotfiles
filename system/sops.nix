@@ -53,10 +53,6 @@
 
   users.users.${username}.hashedPasswordFile = config.sops.secrets.user-passwd.path;
 
-  environment.shells = [
-    pkgs.nushell
-    pkgs.fish
-  ];
   environment.systemPackages = with pkgs; [
     sops
     age

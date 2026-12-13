@@ -45,6 +45,8 @@
 
   systemd.oomd.enable = true;
 
+  environment.shells = [ pkgs.nushell ];
+
   users.users.${username} = {
     isNormalUser = true;
     uid = 1000;
