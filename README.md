@@ -8,7 +8,7 @@ Hyprland 的键位、窗口规则通过 `hyprland-dotfiles` Flake input 纳管�
 | 项目 | 配置 |
 |------|------|
 | 操作系统 | NixOS unstable（27.05） |
-| 包管理器 | Lix（Nix 分支） |
+| 包管理器 | Determinate Nix（开启 `lazy-trees` 与并行求值 `eval-cores = 0`） |
 | 分区 | disko（GPT + Btrfs 子卷，PARTLABEL） |
 | CPU 调度 | sched_ext（scx-loader，scx_lavd） |
 | GPU 控制 | LACT（Intel Arc） |
@@ -174,6 +174,7 @@ Hyprland 配置在仓库 [hyprland-dotfiles](https://github.com/mopht/hyprland-d
 | [disko](https://github.com/nix-community/disko) | 声明式分区（`hosts/desktop/disko.nix`） |
 | [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfiles) | Hyprland Lua 配置（私有仓库，SSH 拉取，`flake = false`） |
 | [luciole](https://github.com/noctalia-dev/luciole) | 原生 Wayland 文件管理器（含 Home Manager 模块） |
+| [determinate](https://github.com/DeterminateSystems/determinate) | Determinate Nix（提供 `lazy-trees` 与并行求值） |
 
 除 `luciole`（为命中 `noctalia.cachix.org` 二进制缓存，跟踪 `cachix` 分支且不 `follows`）外，其余输入都 `follows` 本仓库的 nixpkgs；`zen-browser` 另外 follows `home-manager`。
 
@@ -201,7 +202,7 @@ Hyprland 配置在仓库 [hyprland-dotfiles](https://github.com/mopht/hyprland-d
 - 清理：系统层 `programs.nh.clean` 每周执行 `nh clean all`，保留 14 天且至少 10 代（统一清理系统代、用户代与 store）
 - 日志：journald 持久化，上限 1G，`journalctl -b -1` 可查上次启动
 - 文档：关掉 NixOS manual 与 nixpkgs 包文档，man 缓存保留；Home Manager 的 man 页关闭
-- Nix：Lix，`trusted-users` 加当前用户，`substituters` 加 nix-community 缓存，daemon 用 batch CPU 与 idle IO 调度
+- Nix：Determinate Nix（`lazy-trees = true`、`eval-cores = 0`），`trusted-users` 加当前用户，`substituters` 加 nix-community / noctalia 缓存，daemon 用 batch CPU 与 idle IO 调度
 - D-Bus：`dbus-broker`
 - 网络栈：BBR 拥塞控制 + `fq`，防火墙后端 `nftables`
 - `comma`：`,` 后接包名即可临时运行（来自 nix-index-database）

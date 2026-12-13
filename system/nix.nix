@@ -14,7 +14,9 @@
     daemonCPUSchedPolicy = "batch";
     daemonIOSchedClass = "idle";
 
-    package = pkgs.lix;
+    # Determinate Nix：直接用其 nix 包而不启用 determinate-nixd，
+    # 避免 determinate-nixd 启动时改写 /etc/nix/nix.conf 与只读 /etc overlay 冲突
+    package = inputs.determinate.inputs.nix.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
     optimise = {
       automatic = true;
@@ -27,6 +29,10 @@
         "flakes"
       ];
 
+      # 按需读取 Flake 源码（不整仓拷进 /nix/store）+ 自动并行求值
+      lazy-trees = true;
+      eval-cores = 0;
+
       # 保护 nix-direnv 开发环境依赖不被 GC 误清
       keep-outputs = true;
       keep-derivations = true;
@@ -36,10 +42,12 @@
       substituters = [
         "https://nix-community.cachix.org"
         "https://noctalia.cachix.org"
+        "https://install.determinate.systems"
       ];
       trusted-public-keys = [
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
         "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+        "cache.flakehub.com-3:hJuILl5sVK4iKm86JzgdXW12Y2Hwd5G07qKtHTOcDCM="
       ];
     };
 
