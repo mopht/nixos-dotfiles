@@ -88,6 +88,7 @@
           age
           nh
           nix-tree
+          nix-diff
         ];
       };
 

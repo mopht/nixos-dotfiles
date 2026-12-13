@@ -1,5 +1,14 @@
 { pkgs, ... }:
 
+let
+  ocrTesseract = pkgs.tesseract.override {
+    enableLanguages = [
+      "eng"
+      "chi_sim"
+      "jpn"
+    ];
+  };
+in
 {
   home.packages = with pkgs; [
     # 文件与文本
@@ -14,8 +23,10 @@
     gh
     libqalculate
 
-    # 系统排查
+    # 系统排查与网络排障
     dig
+    trippy
+    bandwhich
     smartmontools
     nvme-cli
     compsize
@@ -28,10 +39,12 @@
     libnotify
     trash-cli
 
-    # 截图：选区与全屏都交给 satty 标注
+    # 截图、OCR 与硬件录屏
     grim
     slurp
     satty
+    ocrTesseract
+    wl-screenrec
     (writeShellScriptBin "screenshot-region" ''
       set -euo pipefail
       region="$(${slurp}/bin/slurp)" || exit 0
@@ -39,6 +52,37 @@
     '')
     (writeShellScriptBin "screenshot-full" ''
       ${grim}/bin/grim - | ${satty}/bin/satty --filename -
+    '')
+    (writeShellScriptBin "screenshot-ocr" ''
+      set -euo pipefail
+      region="$(${slurp}/bin/slurp)" || exit 0
+      text="$(${grim}/bin/grim -g "$region" - | ${ocrTesseract}/bin/tesseract - - -l chi_sim+eng+jpn 2>/dev/null | ${gnused}/bin/sed -e '/^[[:space:]]*$/d')"
+      if [ -n "$text" ]; then
+        printf '%s' "$text" | ${wl-clipboard}/bin/wl-copy
+        ${libnotify}/bin/notify-send -a "OCR" "已复制到剪贴板" "$text"
+      else
+        ${libnotify}/bin/notify-send -a "OCR" "未识别到文字"
+      fi
+    '')
+    (writeShellScriptBin "screenrec-toggle" ''
+      set -euo pipefail
+      if ${procps}/bin/pkill -INT -x wl-screenrec 2>/dev/null; then
+        ${libnotify}/bin/notify-send -a "wl-screenrec" "录屏已停止" "文件保存在 ~/Videos/Recordings"
+        exit 0
+      fi
+
+      out_dir="$HOME/Videos/Recordings"
+      ${coreutils}/bin/mkdir -p "$out_dir"
+      out_file="$out_dir/$(${coreutils}/bin/date +%Y-%m-%d_%H-%M-%S).mp4"
+
+      args=(--codec hevc -f "$out_file")
+      if [ "''${1:-}" = "region" ]; then
+        region="$(${slurp}/bin/slurp)" || exit 0
+        args=(-g "$region" "''${args[@]}")
+      fi
+
+      ${libnotify}/bin/notify-send -a "wl-screenrec" "开始录屏" "$(${coreutils}/bin/basename "$out_file")"
+      exec ${wl-screenrec}/bin/wl-screenrec "''${args[@]}"
     '')
   ];
 }

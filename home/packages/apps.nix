@@ -13,6 +13,12 @@
     prismlauncher
     umu-launcher
     goverlay
+    (retroarch.withCores (
+      cores: with cores; [
+        fbneo
+        mame
+      ]
+    ))
 
     # 文档与图像
     onlyoffice-desktopeditors
@@ -23,7 +29,6 @@
 
     # 桌面与系统
     file-roller
-    ffmpegthumbnailer
     mission-center
     pavucontrol
     bitwarden-desktop

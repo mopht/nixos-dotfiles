@@ -26,6 +26,7 @@
         "browser.tabs.allow_transparent_browser" = true;
 
         "widget.wayland.fractional-scale.enabled" = true;
+        "widget.use-xdg-desktop-portal.file-picker" = 1;
         "media.ffmpeg.vaapi.enabled" = true;
         "media.hardware-video-decoding.force-enabled" = true;
         "gfx.webrender.all" = true;

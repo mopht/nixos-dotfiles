@@ -1,4 +1,4 @@
-_:
+{ inputs, pkgs, ... }:
 
 {
   environment.sessionVariables = {
@@ -16,12 +16,19 @@ _:
 
   xdg.portal = {
     enable = true;
+    extraPortals = [
+      inputs.luciole.packages.${pkgs.stdenv.hostPlatform.system}.default
+    ];
     config.hyprland = {
       default = [
         "hyprland"
         "gtk"
       ];
       "org.freedesktop.impl.portal.Settings" = [ "gtk" ];
+      "org.freedesktop.impl.portal.FileChooser" = [
+        "luciole"
+        "gtk"
+      ];
     };
   };
 }
