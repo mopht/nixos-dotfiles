@@ -1,21 +1,29 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 
 {
   boot.loader = {
-    systemd-boot.enable = true;
-    systemd-boot.configurationLimit = 5;
-    systemd-boot.editor = false;
-    systemd-boot.memtest86.enable = true;
-
-    # 新代际连扣 3 次自动回退，起不来也不必手动进菜单
-    systemd-boot.bootCounting = {
-      enable = true;
-      tries = 3;
-    };
+    # 由 Lanzaboote 接管 systemd-boot 以支持 Secure Boot
+    systemd-boot.enable = lib.mkForce false;
 
     efi.canTouchEfiVariables = true;
     timeout = 1;
   };
+
+  boot.lanzaboote = {
+    enable = true;
+    # 放在 /var/lib/sbctl（sbctl 默认路径），避开只读 /etc
+    pkiBundle = "/var/lib/sbctl";
+    autoGenerateKeys.enable = true;
+    configurationLimit = 5;
+    # 新代际连扣 3 次自动回退，起不来也不必手动进菜单
+    bootCounting.initialTries = 3;
+    settings.editor = false;
+  };
+
+  # 首次生成密钥时防止 fwupd-efi 抢跑在 generate-sb-keys 之前读不到 db.key
+  systemd.services.fwupd-efi.after = [ "generate-sb-keys.service" ];
+
+  environment.systemPackages = [ pkgs.sbctl ];
 
   boot.kernelPackages = pkgs.linuxPackages_zen;
 

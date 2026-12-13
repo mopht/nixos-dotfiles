@@ -53,6 +53,11 @@
     luciole.url = "github:noctalia-dev/luciole/cachix";
 
     determinate.url = "github:DeterminateSystems/determinate";
+
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -63,6 +68,7 @@
       home-manager,
       sops-nix,
       disko,
+      lanzaboote,
       ...
     }:
     let
@@ -102,6 +108,7 @@
           sops-nix.nixosModules.sops
           disko.nixosModules.disko
           nix-index-database.nixosModules.nix-index
+          lanzaboote.nixosModules.lanzaboote
 
           home-manager.nixosModules.home-manager
           {

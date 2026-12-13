@@ -2,7 +2,6 @@ _:
 
 {
   services.udisks2.enable = true;
-  services.gvfs.enable = true;
   services.fwupd.enable = true;
   services.upower.enable = true;
 
