@@ -45,7 +45,7 @@
     };
 
     hyprland-dotfiles = {
-      url = "git+ssh://git@github.com/mopht/hyprland-dotfiles.git";
+      url = "github:mopht/hyprland-dotfiles";
       flake = false;
     };
   };

@@ -157,7 +157,7 @@ Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 
         └── nixpak.nix                     # NixPak 沙盒（QQ、WeChat）
 ```
 
-Hyprland 配置在私有仓库 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfiles)，已作为 `flake = false` input 由 `home/desktop/hyprland.nix` 软链到 `~/.config/hypr`。
+Hyprland 配置在仓库 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfiles)，已作为 `flake = false` input 由 `home/desktop/hyprland.nix` 软链到 `~/.config/hypr`。
 `~/.config/hypr/scheme/current.lua` 由 caelestia 换配色时生成，不入库。
 
 ## Flake 输入

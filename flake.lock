@@ -138,15 +138,15 @@
       "locked": {
         "lastModified": 1796221199,
         "narHash": "sha256-w83/CIecnLqmAqFNLAcrnhW7mcs2S6zYOyjPhOFmlis=",
-        "ref": "refs/heads/main",
+        "owner": "mopht",
+        "repo": "hyprland-dotfiles",
         "rev": "b441a8fae3d7a3f7fdce91eb4d2ecef2aa1dd105",
-        "revCount": 17,
-        "type": "git",
-        "url": "ssh://git@github.com/mopht/hyprland-dotfiles.git"
+        "type": "github"
       },
       "original": {
-        "type": "git",
-        "url": "ssh://git@github.com/mopht/hyprland-dotfiles.git"
+        "owner": "mopht",
+        "repo": "hyprland-dotfiles",
+        "type": "github"
       }
     },
     "m3shapes": {
