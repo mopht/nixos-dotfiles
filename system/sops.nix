@@ -35,6 +35,12 @@
       mode = "0400";
     };
 
+    # sunsetr 经纬度（geo.toml），由 ~/.config/sunsetr/geo.toml 软链指向
+    secrets.sunsetr-geo = {
+      owner = username;
+      mode = "0400";
+    };
+
     # 供 system/nix.nix 通过 !include 注入 GitHub API 令牌，避免匿名限流
     templates."nix-access-tokens.conf" = {
       owner = username;

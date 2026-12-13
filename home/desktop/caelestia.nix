@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 let
   tomlFormat = pkgs.formats.toml { };
@@ -12,11 +12,6 @@ let
     day_gamma = 100;
     night_gamma = 100;
     update_interval = 30;
-  };
-
-  sunsetrGeo = tomlFormat.generate "geo.toml" {
-    latitude = 22.7862;
-    longitude = 115.3753;
   };
 in
 {
@@ -39,7 +34,7 @@ in
 
   xdg.configFile = {
     "sunsetr/sunsetr.toml".source = sunsetrConfig;
-    "sunsetr/geo.toml".source = sunsetrGeo;
+    "sunsetr/geo.toml".source = config.lib.file.mkOutOfStoreSymlink "/run/secrets/sunsetr-geo";
   };
 
   systemd.user.services.sunsetr = {
@@ -50,7 +45,6 @@ in
       ConditionEnvironment = "WAYLAND_DISPLAY";
       X-Restart-Triggers = [
         "${sunsetrConfig}"
-        "${sunsetrGeo}"
       ];
     };
 

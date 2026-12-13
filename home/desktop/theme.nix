@@ -33,6 +33,7 @@
 
   fonts.fontconfig.defaultFonts = {
     sansSerif = [
+      "Noto Sans"
       "Noto Sans CJK SC"
     ];
     serif = [

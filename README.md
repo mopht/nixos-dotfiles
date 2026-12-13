@@ -22,7 +22,7 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 | 媒体播放 | mpv（Anime4K）/ MPD + rmpc |
 | 登录 | greetd + UWSM |
 | 代理 | Mihomo（TUN 模式 + `metacubexd` 面板 + 声明式覆写/订阅同步） |
-| 密钥 | sops-nix（Age），密码 hash、弹幕过滤表、git 邮箱、Mihomo 订阅 |
+| 密钥 | sops-nix（Age），密码 hash、弹幕过滤表、git 邮箱、Mihomo 订阅、GitHub 令牌、sunsetr 经纬度 |
 | 密码 | Bitwarden 桌面版（浏览器内置密码管理器关闭） |
 | 主题 | Caelestia Shell / adw-gtk3-dark / Papirus-Dark / Bibata |
 
@@ -31,7 +31,7 @@ Hyprland 的键位、窗口规则不在此仓库，见「项目结构」。
 - CPU：Intel，支持 VT-x/KVM（加载 `kvm-intel`）；未配置 libvirt/QEMU；开启 Intel 微码更新
 - GPU：Intel Arc A750（`56a1`），`xe` 驱动，VA-API 硬解，含 32 位
 - 内核：`linuxPackages_zen`
-- 引导：systemd-boot，超时 1s（启动时按住方向键可以进入），保留 10 代（每代另有 conservative 变体，菜单约 21 项），禁止编辑内核参数，带 memtest86；开启 Automatic Boot Assessment（`bootCounting`，新代际 3 次尝试，起不来自动回退）；另有 `specialisation.conservative` 启动项（稳定内核、i915、关闭 scx/LACT）
+- 引导：systemd-boot，超时 1s（启动时按住方向键可以进入），保留 5 代（每代另有 conservative 变体，菜单约 11 项），禁止编辑内核参数，带 memtest86；开启 Automatic Boot Assessment（`bootCounting`，新代际 3 次尝试，起不来自动回退）；另有 `specialisation.conservative` 启动项（稳定内核、i915、关闭 scx/LACT）
 - machine-id：内核参数 `systemd.machine_id=firmware`（见「系统维护」）
 - 交换：仅 zram（内存 50%，zstd），`vm.swappiness = 180`、`vm.page-cluster = 0`
 - 根文件系统：Btrfs，`compress=zstd`、`noatime`、`discard=async`；分区与挂载点由 `hosts/desktop/disko.nix` 声明, 没有备份盘（没钱）
@@ -123,7 +123,7 @@ Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 
     ├── default.nix                        # 入口
     ├── services.nix                       # KDE Connect、btop、polkit agent、剪贴板、EasyEffects、udiskie
     ├── desktop/
-    │   ├── caelestia.nix                  # Caelestia Shell、hyprsunset
+    │   ├── caelestia.nix                  # Caelestia Shell、sunsetr
     │   ├── fcitx5.nix                     # 输入法 profile 与 rime 配置
     │   ├── fcitx5/                        # profile、default.custom.yaml
     │   ├── mime.nix                       # xdg.mimeApps、OnlyOffice 的 xcb 启动项
@@ -215,10 +215,10 @@ Hyprland 配置在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfile
 - 自动锁定: caelestia自带一个自动锁定
 - 输入法：Fcitx5 + Rime 雾凇拼音（`rime-ice`），profile 与 `default.custom.yaml` 由 Home Manager 管理
 - 主题：adw-gtk3-dark（dconf `prefer-dark`）、qtengine + Darkly、Papirus-Dark、Bibata-Modern-Classic 24px
-- 字体：Maple Mono NF CN / Cascadia Code，Noto Sans CJK，Noto Serif / Noto Serif CJK，Noto Color Emoji；`fontconfig.defaultFonts` 固定中文/等宽/emoji 回退顺序
+- 字体：Maple Mono NF CN / Cascadia Code，Noto Sans / Noto Sans CJK，Noto Serif / Noto Serif CJK，Noto Color Emoji；`fontconfig.defaultFonts` 固定西文/中文/等宽/emoji 回退顺序
 - 终端：Kitty（背景 0.45、字号 17、行高 +7px、beam 光标），shell 默认为 Nushell
 - 文件：Yazi（Joshuto 风格三栏、外层直角边框、`size` 行模式、透明状态栏；图标用 Caelestia 色板上色；配色走 Caelestia 原生 user template，scheme 变化时 Caelestia 自己展开到 `~/.local/state/caelestia/theme/yazi-flavor.toml`，重启 Yazi 生效）
-- 夜间：hyprsunset（`services.hyprsunset`），07:00 恢复（identity）、18:30 降到 3500K
+- 夜间：sunsetr（按经纬度平滑过渡，白天 6500K / 夜间 3500K，`geo.toml` 软链到 `/run/secrets/sunsetr-geo`）
 - 截图：`grim` + `slurp` → `satty`；`Print` 全屏、`SUPER+SHIFT+S` 选区（不再走 caelestia 内置的 swappy 流程）
 - 默认程序：`xdg.mimeApps`（浏览器 Zen、PDF Sioyek、图片 swayimg、音视频 mpv、压缩包 File Roller、磁力 qBittorrent、目录 Nautilus、Markdown Typora、文档 OnlyOffice）
 
@@ -306,6 +306,8 @@ nix build .#dsh-tui 2>&1 | grep -A2 'hash mismatch'
 - `danmaku-filter`：mpv 弹幕过滤表，owner 为当前用户，`mode = 0400`，路径 `/run/secrets/danmaku-filter`
 - `git-email`：git 提交邮箱，内容是 `[user] email` 片段，owner 为当前用户，`mode = 0400`；Home Manager 用 `programs.git.settings.include.path` 引入 `/run/secrets/git-email`，邮箱不再写进配置文件
 - `mihomo-subscribe`：Mihomo 机场订阅链接，owner 为当前用户，`mode = 0400`，供 `mihomo-sub-update` 服务拉取订阅
+- `github-token`：GitHub API 令牌，由 `sops.templates."nix-access-tokens.conf"` 渲染后通过 `!include` 注入 `nix.conf`
+- `sunsetr-geo`：sunsetr 经纬度（`geo.toml`），owner 为当前用户，`mode = 0400`，由 `~/.config/sunsetr/geo.toml` 软链指向 `/run/secrets/sunsetr-geo`
 - 编辑：`sops secrets/secrets.yaml`（默认读 `~/.config/sops/age/keys.txt`）
 - sops-nix 开机时用 `/var/lib/sops-nix/key.txt` 解密；两个 key 都是 recipient，换机前都要备份
 
@@ -313,7 +315,7 @@ nix build .#dsh-tui 2>&1 | grep -A2 'hash mismatch'
 
 1. 分区/挂载：改 `hosts/desktop/disko.nix`（`device`、`label`、分区大小、子卷与挂载选项）。设备路径走 `/dev/disk/by-partlabel/<label>`，四个分区名是 `ESP`/`root`/`Game`/`Music`；换盘时保持 `label` 与实际 PARTLABEL 一致即可，也可以把 `label` 换成 `uuid = "<PARTUUID>"`。`hardware.nix` 只保留内核模块/CPU 微码，重新生成时别把 `fileSystems` 带回来；`mounts.nix` 负责 `~/.cache`、`~/.var`、`@atuin` 的 tmpfiles，以及 Steam 到 `~/.var/steam` 的符号链接；Snapper/autoScrub 在 `storage.nix`。`~/Music` 要是独立子卷，Snapper 才能快照；`~/.cache`、`@var`、`@atuin` 由 disko 建，手工补法见上文「独立子卷」。
 2. 用户名：在 `flake.nix` 顶部的 `let username` 定义一次，通过 `specialArgs` / `extraSpecialArgs` 传给所有 NixOS 与 Home Manager 模块，目录路径都由它派生（密码 secret 名固定为 `user-passwd`，git 邮箱在 sops 的 `git-email` 里）。
-3. 密钥：`nh os switch` 会卡在 `sops-install-secrets`。删掉 `system/sops.nix` 里的四个 secret（`user-passwd`、`danmaku-filter`、`git-email`、`mihomo-subscribe`）和 `hashedPasswordFile`（登录后自己 `passwd`，mpv 的 `blacklist_path`、`home/apps/git.nix` 的 `include.path` 与 `system/mihomo.nix` 的订阅服务相应去掉），或者把自己的 age 公钥加进 `.sops.yaml` 再 `sops updatekeys`（之后能解密你所有 secret）。
+3. 密钥：`nh os switch` 会卡在 `sops-install-secrets`。删掉 `system/sops.nix` 里的六个 secret（`user-passwd`、`danmaku-filter`、`git-email`、`mihomo-subscribe`、`github-token`、`sunsetr-geo`）及模板和 `hashedPasswordFile`（登录后自己 `passwd`，mpv 的 `blacklist_path`、`home/apps/git.nix` 的 `include.path`、`system/nix.nix` 的 `!include`、`home/desktop/caelestia.nix` 的 `geo.toml` 软链与 `system/mihomo.nix` 的订阅服务相应替换或去掉），或者把自己的 age 公钥加进 `.sops.yaml` 再 `sops updatekeys`（之后能解密所有 secret）。
 4. Hyprland 配置要 clone 到 `~/.config/hypr`，否则没键位；`~/.config/caelestia` 由 Home Manager 生成。
 5. 个人项：`xdg.mimeApps`、防火墙端口、`home/apps/*` 的软件列表按需增删。
 
