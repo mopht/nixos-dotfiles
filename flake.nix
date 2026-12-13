@@ -53,11 +53,6 @@
     luciole.url = "github:noctalia-dev/luciole/cachix";
 
     determinate.url = "github:DeterminateSystems/determinate";
-
-    artcnn = {
-      url = "github:Artoriuz/ArtCNN";
-      flake = false;
-    };
   };
 
   outputs =

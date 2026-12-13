@@ -19,7 +19,7 @@ Hyprland 的键位、窗口规则通过 `hyprland-dotfiles` Flake input 纳管�
 | 浏览器 | Zen Browser |
 | 输入法 | Fcitx5 + Rime（雾凇拼音） |
 | 文件管理 | Luciole / Yazi |
-| 媒体播放 | mpv（ArtCNN）/ MPD + rmpc |
+| 媒体播放 | mpv（Anime4K）/ MPD + rmpc |
 | 登录 | greetd + UWSM |
 | 代理 | Mihomo（TUN 模式 + `metacubexd` 面板 + 声明式覆写/订阅同步） |
 | 密钥 | sops-nix（Age），密码 hash、弹幕过滤表、git 邮箱、Mihomo 订阅、GitHub 令牌、sunsetr 经纬度 |
@@ -149,7 +149,7 @@ Atuin 18.24 仍会优先使用遗留的 `~/.atuin/data`，不会因为挂载了 
         ├── caelestia-yazi-theme.toml      # Caelestia 原生用户模板 → Yazi flavor
         ├── media/
         │   ├── default.nix                # 导入
-        │   ├── mpv.nix                    # mpv + ArtCNN + 弹幕
+        │   ├── mpv.nix                    # mpv + Anime4K + 弹幕
         │   ├── music.nix                  # MPD + rmpc + mpdris2
         │   ├── obs.nix                    # OBS + 插件
         │   └── swayimg.nix                # swayimg Lua 配置
@@ -172,7 +172,7 @@ Hyprland 配置在仓库 [hyprland-dotfiles](https://github.com/mopht/hyprland-d
 | [zen-browser](https://github.com/0xc000022070/zen-browser-flake) | Zen Browser |
 | [sops-nix](https://github.com/Mic92/sops-nix) | Secrets（Age/sops） |
 | [disko](https://github.com/nix-community/disko) | 声明式分区（`hosts/desktop/disko.nix`） |
-| [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfiles) | Hyprland Lua 配置（私有仓库，SSH 拉取，`flake = false`） |
+| [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfiles) | Hyprland Lua 配置（`flake = false`） |
 | [luciole](https://github.com/noctalia-dev/luciole) | 原生 Wayland 文件管理器（含 Home Manager 模块） |
 | [determinate](https://github.com/DeterminateSystems/determinate) | Determinate Nix（提供 `lazy-trees` 与并行求值） |
 
@@ -241,7 +241,7 @@ Hyprland 配置在仓库 [hyprland-dotfiles](https://github.com/mopht/hyprland-d
 - 音频：PipeWire，含 PulseAudio/ALSA 兼容
 - MPD：PipeWire 输出，音乐在 `~/Music/file`，列表在 `~/Music/playlists`；客户端 rmpc、go-musicfox，`mpdris2-rs` 提供 MPRIS 控制
 - mpv：Vulkan + Wayland（`gpu-next` + `waylandvk`）+ VA-API
-  - ArtCNN：`C4F16` 档 `Ctrl+1/2/3`（标准/降噪/去锐化），`C4F32` 高画质档 `Ctrl+5/6/7`，`Ctrl+0` 清除
+  - Anime4K：L 档 `Ctrl+1/2/3`，VL 档 `Ctrl+5/6/7`，`Ctrl+0` 清除
   - 弹幕 uosc-danmaku，过滤表来自 sops（`/run/secrets/danmaku-filter`）；yt-dlp 复用 Zen 的 cookies
   - 插件：uosc、thumbfast、quality-menu、playlistmanager、mpris、evafast、memo、smartskip、reload
 - OBS：VA-API 编码 + wlrobs、背景移除、PipeWire 音频采集
@@ -318,7 +318,7 @@ nix build .#dsh-tui 2>&1 | grep -A2 'hash mismatch'
 1. 分区/挂载：改 `hosts/desktop/disko.nix`（`device`、`label`、分区大小、子卷与挂载选项）。设备路径走 `/dev/disk/by-partlabel/<label>`，四个分区名是 `ESP`/`root`/`Game`/`Music`；换盘时保持 `label` 与实际 PARTLABEL 一致即可，也可以把 `label` 换成 `uuid = "<PARTUUID>"`。`hardware.nix` 只保留内核模块/CPU 微码，重新生成时别把 `fileSystems` 带回来；`mounts.nix` 负责 `~/.cache`、`~/.var`、`@atuin` 的 tmpfiles，以及 Steam 到 `~/.var/steam` 的符号链接；Snapper/autoScrub 在 `storage.nix`。`~/Music` 要是独立子卷，Snapper 才能快照；`~/.cache`、`@var`、`@atuin` 由 disko 建，手工补法见上文「独立子卷」。
 2. 用户名：在 `flake.nix` 顶部的 `let username` 定义一次，通过 `specialArgs` / `extraSpecialArgs` 传给所有 NixOS 与 Home Manager 模块，目录路径都由它派生（密码 secret 名固定为 `user-passwd`，git 邮箱在 sops 的 `git-email` 里）。
 3. 密钥：`nh os switch` 会卡在 `sops-install-secrets`。删掉 `system/sops.nix` 里的六个 secret（`user-passwd`、`danmaku-filter`、`git-email`、`mihomo-subscribe`、`github-token`、`sunsetr-geo`）及模板和 `hashedPasswordFile`（登录后自己 `passwd`，mpv 的 `blacklist_path`、`home/apps/git.nix` 的 `include.path`、`system/nix.nix` 的 `!include`、`home/desktop/caelestia.nix` 的 `geo.toml` 软链与 `system/mihomo.nix` 的订阅服务相应替换或去掉），或者把自己的 age 公钥加进 `.sops.yaml` 再 `sops updatekeys`（之后能解密所有 secret）。
-4. Hyprland 配置通过私有仓库 `hyprland-dotfiles`（SSH）自动拉取；`~/.config/caelestia` 由 Home Manager 生成。
+4. Hyprland 配置通过仓库 `hyprland-dotfiles`（SSH）自动拉取；`~/.config/caelestia` 由 Home Manager 生成。
 5. 个人项：`xdg.mimeApps`、防火墙端口、`home/apps/*` 的软件列表按需增删。
 
 改完 `nh os switch`。

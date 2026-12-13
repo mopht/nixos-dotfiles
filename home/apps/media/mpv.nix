@@ -1,13 +1,47 @@
 {
   config,
-  inputs,
+  lib,
   osConfig,
   pkgs,
   ...
 }:
 
 let
-  artcnn = "${inputs.artcnn}/GLSL";
+  a4k = "${pkgs.anime4k}";
+
+  anime4k-720p-a = lib.concatStringsSep ":" [
+    "${a4k}/Anime4K_Clamp_Highlights.glsl"
+    "${a4k}/Anime4K_Restore_CNN_M.glsl"
+    "${a4k}/Anime4K_Upscale_CNN_x2_L.glsl"
+  ];
+  anime4k-720p-sharp = lib.concatStringsSep ":" [
+    "${a4k}/Anime4K_Clamp_Highlights.glsl"
+    "${a4k}/Anime4K_Restore_CNN_M.glsl"
+    "${a4k}/Anime4K_Thin_HQ.glsl"
+    "${a4k}/Anime4K_Darken_HQ.glsl"
+    "${a4k}/Anime4K_Upscale_CNN_x2_L.glsl"
+  ];
+  anime4k-720p-denoise = lib.concatStringsSep ":" [
+    "${a4k}/Anime4K_Clamp_Highlights.glsl"
+    "${a4k}/Anime4K_Upscale_Denoise_CNN_x2_L.glsl"
+  ];
+
+  anime4k-720p-a-VL = lib.concatStringsSep ":" [
+    "${a4k}/Anime4K_Clamp_Highlights.glsl"
+    "${a4k}/Anime4K_Restore_CNN_L.glsl"
+    "${a4k}/Anime4K_Upscale_CNN_x2_VL.glsl"
+  ];
+  anime4k-720p-sharp-VL = lib.concatStringsSep ":" [
+    "${a4k}/Anime4K_Clamp_Highlights.glsl"
+    "${a4k}/Anime4K_Restore_CNN_L.glsl"
+    "${a4k}/Anime4K_Thin_HQ.glsl"
+    "${a4k}/Anime4K_Darken_HQ.glsl"
+    "${a4k}/Anime4K_Upscale_CNN_x2_VL.glsl"
+  ];
+  anime4k-720p-denoise-VL = lib.concatStringsSep ":" [
+    "${a4k}/Anime4K_Clamp_Highlights.glsl"
+    "${a4k}/Anime4K_Upscale_Denoise_CNN_x2_VL.glsl"
+  ];
 in
 
 {
@@ -71,17 +105,17 @@ in
       z = "set speed 1.0";
 
       "Ctrl+1" =
-        ''no-osd change-list glsl-shaders set "${artcnn}/ArtCNN_C4F16.glsl"; show-text "ArtCNN: C4F16 (Fast)"'';
+        ''no-osd change-list glsl-shaders set "${anime4k-720p-a}"; show-text "Anime4K: 720p->1080p (L Balanced)"'';
       "Ctrl+2" =
-        ''no-osd change-list glsl-shaders set "${artcnn}/ArtCNN_C4F16_DN.glsl"; show-text "ArtCNN: C4F16 Denoise"'';
+        ''no-osd change-list glsl-shaders set "${anime4k-720p-sharp}"; show-text "Anime4K: 720p->1080p (L Ultra Sharp)"'';
       "Ctrl+3" =
-        ''no-osd change-list glsl-shaders set "${artcnn}/ArtCNN_C4F16_DS.glsl"; show-text "ArtCNN: C4F16 Desharpen"'';
+        ''no-osd change-list glsl-shaders set "${anime4k-720p-denoise}"; show-text "Anime4K: 720p->1080p (L Denoise)"'';
       "Ctrl+5" =
-        ''no-osd change-list glsl-shaders set "${artcnn}/ArtCNN_C4F32.glsl"; show-text "ArtCNN: C4F32 (HQ)"'';
+        ''no-osd change-list glsl-shaders set "${anime4k-720p-a-VL}"; show-text "Anime4K: 720p->1080p (VL Balanced)"'';
       "Ctrl+6" =
-        ''no-osd change-list glsl-shaders set "${artcnn}/ArtCNN_C4F32_DN.glsl"; show-text "ArtCNN: C4F32 HQ Denoise"'';
+        ''no-osd change-list glsl-shaders set "${anime4k-720p-sharp-VL}"; show-text "Anime4K: 720p->1080p (VL Ultra Sharp)"'';
       "Ctrl+7" =
-        ''no-osd change-list glsl-shaders set "${artcnn}/ArtCNN_C4F32_DS.glsl"; show-text "ArtCNN: C4F32 HQ Desharpen"'';
+        ''no-osd change-list glsl-shaders set "${anime4k-720p-denoise-VL}"; show-text "Anime4K: 720p->1080p (VL Denoise)"'';
       "Ctrl+0" = ''no-osd change-list glsl-shaders clr ""; show-text "GLSL Shaders: Cleared"'';
     };
 
