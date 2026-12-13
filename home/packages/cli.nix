@@ -12,7 +12,6 @@
     ouch
     file
     gh
-    fastfetch
     libqalculate
 
     # 系统排查

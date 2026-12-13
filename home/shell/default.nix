@@ -1,6 +1,8 @@
 _:
 
 {
+  imports = [ ./fastfetch.nix ];
+
   programs.carapace.enable = true;
   programs.starship.enable = true;
 
