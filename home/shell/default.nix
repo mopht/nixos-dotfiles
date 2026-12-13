@@ -6,6 +6,11 @@ _:
   programs.carapace.enable = true;
   programs.starship.enable = true;
 
+  programs.bat = {
+    enable = true;
+    config.theme = "ansi";
+  };
+
   programs.nix-your-shell = {
     enable = true;
     nix-output-monitor.enable = true;

@@ -9,7 +9,6 @@
     lua-language-server
 
     lazyjj
-    jujutsu
 
     # 图像/文档处理脚本用
     (python3.withPackages (

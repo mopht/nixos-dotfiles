@@ -1,7 +1,13 @@
 { pkgs, ... }:
 
 {
-  programs.gamemode.enable = true;
+  programs.gamemode = {
+    enable = true;
+    settings.general = {
+      renice = 10;
+      inhibit_screensaver = 1;
+    };
+  };
   programs.gamescope.enable = true;
   programs.gamescope.capSysNice = true;
 

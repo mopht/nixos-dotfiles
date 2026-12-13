@@ -15,7 +15,6 @@ in
     ripgrep
     fd
     fzf
-    bat
     jq
     yq
     ouch

@@ -105,7 +105,7 @@ in
 {
   disko.devices.disk.nvme0 = {
     type = "disk";
-    device = "/dev/nvme0n1";
+    device = "/dev/disk/by-id/nvme-ZHITAI_PC005_Active_512GB_ZTA1512JA2330609FE";
 
     content = {
       type = "gpt";
@@ -118,7 +118,7 @@ in
 
   disko.devices.disk.sda = {
     type = "disk";
-    device = "/dev/sda";
+    device = "/dev/disk/by-id/ata-KINGSTON_SA400S37240G_50026B7705266";
 
     content = {
       type = "gpt";
