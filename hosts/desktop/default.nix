@@ -8,6 +8,7 @@ _:
     ./hardware.nix
     ./mounts.nix
     ./performance.nix
+    ./preservation.nix
     ./specialisations.nix
     ./storage.nix
 

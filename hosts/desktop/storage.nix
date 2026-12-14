@@ -8,7 +8,7 @@
     enable = true;
     interval = "monthly";
     fileSystems = [
-      "/"
+      "/persist"
       "/home/${username}/Game"
       "/home/${username}/Music"
     ];

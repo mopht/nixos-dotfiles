@@ -58,6 +58,8 @@
       url = "github:nix-community/lanzaboote";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    preservation.url = "github:nix-community/preservation";
   };
 
   outputs =
@@ -69,6 +71,7 @@
       sops-nix,
       disko,
       lanzaboote,
+      preservation,
       ...
     }:
     let
@@ -109,6 +112,7 @@
           disko.nixosModules.disko
           nix-index-database.nixosModules.nix-index
           lanzaboote.nixosModules.lanzaboote
+          preservation.nixosModules.preservation
 
           home-manager.nixosModules.home-manager
           {

@@ -41,8 +41,13 @@ let
       extraArgs = [ "-f" ];
 
       subvolumes = {
-        "@" = {
-          mountpoint = "/";
+        "@nix" = {
+          mountpoint = "/nix";
+          mountOptions = btrfsOpts;
+        };
+
+        "@persist" = {
+          mountpoint = "/persist";
           mountOptions = btrfsOpts;
         };
 
@@ -103,6 +108,15 @@ let
   };
 in
 {
+  disko.devices.nodev."/" = {
+    fsType = "tmpfs";
+    mountOptions = [
+      "defaults"
+      "size=4G"
+      "mode=755"
+    ];
+  };
+
   disko.devices.disk.nvme0 = {
     type = "disk";
     device = "/dev/disk/by-id/nvme-ZHITAI_PC005_Active_512GB_ZTA1512JA2330609FE";

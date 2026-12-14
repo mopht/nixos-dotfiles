@@ -9,7 +9,8 @@
   sops = {
     defaultSopsFile = ../secrets/secrets.yaml;
     defaultSopsFormat = "yaml";
-    age.keyFile = "/var/lib/sops-nix/key.txt";
+    # 直接从 /persist 读取密钥，避免 preservation 挂载前 neededForUsers 阶段竞态
+    age.keyFile = "/persist/var/lib/sops-nix/key.txt";
 
     secrets.user-passwd.neededForUsers = true;
 
