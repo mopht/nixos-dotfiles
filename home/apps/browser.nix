@@ -27,6 +27,7 @@
 
         "widget.wayland.fractional-scale.enabled" = true;
         "widget.use-xdg-desktop-portal.file-picker" = 1;
+        "zen.widget.linux.transparency" = true;
         "media.ffmpeg.vaapi.enabled" = true;
         "media.hardware-video-decoding.force-enabled" = true;
         "gfx.webrender.all" = true;
