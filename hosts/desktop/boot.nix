@@ -33,6 +33,9 @@
     "systemd.machine_id=firmware"
   ];
 
+  # 启用 SysRq 救命键（Alt+SysRq+REISUB 优雅卸载 Btrfs 重启）
+  boot.kernel.sysctl."kernel.sysrq" = 1;
+
   console = {
     font = "Lat2-Terminus16";
     useXkbConfig = true;

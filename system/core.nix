@@ -9,7 +9,7 @@
   documentation.man.cache.enable = true;
 
   boot.tmp.useTmpfs = true;
-  boot.tmp.tmpfsSize = "4G";
+  boot.tmp.tmpfsSize = "50%";
   boot.consoleLogLevel = 3;
 
   environment.localBinInPath = true;
@@ -35,7 +35,11 @@
     KeepFree = "2G";
   };
 
-  systemd.oomd.enable = true;
+  systemd.oomd = {
+    enable = true;
+    enableUserSlices = true;
+    enableSystemSlice = true;
+  };
 
   environment.shells = [ pkgs.nushell ];
 

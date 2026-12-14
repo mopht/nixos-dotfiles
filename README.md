@@ -9,7 +9,7 @@
 | 系统 | NixOS unstable（27.05），`linuxPackages_zen` |
 | Nix | Determinate Nix（`lazy-trees`、`eval-cores = 0`、`use-cgroups`） |
 | 引导 | Lanzaboote（Secure Boot，保留 5 代 + `bootCounting` 3 次失败自动回退，另带 `conservative` 保守启动项） |
-| 根文件系统 | `/` 用 `tmpfs`（4G），`preservation` 持久化系统状态到 `/persist`，`/home` 独立子卷 |
+| 根文件系统 | `/` 用 `tmpfs`（8G），`preservation` 持久化系统状态到 `/persist`，`/home` 独立子卷 |
 | 分区与快照 | `disko`（GPT + Btrfs，`by-id` + `PARTLABEL`），Snapper 按小时快照 `/home` 与 `~/Music` |
 | 调度与硬件 | `sched_ext`（`scx_lavd`）、`irqbalance`、`zram`、LACT（Arc `xe` 驱动）、`ntsync` |
 | 桌面 | greetd + UWSM + Hyprland + Caelestia Shell + sunsetr |
@@ -40,7 +40,7 @@ Flake 输入除 `luciole`（跟踪 `cachix` 分支以命中 `noctalia.cachix.org
 
 | 挂载点 | 位置 | 说明 |
 |--------|------|------|
-| `/` | `tmpfs`（4G） | 每次重启清空 |
+| `/` | `tmpfs`（8G） | 每次重启清空 |
 | `/boot` | nvme0 `ESP`（VFAT，612M） | EFI 与 Lanzaboote 签名 UKI |
 | `/nix` | nvme0 `@nix` | Nix store |
 | `/persist` | nvme0 `@persist` | `preservation` 持久化目录（`neededForBoot`） |
