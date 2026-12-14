@@ -2,7 +2,6 @@
 #   nixos-generate-config --show-hardware-config > hosts/desktop/hardware.nix
 
 {
-  config,
   lib,
   modulesPath,
   ...
