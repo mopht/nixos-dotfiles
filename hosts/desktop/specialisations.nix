@@ -7,13 +7,7 @@
   # - 关闭 sched_ext/scx 与 LACT GPU 调参
   specialisation.conservative.configuration = {
     boot.kernelPackages = lib.mkForce pkgs.linuxPackages;
-
-    boot.kernelParams = lib.mkForce [
-      "quiet"
-      "i915.force_probe=56a1"
-      "xe.force_probe=!56a1"
-      "systemd.machine_id=firmware"
-    ];
+    hardware.intelArc.useXe = lib.mkForce false;
 
     services.scx-loader.enable = lib.mkForce false;
     services.lact.enable = lib.mkForce false;

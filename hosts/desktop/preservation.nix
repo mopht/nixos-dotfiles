@@ -9,15 +9,12 @@ _:
     enable = true;
     preserveAt."/persist" = {
       directories = [
-        # 早期启动（initrd / sysinit）即需就位
+        # 早期启动（initrd）即需就位
         {
           directory = "/var/lib/nixos";
           inInitrd = true;
         }
-        {
-          directory = "/var/lib/userborn";
-          inInitrd = true;
-        }
+        "/var/lib/userborn"
 
         # 系统日志与 systemd 运行状态
         "/var/log"

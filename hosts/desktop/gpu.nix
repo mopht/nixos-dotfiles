@@ -1,30 +1,49 @@
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
-  hardware.graphics = {
-    enable = true;
-    enable32Bit = true;
-    extraPackages = with pkgs; [
-      intel-media-driver
-      vpl-gpu-rt
-      intel-compute-runtime
-    ];
-    extraPackages32 = with pkgs.pkgsi686Linux; [
-      intel-media-driver
-    ];
+  options.hardware.intelArc.useXe = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Whether to probe Intel Arc A750 (56a1) with the xe driver instead of i915.";
   };
 
-  # Intel Arc A750 (56a1)：走实验性的 xe，i915 只留给 conservative 启动项
-  boot.kernelParams = [
-    "i915.force_probe=!56a1"
-    "xe.force_probe=56a1"
-  ];
+  config = {
+    hardware.graphics = {
+      enable = true;
+      enable32Bit = true;
+      extraPackages = with pkgs; [
+        intel-media-driver
+        vpl-gpu-rt
+        intel-compute-runtime
+      ];
+      extraPackages32 = with pkgs.pkgsi686Linux; [
+        intel-media-driver
+      ];
+    };
 
-  services.lact.enable = true;
+    # Intel Arc A750 (56a1)：默认走 xe，conservative 启动项切回 i915
+    boot.kernelParams =
+      if config.hardware.intelArc.useXe then
+        [
+          "i915.force_probe=!56a1"
+          "xe.force_probe=56a1"
+        ]
+      else
+        [
+          "i915.force_probe=56a1"
+          "xe.force_probe=!56a1"
+        ];
 
-  # 只读 /etc 下 lactd 无法创建 /etc/lact/config.yaml，改存到 /var/lib/lact
-  systemd.services.lactd = {
-    environment.LACT_DAEMON_CONFIG_DIR = "/var/lib/lact";
-    serviceConfig.StateDirectory = "lact";
+    services.lact.enable = true;
+
+    systemd.services.lactd = {
+      environment.LACT_DAEMON_CONFIG_DIR = "/var/lib/lact";
+      serviceConfig.StateDirectory = "lact";
+    };
   };
 }
