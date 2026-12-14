@@ -17,6 +17,11 @@
     };
   };
 
+  programs.gh = {
+    enable = true;
+    gitCredentialHelper.enable = true;
+  };
+
   programs.difftastic = {
     enable = true;
     git.enable = true;

@@ -33,7 +33,6 @@ in
     yq
     ouch
     file
-    gh
     libqalculate
 
     # 系统排查与网络排障
