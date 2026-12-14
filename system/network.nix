@@ -30,8 +30,6 @@
     openFirewall = true;
   };
 
-  environment.etc."avahi/services/.keep".text = "";
-
   networking.nftables.enable = true;
 
   # 拥塞控制：BBR + fq，减少上传/下载并行时的排队延迟

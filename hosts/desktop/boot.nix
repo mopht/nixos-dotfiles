@@ -27,7 +27,7 @@
 
   boot.kernelPackages = pkgs.linuxPackages_zen;
 
-  # 只读 /etc 下 machine-id 默认每次启动随机生成，这里固定成固件里的值
+  # tmpfs 根目录下 machine-id 默认每次启动随机生成，这里固定成固件里的值
   boot.kernelParams = [
     "quiet"
     "systemd.machine_id=firmware"
