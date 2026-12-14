@@ -53,12 +53,6 @@ _:
       ll = "ls -l";
       la = "ls -a";
     };
-
-    extraConfig = ''
-      if ($"($env.HOME)/.local/state/caelestia/sequences.txt" | path exists) {
-        open --raw ~/.local/state/caelestia/sequences.txt | print -n
-      }
-    '';
   };
 
   programs.atuin = {

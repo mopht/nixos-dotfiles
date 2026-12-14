@@ -55,7 +55,7 @@ Flake 输入除 `luciole`（跟踪 `cachix` 分支以命中 `noctalia.cachix.org
 
 ## 桌面与常用功能
 
-- **动态配色**：Caelestia 换壁纸/配色时会通过原生模板同步刷新 Yazi、Luciole 和 Fcitx5；Fcitx5 由 `systemd.user.paths` 监听主题文件变更，自动通过 DBus 重载 `classicui`。
+- **动态配色**：Caelestia 换壁纸/配色时会通过原生模板同步刷新 Kitty、Yazi、Luciole 和 Fcitx5；Kitty 与 Fcitx5 均由 `systemd.user.paths` 监听主题文件变更自动热重载。
 - **截图 / OCR / 录屏**：
   - `Print` / `SUPER+SHIFT+S`：`grim` + `slurp` -> `satty` 标注
   - `SUPER+SHIFT+O`：框选区域 OCR（`tesseract` 中英日）并写入剪贴板
