@@ -342,11 +342,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1797188661,
-        "narHash": "sha256-SAf3B4pmGc9syLqQRmPGvgqsCskWe927/4aQ6hqin7U=",
+        "lastModified": 1797247743,
+        "narHash": "sha256-11roFXHa6afepK55T1Yc7CSJ/fkwfLuZpyqk9OUNsUs=",
         "owner": "noctalia-dev",
         "repo": "luciole",
-        "rev": "4a9bc912373868181d128f52607aaf5bc38c50e3",
+        "rev": "9b54e73f61a50778901be61abaa46a0403eb279d",
         "type": "github"
       },
       "original": {

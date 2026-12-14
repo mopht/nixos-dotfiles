@@ -34,13 +34,13 @@ in
   xdg.configFile."fcitx5/conf/classicui.conf" = {
     force = true;
     text = ''
-      Font="Maple Mono NF CN 10"
-      MenuFont="Maple Mono NF CN 10"
+      Font="Maple Mono NF CN 11"
+      MenuFont="Maple Mono NF CN 11"
       TrayFont="Maple Mono NF CN ExtraBold Extra-Bold 10"
       Theme=caelestia
       DarkTheme=caelestia
       UseDarkTheme=True
-      EnableFractionalScale=True
+      EnableFractionalScale=False
     '';
   };
 

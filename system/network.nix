@@ -12,6 +12,9 @@
     settings.keyfile.path = "/var/lib/NetworkManager/system-connections";
   };
 
+  # 不让 wait-online 阻塞开机进桌面（Mihomo 不依赖联网完成即可启动）
+  systemd.services.NetworkManager-wait-online.enable = false;
+
   # mDNS 只留给 avahi（nss-mdns）：resolved 再开一份会跟 avahi 抢主机名，
   # 日志里会一路退化成 <hostname>-2.local / -3.local
   services.resolved = {
