@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+_:
 
 {
   programs.fastfetch = {
@@ -6,13 +6,16 @@
 
     settings = {
       logo = {
-        type = "kitty-direct";
-        source = "${pkgs.nixos-icons}/share/icons/hicolor/512x512/apps/nix-snowflake.png";
-        height = 15;
+        type = "file";
+        source = "${./nixos-ascii.txt}";
+        color = {
+          "1" = "blue";
+          "2" = "cyan";
+        };
         padding = {
-          top = 3;
+          top = 2;
           left = 2;
-          right = 4;
+          right = 3;
         };
       };
 
