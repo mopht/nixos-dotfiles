@@ -44,7 +44,6 @@ in
     compsize
     exfatprogs
     ddcutil
-    brightnessctl
     hyprpicker
     ydotool
     wl-clipboard

@@ -12,8 +12,7 @@ let
   ];
 
   # shared-mime-info 把 Windows PE/MZ 归在 application/x-executable 子类下；
-  # 带 +x 权限的 .exe 会被新版 Nautilus 当成原生可执行文件拦截，直接跳过 mimeapps.list 导致双击无反应。
-  # 注册一个不继承 application/x-executable 的独立 MIME 类型，让 Nautilus 正常走 umu-launcher.desktop。
+  # 注册一个不继承 application/x-executable 的独立 MIME 类型，防止文件管理器按原生可执行文件拦截导致跳过 umu-launcher.desktop。
   windowsExeMime = pkgs.writeTextDir "share/mime/packages/windows-exe.xml" ''
     <?xml version="1.0" encoding="UTF-8"?>
     <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
@@ -146,22 +145,6 @@ in
         "video/ogg"
         "video/mp2t"
         "video/3gpp"
-      ])
-      // (mimeFor "org.gnome.FileRoller.desktop" [
-        "application/zip"
-        "application/x-tar"
-        "application/x-7z-compressed"
-        "application/x-rar"
-        "application/vnd.rar"
-        "application/gzip"
-        "application/x-gzip"
-        "application/x-bzip2"
-        "application/x-xz"
-        "application/zstd"
-        "application/x-compressed-tar"
-        "application/x-bzip-compressed-tar"
-        "application/x-xz-compressed-tar"
-        "application/x-zstd-compressed-tar"
       ])
       // (mimeFor "org.qbittorrent.qBittorrent.desktop" [
         "x-scheme-handler/magnet"

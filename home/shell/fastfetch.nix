@@ -135,7 +135,7 @@
           type = "command";
           key = "├─ 󰔠 OS Age";
           keyColor = "magenta";
-          text = "birth=$(stat -c %W /); now=$(date +%s); echo $(( (now - birth) / 86400 )) days";
+          text = "birth=$(stat -c %W /persist); now=$(date +%s); echo $(( (now - birth) / 86400 )) days";
         }
         {
           type = "custom";

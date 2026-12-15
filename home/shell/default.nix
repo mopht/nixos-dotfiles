@@ -84,4 +84,9 @@ _:
     enable = true;
     enableNushellIntegration = true;
   };
+
+  programs.nix-search-tv = {
+    enable = true;
+    enableTelevisionIntegration = true;
+  };
 }

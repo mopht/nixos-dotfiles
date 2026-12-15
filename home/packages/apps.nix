@@ -37,14 +37,10 @@
     upscayl
 
     # 桌面与系统
-    file-roller
     mission-center
     pavucontrol
     bitwarden-desktop
     deepseek-harness
-
-    # Caelestia 运行时
-    quickshell
     antigravity-cli
   ];
 }

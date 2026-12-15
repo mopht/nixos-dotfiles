@@ -39,6 +39,10 @@
       keep-outputs = true;
       keep-derivations = true;
 
+      # 剩余空间低于 15G 时自动触发 GC 清理到 30G，防止大编译撑爆盘
+      min-free = 15 * 1024 * 1024 * 1024;
+      max-free = 30 * 1024 * 1024 * 1024;
+
       trusted-users = [ username ];
 
       substituters = [
@@ -67,7 +71,7 @@
       # MoonBit 的工具链不在 nixpkgs 里，走 overlay 补
       inputs.moonbit-overlay.overlays.default
       # 本仓库自己打包的 dsh-TUI（nixpkgs 没有）
-      (final: prev: {
+      (final: _prev: {
         dsh-tui = final.callPackage ../pkgs/dsh-tui { };
       })
     ];

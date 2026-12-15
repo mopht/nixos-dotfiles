@@ -60,7 +60,6 @@
 
   environment.systemPackages = with pkgs; [
     material-symbols
-    wsdd
     git
     wget
   ];

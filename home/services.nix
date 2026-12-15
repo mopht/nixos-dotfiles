@@ -9,7 +9,7 @@ _:
   programs.btop = {
     enable = true;
     settings = {
-      color_theme = "TTY";
+      color_theme = "caelestia";
       theme_background = false;
     };
   };
