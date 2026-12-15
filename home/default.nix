@@ -1,4 +1,9 @@
-{ inputs, username, ... }:
+{
+  config,
+  inputs,
+  username,
+  ...
+}:
 
 {
   imports = [
@@ -28,6 +33,11 @@
   home.username = username;
   home.homeDirectory = "/home/${username}";
   home.stateVersion = "26.11";
+
+  home.sessionVariables = {
+    CARGO_HOME = "${config.xdg.cacheHome}/cargo";
+    HISTFILE = "${config.xdg.stateHome}/bash/history";
+  };
 
   xdg.userDirs = {
     enable = true;

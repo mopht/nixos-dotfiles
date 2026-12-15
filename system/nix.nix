@@ -34,6 +34,8 @@
       lazy-trees = true;
       eval-cores = 0;
       use-cgroups = true;
+      use-xdg-base-directories = true;
+      fallback = true;
 
       # 保护 nix-direnv 开发环境依赖不被 GC 误清
       keep-outputs = true;

@@ -1,11 +1,16 @@
-{ osConfig, username, ... }:
+{
+  config,
+  osConfig,
+  username,
+  ...
+}:
 
 {
   programs.git = {
     enable = true;
     settings = {
       user.name = username;
-      include.path = osConfig.sops.secrets.git-email.path;
+      include.path = osConfig.sops.templates."user-email.toml".path;
       init.defaultBranch = "main";
       pull.rebase = true;
       push.autoSetupRemote = true;
@@ -42,6 +47,9 @@
       };
     };
   };
+
+  xdg.configFile."jj/conf.d/email.toml".source =
+    config.lib.file.mkOutOfStoreSymlink osConfig.sops.templates."user-email.toml".path;
 
   programs.lazygit.enable = true;
 }

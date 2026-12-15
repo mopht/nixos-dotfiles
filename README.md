@@ -64,7 +64,7 @@ nvme0 分区（ESP + LUKS2 加密 Btrfs）由 [hosts/desktop/disko.nix](hosts/de
 - **mpv**：Anime4K 预设 `Ctrl+1/2/3`（L 档）、`Ctrl+5/6/7`（VL 档）、`Ctrl+0` 清除；弹幕过滤表来自 sops。
 - **游戏**：Steam + Proton GE + Gamescope + GameMode + `ntsync` + `scx_lavd`；`.exe` 文件已关联 `umu-launcher`；LACT 控制显卡风扇与功耗。
 - **NixPak 沙盒**（[home/apps/nixpak.nix](home/apps/nixpak.nix)）：QQ（`com.nixpak.QQ`，独立 Xvfb 规避复制崩溃）与 WeChat（`com.nixpak.WeChat`，原生 Wayland）。
-- **开发**：各语言工具链不在本仓库，分别放在 `~/Project/<语言>/flake.nix`，靠 `direnv` + `nix-direnv` 加载；本仓库的 `devShells.default` 仅用于维护配置本身。
+- **开发**：各语言工具链不在本仓库，分别放在 `~/Projects/<语言>/flake.nix`，靠 `direnv` + `nix-direnv` 加载；本仓库的 `devShells.default` 仅用于维护配置本身。
 
 ## 日常维护与备忘
 

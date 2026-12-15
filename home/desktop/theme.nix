@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
   dconf = {
@@ -26,6 +26,7 @@
       name = "Papirus-Dark";
       package = pkgs.papirus-icon-theme;
     };
+    gtk2.configLocation = "${config.xdg.configHome}/gtk-2.0/gtkrc";
     gtk3.extraConfig = {
       gtk-application-prefer-dark-theme = true;
     };
@@ -65,6 +66,5 @@
     size = 24;
     package = pkgs.bibata-cursors;
     gtk.enable = true;
-    x11.enable = true;
   };
 }
