@@ -38,7 +38,7 @@
 
     # 桌面与系统
     mission-center
-    pavucontrol
+    pwvucontrol
     bitwarden-desktop
     deepseek-harness
     antigravity-cli

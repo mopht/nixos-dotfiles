@@ -9,17 +9,5 @@
     lua-language-server
 
     lazyjj
-
-    # 图像/文档处理脚本用
-    (python3.withPackages (
-      ps: with ps; [
-        python-pptx
-        pyzmq
-        rawpy
-        pillow-heif
-        pillow
-        pyvips
-      ]
-    ))
   ];
 }

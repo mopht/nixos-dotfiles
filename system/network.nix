@@ -44,6 +44,7 @@
   # 代理、TUN 网卡与 Meta 网卡的防火墙放行见 system/mihomo.nix
   networking.firewall = rec {
     enable = true;
+    logRefusedConnections = false;
 
     allowedTCPPorts = [ 53317 ]; # LocalSend
     allowedUDPPorts = allowedTCPPorts;

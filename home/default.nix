@@ -39,6 +39,19 @@
     HISTFILE = "${config.xdg.stateHome}/bash/history";
   };
 
+  programs.ssh = {
+    enable = true;
+    enableDefaultConfig = false;
+    settings."*" = {
+      ControlMaster = "auto";
+      ControlPath = "~/.ssh/cm-%r@%n:%p";
+      ControlPersist = "10m";
+      ServerAliveInterval = 60;
+      ServerAliveCountMax = 3;
+      AddKeysToAgent = "yes";
+    };
+  };
+
   xdg.userDirs = {
     enable = true;
     createDirectories = true;
