@@ -83,7 +83,7 @@ sops secrets/secrets.yaml    # 编辑密文
   sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/cryptroot
   ```
 - **应急与恢复**：`specialisation.conservative` 切回稳定内核 + `i915`，关闭 `scx-loader` 和 `lactd`；已开启 `kernel.sysrq = 1`，极端卡死可用 `Alt+SysRq+REISUB` 安全卸载 Btrfs 重启。
-- **自动清理**：`programs.nh.clean` 每周清理，保留 14 天且至少 10 代；`nix.optimise` 每周日 20:00 去重 store。
+- **自动清理**：`programs.nh.clean` 每周清理，保留 14 天、至少 10 代且每个 direnv 项目至少留 1 个 GC root（`--keep-one`）；`nix.optimise` 每周日 20:00 去重 store。
 - **升级 `dsh-tui`**：修改 `pkgs/dsh-tui/profile/package.json` 版本号后更新锁文件和 `pnpmDeps` hash：
   ```nu
   cd pkgs/dsh-tui/profile
