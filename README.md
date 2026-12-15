@@ -7,13 +7,13 @@
 | 项目 | 配置 |
 |------|------|
 | 系统 | NixOS unstable（27.05），`linuxPackages_zen` |
-| Nix | Determinate Nix（`lazy-trees`、`eval-cores = 0`、`use-cgroups`） |
+| Nix | Determinate Nix（`lazy-trees`、`eval-cores = 0`、`use-cgroups`、`fallback`、`use-xdg-base-directories`） |
 | 引导 | Lanzaboote（Secure Boot，保留 5 代 + `bootCounting` 3 次失败自动回退，另带 `conservative` 保守启动项） |
 | 根文件系统 | `/` 用 `tmpfs`（8G）、`/tmp` 用 `tmpfs`（50%），`preservation` 持久化系统状态到 `/persist`，`/home` 独立子卷 |
 | 分区与快照 | `disko`（GPT + LUKS2 + Btrfs，`by-id` + `PARTLABEL`），Snapper 按小时快照 `/home` 与 `~/Music` |
 | 调度与硬件 | `sched_ext`（`scx_lavd`）、`irqbalance`、`zram`、`systemd-oomd`、LACT（Arc `xe` 驱动）、`ntsync` |
 | 桌面 | greetd + UWSM + Hyprland + Caelestia Shell + sunsetr |
-| Shell / 终端 | Nushell（Starship / Carapace / Atuin / Zoxide / Television）+ Kitty + Fastfetch |
+| Shell / 终端 | Nushell（Starship / Carapace / Atuin / Zoxide / Television + `nix-search-tv`）+ Kitty + Fastfetch |
 | 编辑器 | Neovim / Neovide / Helix |
 | 文件管理 | Luciole（默认文件管理器与 Portal 选择器）+ Yazi（`full-border` / `ouch` / `mediainfo`） |
 | 浏览器 / 输入法 | Zen Browser（`ff2mpv`）、Fcitx5 + Rime 雾凇拼音（跟随 Caelestia 配色并自动重载） |
@@ -42,21 +42,21 @@ nvme0 分区（ESP + LUKS2 加密 Btrfs）由 [hosts/desktop/disko.nix](hosts/de
 |--------|------|------|
 | `/` | `tmpfs`（8G） | 每次重启清空 |
 | `/tmp` | `tmpfs`（50%） | 临时文件与构建缓存 |
-| `/boot` | nvme0 `ESP`（VFAT，612M） | EFI 与 Lanzaboote 签名 UKI |
+| `/boot` | nvme0 `ESP`（VFAT，612M，`0077`） | EFI 与 Lanzaboote 签名 UKI |
 | `/nix` | nvme0 `@nix` | Nix store |
 | `/persist` | nvme0 `@persist` | `preservation` 持久化目录（`neededForBoot`） |
-| `/home` | nvme0 `@home` | 用户目录，参与 Snapper 快照 |
+| `/home` | nvme0 `@home`（含 `@home/.snapshots`） | 用户目录，参与 Snapper 快照 |
 | `~/.cache` / `~/.var` / `~/.local/share/atuin` | nvme0 `@cache` / `@var` / `@atuin` | 嵌套子卷，自动排除出 `/home` 快照 |
 | `~/Game` / `~/Music` | sda 独立分区 | 游戏与音乐（`~/Music` 参与 Snapper 快照） |
 
 - `preservation` 配置在 [hosts/desktop/preservation.nix](hosts/desktop/preservation.nix)，只持久化 `/var/log` 和系统级 `/var/lib/*`（含 `nixos`、`userborn`、`sbctl`、`NetworkManager`、`iwd`、`bluetooth`、`mihomo-sub`、`private`、`lact`、`cups`、`lockdown` 等）。
 - `~/.local/share/Steam` 软链到 `~/.var/steam`，NixPak 应用数据落在 `~/.var/app/com.nixpak.*`，都不进 `/home` 快照。
 - `machine-id` 通过内核参数 `systemd.machine_id=firmware` 固定，避免 `tmpfs` 重启后 journald 换 ID。
-- Btrfs 各卷统一 `compress=zstd`、`noatime`、`discard=async`；每月自动 scrub `/persist`、`~/Game`、`~/Music`。
+- Btrfs 各卷统一 `compress=zstd`、`noatime`、`discard=async`；每月自动 scrub `/persist`、`~/Game`、`~/Music`；`smartd` 定时自检并在磁盘 ≥55°C 时发桌面告警。
 
 ## 桌面与常用功能
 
-- **动态配色**：Caelestia 换壁纸/配色时会通过原生模板同步刷新 Kitty、Yazi、Luciole 和 Fcitx5；Kitty 与 Fcitx5 均由 `systemd.user.paths` 监听主题文件变更自动热重载。
+- **动态配色**：Caelestia 换壁纸/配色时会通过原生模板同步刷新 Kitty、Yazi、Luciole、Fcitx5 与 btop；Kitty 与 Fcitx5 均由 `systemd.user.paths` 监听主题文件变更自动热重载。
 - **截图 / OCR / 录屏**：
   - `Print` / `SUPER+SHIFT+S`：`grim` + `slurp` -> `satty` 标注
   - `SUPER+SHIFT+O`：框选区域 OCR（`tesseract` 中英日）并写入剪贴板
@@ -64,7 +64,7 @@ nvme0 分区（ESP + LUKS2 加密 Btrfs）由 [hosts/desktop/disko.nix](hosts/de
 - **mpv**：Anime4K 预设 `Ctrl+1/2/3`（L 档）、`Ctrl+5/6/7`（VL 档）、`Ctrl+0` 清除；弹幕过滤表来自 sops。
 - **游戏**：Steam + Proton GE + Gamescope + GameMode + `ntsync` + `scx_lavd`；`.exe` 文件已关联 `umu-launcher`；LACT 控制显卡风扇与功耗。
 - **NixPak 沙盒**（[home/apps/nixpak.nix](home/apps/nixpak.nix)）：QQ（`com.nixpak.QQ`，独立 Xvfb 规避复制崩溃）与 WeChat（`com.nixpak.WeChat`，原生 Wayland）。
-- **开发**：各语言工具链不在本仓库，分别放在 `~/Projects/<语言>/flake.nix`，靠 `direnv` + `nix-direnv` 加载；本仓库的 `devShells.default` 仅用于维护配置本身。
+- **开发**：各语言工具链不在本仓库，分别放在 `~/Projects/<语言>/flake.nix`，靠 `direnv` + `nix-direnv` 加载；Git 与 Jujutsu 共用 sops `user-email.toml` 模板，SSH 启用 `ControlMaster` 复用，`nix-ld` 默认关闭按需在 [system/pkgs.nix](system/pkgs.nix) 开关；本仓库的 `devShells.default` 仅用于维护配置本身。
 
 ## 日常维护与备忘
 
