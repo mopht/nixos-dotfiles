@@ -9,9 +9,9 @@
 | 系统 | NixOS unstable（27.05），`linuxPackages_zen` |
 | Nix | Determinate Nix（`lazy-trees`、`eval-cores = 0`、`use-cgroups`） |
 | 引导 | Lanzaboote（Secure Boot，保留 5 代 + `bootCounting` 3 次失败自动回退，另带 `conservative` 保守启动项） |
-| 根文件系统 | `/` 用 `tmpfs`（8G），`preservation` 持久化系统状态到 `/persist`，`/home` 独立子卷 |
-| 分区与快照 | `disko`（GPT + Btrfs，`by-id` + `PARTLABEL`），Snapper 按小时快照 `/home` 与 `~/Music` |
-| 调度与硬件 | `sched_ext`（`scx_lavd`）、`irqbalance`、`zram`、LACT（Arc `xe` 驱动）、`ntsync` |
+| 根文件系统 | `/` 用 `tmpfs`（8G）、`/tmp` 用 `tmpfs`（50%），`preservation` 持久化系统状态到 `/persist`，`/home` 独立子卷 |
+| 分区与快照 | `disko`（GPT + LUKS2 + Btrfs，`by-id` + `PARTLABEL`），Snapper 按小时快照 `/home` 与 `~/Music` |
+| 调度与硬件 | `sched_ext`（`scx_lavd`）、`irqbalance`、`zram`、`systemd-oomd`、LACT（Arc `xe` 驱动）、`ntsync` |
 | 桌面 | greetd + UWSM + Hyprland + Caelestia Shell + sunsetr |
 | Shell / 终端 | Nushell（Starship / Carapace / Atuin / Zoxide / Television）+ Kitty + Fastfetch |
 | 编辑器 | Neovim / Neovide / Helix |
@@ -36,11 +36,12 @@ Flake 输入除 `luciole`（跟踪 `cachix` 分支以命中 `noctalia.cachix.org
 
 ## 存储与持久化
 
-分区由 [hosts/desktop/disko.nix](hosts/desktop/disko.nix) 声明，换配置不会重新分区，只生成挂载项；装机时才跑 disko。
+nvme0 分区（ESP + LUKS2 加密 Btrfs）由 [hosts/desktop/disko.nix](hosts/desktop/disko.nix) 声明，换配置不会重新分区，只生成挂载项；装机时才跑 disko。sda（`~/Game`、`~/Music`）不交由 disko 管理，由 [hosts/desktop/mounts.nix](hosts/desktop/mounts.nix) 按 `PARTLABEL` 挂载。
 
 | 挂载点 | 位置 | 说明 |
 |--------|------|------|
 | `/` | `tmpfs`（8G） | 每次重启清空 |
+| `/tmp` | `tmpfs`（50%） | 临时文件与构建缓存 |
 | `/boot` | nvme0 `ESP`（VFAT，612M） | EFI 与 Lanzaboote 签名 UKI |
 | `/nix` | nvme0 `@nix` | Nix store |
 | `/persist` | nvme0 `@persist` | `preservation` 持久化目录（`neededForBoot`） |
@@ -59,7 +60,7 @@ Flake 输入除 `luciole`（跟踪 `cachix` 分支以命中 `noctalia.cachix.org
 - **截图 / OCR / 录屏**：
   - `Print` / `SUPER+SHIFT+S`：`grim` + `slurp` -> `satty` 标注
   - `SUPER+SHIFT+O`：框选区域 OCR（`tesseract` 中英日）并写入剪贴板
-  - `SUPER+SHIFT+R`：框选区域录屏（`wl-screenrec`，再按停止并复制路径）
+  - `SUPER+SHIFT+R`：框选区域录屏（`wl-screenrec`，HEVC 保存到 `~/Videos/Recordings`，再按停止）
 - **mpv**：Anime4K 预设 `Ctrl+1/2/3`（L 档）、`Ctrl+5/6/7`（VL 档）、`Ctrl+0` 清除；弹幕过滤表来自 sops。
 - **游戏**：Steam + Proton GE + Gamescope + GameMode + `ntsync` + `scx_lavd`；`.exe` 文件已关联 `umu-launcher`；LACT 控制显卡风扇与功耗。
 - **NixPak 沙盒**（[home/apps/nixpak.nix](home/apps/nixpak.nix)）：QQ（`com.nixpak.QQ`，独立 Xvfb 规避复制崩溃）与 WeChat（`com.nixpak.WeChat`，原生 Wayland）。
@@ -77,8 +78,12 @@ sops secrets/secrets.yaml    # 编辑密文
 ```
 
 - **sops 密钥**：系统开机直接读 `/persist/var/lib/sops-nix/key.txt`，本地编辑读 `~/.config/sops/age/keys.txt`；重装或换机前记得备份这两份 key 和 `/persist/var/lib/sbctl`。
+- **TPM2 自动解锁 LUKS2**：重装或更新固件后重新绑定安全启动 PCR 7：
+  ```nu
+  sudo systemd-cryptenroll --tpm2-device=auto --tpm2-pcrs=7 /dev/disk/by-partlabel/cryptroot
+  ```
+- **应急与恢复**：`specialisation.conservative` 切回稳定内核 + `i915`，关闭 `scx-loader` 和 `lactd`；已开启 `kernel.sysrq = 1`，极端卡死可用 `Alt+SysRq+REISUB` 安全卸载 Btrfs 重启。
 - **自动清理**：`programs.nh.clean` 每周清理，保留 14 天且至少 10 代；`nix.optimise` 每周日 20:00 去重 store。
-- **保守启动项**：`specialisation.conservative` 切回稳定内核 + `i915`，关闭 `scx-loader` 和 `lactd`，进不去桌面时从启动菜单选它救场。
 - **升级 `dsh-tui`**：修改 `pkgs/dsh-tui/profile/package.json` 版本号后更新锁文件和 `pnpmDeps` hash：
   ```nu
   cd pkgs/dsh-tui/profile
