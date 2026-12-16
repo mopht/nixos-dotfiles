@@ -2,11 +2,62 @@
 
 let
   tomlFormat = pkgs.formats.toml { };
+  musicDir = "${config.home.homeDirectory}/Music/file";
+  lyricsCacheDir = "${config.xdg.cacheHome}/rmpc/lyrics";
+
+  rmpcExtractLyrics = pkgs.writeShellApplication {
+    name = "rmpc-extract-lyrics";
+    runtimeInputs = with pkgs; [
+      coreutils
+      ffmpeg
+      jq
+      rmpc
+    ];
+    text = ''
+      [ "''${HAS_LRC:-}" = "true" ] && exit 0
+      rel="''${FILE:-}"
+      [ -n "$rel" ] || exit 0
+
+      audio_path="${musicDir}/$rel"
+      [ -f "$audio_path" ] || exit 0
+
+      if [ -n "''${LRC_FILE:-}" ]; then
+        lrc_path="$LRC_FILE"
+      else
+        lrc_path="${lyricsCacheDir}/''${rel%.*}.lrc"
+      fi
+
+      if [ ! -f "$lrc_path" ]; then
+        lyrics="$(
+          ffprobe -v quiet -print_format json -show_entries format_tags "$audio_path" \
+            | jq -r '
+                (.format.tags // {})
+                | to_entries
+                | map(select((.key | ascii_downcase) | test("^(lyrics|unsyncedlyrics|syncedlyrics|uslt)")))
+                | .[0].value // empty
+              ' \
+            | tr -d '\r'
+        )"
+        [ -n "$lyrics" ] || exit 0
+
+        mkdir -p "$(dirname "$lrc_path")"
+        tmp="''${lrc_path}.tmp.$$"
+        printf '%s\n' "$lyrics" > "$tmp"
+        mv -f "$tmp" "$lrc_path"
+      fi
+
+      if [ -n "''${PID:-}" ]; then
+        rmpc remote --pid "$PID" indexlrc --path "$lrc_path" || true
+      else
+        rmpc remote indexlrc --path "$lrc_path" || true
+      fi
+    '';
+  };
 in
 {
   services.mpd = {
     enable = true;
-    musicDirectory = "${config.home.homeDirectory}/Music/file";
+    musicDirectory = musicDir;
     playlistDirectory = "${config.home.homeDirectory}/Music/playlists";
     dataDir = "${config.xdg.stateHome}/mpd";
     extraConfig = ''
@@ -25,20 +76,57 @@ in
     config = ''
       #![enable(implicit_some)]
       #![enable(unwrap_newtypes)]
-      #![enable(unwrap_variant_lambdas)]
+      #![enable(unwrap_variant_newtypes)]
       (
         address: "127.0.0.1:6600",
-        volume_step: 5,
-        scrolloff: 3,
-        wrap_navigation: false,
-        enable_mouse: true,
+        theme: "default",
+        cache_dir: "~/.cache/rmpc",
+        lyrics_dir: "${lyricsCacheDir}",
+        on_song_change: ["${rmpcExtractLyrics}/bin/rmpc-extract-lyrics"],
+        scrolloff: 5,
+        rewind_to_start_sec: 5,
+        select_current_song_on_change: true,
+        ignore_leading_the: true,
+        enable_lyrics_hot_reload: true,
         album_art: (
           method: Kitty,
-          max_size_px: (width: 800, height: 800),
+          max_size_px: (width: 1000, height: 1000),
         ),
       )
     '';
   };
+
+  # 仅覆写与默认主题不同的视觉项（其余默认走终端 ANSI 配色与透明背景）
+  xdg.configFile."rmpc/themes/default.ron".text = ''
+    #![enable(implicit_some)]
+    #![enable(unwrap_newtypes)]
+    #![enable(unwrap_variant_newtypes)]
+    (
+      format_tag_separator: " · ",
+      borders_style: (fg: "dark_gray"),
+      highlight_border_style: (fg: "blue"),
+      symbols: (
+        song: "󰎈 ",
+        dir: "󰉋 ",
+        playlist: "󰲸 ",
+        marker: "󰄬 ",
+        ellipsis: "…",
+      ),
+      progress_bar: (
+        symbols: ["─", "━", "●", "─", "─"],
+        track_style: (fg: "dark_gray"),
+        elapsed_style: (fg: "blue"),
+        thumb_style: (fg: "cyan"),
+        use_track_when_empty: true,
+      ),
+      scrollbar: (
+        symbols: ["│", "┃", "", ""],
+        track_style: (fg: "dark_gray"),
+        ends_style: (),
+        thumb_style: (fg: "blue"),
+      ),
+    )
+  '';
 
   home.packages = [ pkgs.go-musicfox ];
 
