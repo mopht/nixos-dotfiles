@@ -10,8 +10,11 @@ in
     modules = [
       nixos.host-desktop
 
+      nixos.boot
       nixos.core
       nixos.nix
+      nixos.performance
+      nixos.preservation
       nixos.sops
       nixos.network
       nixos.mihomo

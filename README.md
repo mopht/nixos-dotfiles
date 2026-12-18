@@ -30,9 +30,9 @@
 └── modules/                   # Dendritic 切面模块（自动递归导入，_ 前缀忽略）
     ├── _assets/               # 静态资源：主题模板、fcitx5、starship.toml、ASCII logo
     ├── flake/                 # Flake 元信息、formatter、devShell、packages、checks
-    ├── core/                  # 系统基础切面：core、nix、sops、network、mihomo、pkgs、audio/bluetooth/gaming
+    ├── core/                  # 系统基础切面：boot、core、nix、performance、preservation、sops、network、mihomo、pkgs、audio/bluetooth/gaming
     ├── desktop/               # 跨层桌面与用户切面：hyprland、fcitx5、caelestia、theme、mime、shell、packages、apps/
-    └── hosts/desktop/         # 本机专属（boot、disko、gpu、mounts、preservation、btrbk）与主机装配
+    └── hosts/desktop/         # 本机专属（disko、gpu、hardware、mounts、specialisations、btrbk）与主机装配
 ```
 
 Flake 输入除 `luciole`（跟踪 `cachix` 分支以命中 `noctalia.cachix.org`）和 `determinate`、`preservation`、`import-tree` 外，其余均 `follows` 本仓库的 `nixpkgs`。
@@ -53,7 +53,7 @@ nvme0 分区（ESP + LUKS2 加密 Btrfs）由 [modules/hosts/desktop/disko.nix](
 | `~/Game` / `~/Music` | sda 独立分区 | 游戏与音乐（`~/Music` 参与 `btrbk` 快照） |
 | `/btrfs/nvme` / `/btrfs/music` | 对应卷 `subvolid=5` | 顶层根挂载点，供 `btrbk` 统一存放快照到 `snapshots/` |
 
-- `preservation` 配置在 [modules/hosts/desktop/preservation.nix](modules/hosts/desktop/preservation.nix)，只持久化 `/var/log` 和系统级 `/var/lib/*`（含 `nixos`、`userborn`、`sbctl`、`NetworkManager`、`iwd`、`bluetooth`、`mihomo-sub`、`private`、`lact`、`cups`、`lockdown` 等）。
+- `preservation` 配置在 [modules/core/preservation.nix](modules/core/preservation.nix)，只持久化 `/var/log` 和系统级 `/var/lib/*`（含 `nixos`、`userborn`、`sbctl`、`NetworkManager`、`iwd`、`bluetooth`、`mihomo-sub`、`private`、`lact`、`cups`、`lockdown` 等）。
 - `~/.local/share/Steam` 软链到 `~/.var/steam`，NixPak 应用数据落在 `~/.var/app/com.nixpak.*`，都不进 `/home` 快照。
 - `machine-id` 通过内核参数 `systemd.machine_id=firmware` 固定，避免 `tmpfs` 重启后 journald 换 ID。
 - Btrfs 各卷统一 `compress=zstd`、`noatime`、`discard=async`；每月自动 scrub `/persist`、`~/Game`、`~/Music`；`smartd` 定时自检并在磁盘 ≥55°C 时发桌面告警。

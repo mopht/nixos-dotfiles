@@ -1,7 +1,8 @@
 _:
 
 {
-  flake.modules.nixos.host-desktop = {
+  flake.modules.nixos.performance = {
+    # algorithm = "zstd"、memoryPercent = 50 都是上游默认值
     zramSwap.enable = true;
 
     boot.kernel.sysctl = {

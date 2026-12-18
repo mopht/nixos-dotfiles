@@ -1,7 +1,7 @@
 { inputs, ... }:
 
 {
-  flake.modules.nixos.host-desktop = {
+  flake.modules.nixos.preservation = {
     imports = [
       inputs.preservation.nixosModules.preservation
     ];
@@ -47,8 +47,7 @@
             mode = "0700";
           }
 
-          # 硬件、存储与外设状态
-          "/var/lib/lact"
+          # 存储与外设状态
           "/var/lib/btrfs"
           "/var/lib/cups"
           "/var/lib/upower"

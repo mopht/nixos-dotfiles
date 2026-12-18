@@ -48,6 +48,8 @@ _:
           environment.LACT_DAEMON_CONFIG_DIR = "/var/lib/lact";
           serviceConfig.StateDirectory = "lact";
         };
+
+        preservation.preserveAt."/persist".directories = [ "/var/lib/lact" ];
       };
     };
 }

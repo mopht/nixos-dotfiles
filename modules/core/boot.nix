@@ -1,7 +1,7 @@
 { inputs, ... }:
 
 {
-  flake.modules.nixos.host-desktop =
+  flake.modules.nixos.boot =
     { lib, pkgs, ... }:
     {
       imports = [
@@ -22,12 +22,12 @@
         pkiBundle = "/var/lib/sbctl";
         autoGenerateKeys.enable = true;
         configurationLimit = 5;
-        # 新代际连扣 3 次自动回退
+        # 新代际连扣 3 次自动回退，起不来也不必手动进菜单
         bootCounting.initialTries = 3;
         settings.editor = false;
       };
 
-      # 首次生成密钥时防止 fwupd-efi 跑在 generate-sb-keys 之前读不到 db.key
+      # 首次生成密钥时防止 fwupd-efi 抢跑在 generate-sb-keys 之前读不到 db.key
       systemd.services.fwupd-efi.after = [ "generate-sb-keys.service" ];
 
       environment.systemPackages = [ pkgs.sbctl ];

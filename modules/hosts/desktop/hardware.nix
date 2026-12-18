@@ -26,13 +26,5 @@ _:
       nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
       hardware.cpu.intel.updateMicrocode = true;
       hardware.enableRedistributableFirmware = true;
-
-      hardware.i2c.enable = true;
-
-      # ydotool 走 uinput；用户已在 core.nix 里加入 ydotool 组
-      programs.ydotool.enable = true;
-      services.udev.extraRules = ''
-        SUBSYSTEM=="misc", KERNEL=="uinput", GROUP="ydotool", MODE="0660", OPTIONS+="static_node=uinput"
-      '';
     };
 }
