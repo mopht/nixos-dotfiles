@@ -1,12 +1,12 @@
 # nixos-config
 
-自用 NixOS 桌面配置（Flakes + Home Manager），跑在 Intel i3-12100F + Intel Arc A750 台式机上。Hyprland 键位与窗口规则单独放在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfiles)，作为 `flake = false` input 拉进来。
+自用 NixOS 桌面配置（Flakes + Home Manager，采用 `flake-parts` + `import-tree` Dendritic 架构），跑在 Intel i3-12100F + Intel Arc A750 台式机上。Hyprland 键位与窗口规则单独放在 [hyprland-dotfiles](https://github.com/mopht/hyprland-dotfiles)，作为 `flake = false` input 拉进来。
 
 ## 概览
 
 | 项目 | 配置 |
 |------|------|
-| 系统 | NixOS unstable（27.05），`linuxPackages_zen` |
+| 系统 | NixOS unstable（27.05），`linuxPackages_zen`，`ntpd-rs`（NTS） |
 | Nix | Determinate Nix（`lazy-trees`、`eval-cores = 0`、`use-cgroups`、`fallback`、`use-xdg-base-directories`） |
 | 引导 | Lanzaboote（Secure Boot，保留 5 代 + `bootCounting` 3 次失败自动回退，另带 `conservative` 保守启动项） |
 | 根文件系统 | `/` 用 `tmpfs`（8G）、`/tmp` 用 `tmpfs`（50%），`preservation` 持久化系统状态到 `/persist`，`/home` 独立子卷 |
@@ -24,19 +24,22 @@
 
 ```text
 .
-├── flake.nix                  # inputs、outputs、checks、devShells、formatter
+├── flake.nix                  # 极简入口：inputs + flake-parts.lib.mkFlake (import-tree ./modules)
 ├── secrets/secrets.yaml       # sops Age 密文
 ├── pkgs/dsh-tui/              # 自打包 dsh-TUI（pnpm profile）
-├── hosts/desktop/             # 本机专属：引导、disko、preservation、GPU、性能、快照、保守启动项
-├── system/                    # 系统层：core、nix、sops、网络、Mihomo、桌面基础、音视频/蓝牙/游戏
-└── home/                      # 用户层：desktop、shell、packages、apps（含 NixPak 沙盒与媒体配置）
+└── modules/                   # Dendritic 切面模块（自动递归导入，_ 前缀忽略）
+    ├── _assets/               # 静态资源：主题模板、fcitx5、starship.toml、ASCII logo
+    ├── flake/                 # Flake 元信息、formatter、devShell、packages、checks
+    ├── core/                  # 系统基础切面：core、nix、sops、network、mihomo、pkgs、audio/bluetooth/gaming
+    ├── desktop/               # 跨层桌面与用户切面：hyprland、fcitx5、caelestia、theme、mime、shell、packages、apps/
+    └── hosts/desktop/         # 本机专属（boot、disko、gpu、mounts、preservation、btrbk）与主机装配
 ```
 
-Flake 输入除 `luciole`（跟踪 `cachix` 分支以命中 `noctalia.cachix.org`）和 `determinate`、`preservation` 外，其余均 `follows` 本仓库的 `nixpkgs`。
+Flake 输入除 `luciole`（跟踪 `cachix` 分支以命中 `noctalia.cachix.org`）和 `determinate`、`preservation`、`import-tree` 外，其余均 `follows` 本仓库的 `nixpkgs`。
 
 ## 存储与持久化
 
-nvme0 分区（ESP + LUKS2 加密 Btrfs）由 [hosts/desktop/disko.nix](hosts/desktop/disko.nix) 声明，换配置不会重新分区，只生成挂载项；装机时才跑 disko。sda（`~/Game`、`~/Music`）不交由 disko 管理，由 [hosts/desktop/mounts.nix](hosts/desktop/mounts.nix) 按 `PARTLABEL` 挂载。
+nvme0 分区（ESP + LUKS2 加密 Btrfs）由 [modules/hosts/desktop/disko.nix](modules/hosts/desktop/disko.nix) 声明，换配置不会重新分区，只生成挂载项；装机时才跑 disko。sda（`~/Game`、`~/Music`）不交由 disko 管理，由 [modules/hosts/desktop/mounts.nix](modules/hosts/desktop/mounts.nix) 按 `PARTLABEL` 挂载。
 
 | 挂载点 | 位置 | 说明 |
 |--------|------|------|
@@ -50,7 +53,7 @@ nvme0 分区（ESP + LUKS2 加密 Btrfs）由 [hosts/desktop/disko.nix](hosts/de
 | `~/Game` / `~/Music` | sda 独立分区 | 游戏与音乐（`~/Music` 参与 `btrbk` 快照） |
 | `/btrfs/nvme` / `/btrfs/music` | 对应卷 `subvolid=5` | 顶层根挂载点，供 `btrbk` 统一存放快照到 `snapshots/` |
 
-- `preservation` 配置在 [hosts/desktop/preservation.nix](hosts/desktop/preservation.nix)，只持久化 `/var/log` 和系统级 `/var/lib/*`（含 `nixos`、`userborn`、`sbctl`、`NetworkManager`、`iwd`、`bluetooth`、`mihomo-sub`、`private`、`lact`、`cups`、`lockdown` 等）。
+- `preservation` 配置在 [modules/hosts/desktop/preservation.nix](modules/hosts/desktop/preservation.nix)，只持久化 `/var/log` 和系统级 `/var/lib/*`（含 `nixos`、`userborn`、`sbctl`、`NetworkManager`、`iwd`、`bluetooth`、`mihomo-sub`、`private`、`lact`、`cups`、`lockdown` 等）。
 - `~/.local/share/Steam` 软链到 `~/.var/steam`，NixPak 应用数据落在 `~/.var/app/com.nixpak.*`，都不进 `/home` 快照。
 - `machine-id` 通过内核参数 `systemd.machine_id=firmware` 固定，避免 `tmpfs` 重启后 journald 换 ID。
 - Btrfs 各卷统一 `compress=zstd`、`noatime`、`discard=async`；每月自动 scrub `/persist`、`~/Game`、`~/Music`；`smartd` 定时自检并在磁盘 ≥55°C 时发桌面告警。
@@ -64,8 +67,8 @@ nvme0 分区（ESP + LUKS2 加密 Btrfs）由 [hosts/desktop/disko.nix](hosts/de
   - `SUPER+SHIFT+R`：框选区域录屏（`wl-screenrec`，HEVC 保存到 `~/Videos/Recordings`，再按停止）
 - **mpv**：Anime4K 预设 `Ctrl+1/2/3`（L 档）、`Ctrl+5/6/7`（VL 档）、`Ctrl+0` 清除；弹幕过滤表来自 sops。
 - **游戏**：Steam + Proton GE + Gamescope + GameMode + `ntsync` + `scx_lavd`；`.exe` 文件已关联 `umu-launcher`；LACT 控制显卡风扇与功耗。
-- **NixPak 沙盒**（[home/apps/nixpak.nix](home/apps/nixpak.nix)）：QQ（`com.nixpak.QQ`，独立 Xvfb 规避复制崩溃）与 WeChat（`com.nixpak.WeChat`，原生 Wayland）。
-- **开发**：各语言工具链不在本仓库，分别放在 `~/Projects/<语言>/flake.nix`，靠 `direnv` + `nix-direnv` 加载；Git 与 Jujutsu 共用 sops `user-email.toml` 模板，SSH 启用 `ControlMaster` 复用，`nix-ld` 默认关闭按需在 [system/pkgs.nix](system/pkgs.nix) 开关；本仓库的 `devShells.default` 仅用于维护配置本身。
+- **NixPak 沙盒**（[modules/desktop/apps/nixpak.nix](modules/desktop/apps/nixpak.nix)）：QQ（`com.nixpak.QQ`，独立 Xvfb 规避复制崩溃）与 WeChat（`com.nixpak.WeChat`，原生 Wayland）。
+- **开发**：各语言工具链不在本仓库，分别放在 `~/Projects/<语言>/flake.nix`，靠 `direnv` + `nix-direnv` 加载；Git 与 Jujutsu 共用 sops `user-email.toml` 模板，SSH 启用 `ControlMaster` 复用，`nix-ld` 默认关闭按需在 [modules/core/pkgs.nix](modules/core/pkgs.nix) 开关；本仓库的 `devShells.default` 仅用于维护配置本身。
 
 ## 日常维护与备忘
 

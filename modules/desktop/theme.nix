@@ -1,0 +1,74 @@
+_:
+
+{
+  flake.modules.homeManager.theme =
+    { config, pkgs, ... }:
+    {
+      dconf = {
+        enable = true;
+        settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
+      };
+
+      qt = {
+        enable = true;
+        platformTheme = {
+          name = "qtengine";
+          package = pkgs.qtengine;
+        };
+        # style 名称由 Caelestia 写入 ~/.config/qtengine/config.json（Darkly），这里只声明包
+        style.package = pkgs.darkly;
+      };
+
+      gtk = {
+        enable = true;
+        theme = {
+          name = "adw-gtk3-dark";
+          package = pkgs.adw-gtk3;
+        };
+        iconTheme = {
+          name = "Papirus-Dark";
+          package = pkgs.papirus-icon-theme;
+        };
+        gtk2.configLocation = "${config.xdg.configHome}/gtk-2.0/gtkrc";
+        gtk3.extraConfig = {
+          gtk-application-prefer-dark-theme = true;
+        };
+      };
+
+      fonts.fontconfig = {
+        enable = true;
+        defaultFonts = {
+          sansSerif = [
+            "Noto Sans"
+            "Noto Sans CJK SC"
+          ];
+          serif = [
+            "Noto Serif"
+            "Noto Serif CJK SC"
+          ];
+          monospace = [
+            "Maple Mono NF CN"
+            "Cascadia Code"
+          ];
+          emoji = [ "Noto Color Emoji" ];
+        };
+      };
+
+      home.packages = with pkgs; [
+        cascadia-code
+        noto-fonts
+        noto-fonts-color-emoji
+        noto-fonts-cjk-sans
+        noto-fonts-cjk-serif
+        maple-mono.NF-CN
+      ];
+
+      home.pointerCursor = {
+        enable = true;
+        name = "Bibata-Modern-Classic";
+        size = 24;
+        package = pkgs.bibata-cursors;
+        gtk.enable = true;
+      };
+    };
+}

@@ -3,6 +3,11 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
+    import-tree.url = "github:vic/import-tree";
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -62,68 +67,5 @@
     preservation.url = "github:nix-community/preservation";
   };
 
-  outputs =
-    inputs@{
-      self,
-      nixpkgs,
-      nix-index-database,
-      home-manager,
-      sops-nix,
-      disko,
-      lanzaboote,
-      preservation,
-      ...
-    }:
-    let
-      # 用户名只在这里定义一次，经 specialArgs / extraSpecialArgs 传给所有模块
-      username = "mopht";
-    in
-    {
-      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt-tree;
-
-      checks.x86_64-linux = {
-        nixos = self.nixosConfigurations.${username}.config.system.build.toplevel;
-        home-manager =
-          self.nixosConfigurations.${username}.config.home-manager.users.${username}.home.activationPackage;
-      };
-
-      packages.x86_64-linux.dsh-tui = nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/dsh-tui { };
-
-      devShells.x86_64-linux.default = nixpkgs.legacyPackages.x86_64-linux.mkShell {
-        packages = with nixpkgs.legacyPackages.x86_64-linux; [
-          nixd
-          nixfmt-tree
-          deadnix
-          statix
-          sops
-          age
-          nh
-          nix-tree
-          nix-diff
-        ];
-      };
-
-      nixosConfigurations.${username} = nixpkgs.lib.nixosSystem {
-        specialArgs = { inherit inputs username; };
-        modules = [
-          ./hosts/desktop
-
-          sops-nix.nixosModules.sops
-          disko.nixosModules.disko
-          nix-index-database.nixosModules.nix-index
-          lanzaboote.nixosModules.lanzaboote
-          preservation.nixosModules.preservation
-
-          home-manager.nixosModules.home-manager
-          {
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.backupFileExtension = "hm-bak";
-            home-manager.extraSpecialArgs = { inherit inputs username; };
-
-            home-manager.users.${username} = import ./home/default.nix;
-          }
-        ];
-      };
-    };
+  outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
 }
