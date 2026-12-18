@@ -9,7 +9,7 @@
 | 系统 | NixOS unstable（27.05），`cachyos-latest-lto-x86_64-v3`，`ntpd-rs`（NTS） |
 | Nix | Determinate Nix（`lazy-trees`、`eval-cores = 0`、`use-cgroups`、`fallback`、`use-xdg-base-directories`） |
 | 引导 | Lanzaboote（Secure Boot，保留 5 代 + `bootCounting` 3 次失败自动回退，另带 `conservative` 保守启动项） |
-| 根文件系统 | `/` 用 `tmpfs`（8G）、`/tmp` 用 `tmpfs`（50%），`preservation` 持久化系统状态到 `/persist`，`/home` 独立子卷 |
+| 根文件系统 | `/` 用 `tmpfs`（8G）、`/tmp` 用 `tmpfs`（50%）、只读 `/etc` overlay，`preservation` 持久化系统状态到 `/persist`，`/home` 独立子卷 |
 | 分区与快照 | `disko`（GPT + LUKS2 + Btrfs，`by-id` + `PARTLABEL`），`btrbk` 按小时快照 `/home`、`/persist` 与 `~/Music` |
 | 调度与硬件 | `sched_ext`（`scx_lavd`）、`bpftune`、`irqbalance`、`zram`、`systemd-oomd`、LACT（Arc `xe` 驱动）、`ntsync` |
 | 桌面 | greetd + UWSM + Hyprland + Caelestia Shell + sunsetr |
