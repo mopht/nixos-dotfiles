@@ -85,7 +85,7 @@ _:
 
         # 文档与图像
         onlyoffice-desktopeditors
-        marktext
+        (apostrophe.override { texliveMedium = emptyDirectory; })
         swayimg
         upscayl
 
@@ -122,7 +122,7 @@ _:
         libqalculate
 
         # 系统排查与网络排障
-        dig
+        doggo
         trippy
         bandwhich
         smartmontools
@@ -134,7 +134,7 @@ _:
         ydotool
         wl-clipboard
         libnotify
-        trash-cli
+        trashy
 
         # 截图、OCR 与硬件录屏
         grim

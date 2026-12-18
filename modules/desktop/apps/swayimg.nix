@@ -92,7 +92,7 @@ _:
       swayimg.viewer.on_key("Delete", function()
         local img = swayimg.viewer.get_image()
         if img then
-          os.execute(string.format("trash-put %q 2>/dev/null", img.path))
+          os.execute(string.format("trash put %q 2>/dev/null", img.path))
           swayimg.imagelist.remove(img.path)
         end
       end)

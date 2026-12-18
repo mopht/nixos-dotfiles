@@ -61,7 +61,7 @@ _:
           // (mimeFor "sioyek.desktop" [
             "application/pdf"
           ])
-          // (mimeFor "marktext.desktop" [
+          // (mimeFor "org.gnome.gitlab.somas.Apostrophe.desktop" [
             "text/markdown"
             "text/x-markdown"
           ])
