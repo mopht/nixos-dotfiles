@@ -25,7 +25,7 @@
       xdg.configFile."luciole/colors.toml".source =
         config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.local/state/caelestia/theme/luciole-colors.toml";
 
-      # Caelestia 还没生成主题时，给 Yazi 一个空 flavor 兜底
+      # Caelestia 还没生成主题时，给 Yazi 一个空 flavor
       home.activation.yazi-caelestia-theme = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
         flavor="$HOME/.local/state/caelestia/theme/yazi-flavor.toml"
         if [ ! -e "$flavor" ]; then

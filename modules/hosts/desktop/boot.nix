@@ -22,12 +22,12 @@
         pkiBundle = "/var/lib/sbctl";
         autoGenerateKeys.enable = true;
         configurationLimit = 5;
-        # 新代际连扣 3 次自动回退，起不来也不必手动进菜单
+        # 新代际连扣 3 次自动回退
         bootCounting.initialTries = 3;
         settings.editor = false;
       };
 
-      # 首次生成密钥时防止 fwupd-efi 抢跑在 generate-sb-keys 之前读不到 db.key
+      # 首次生成密钥时防止 fwupd-efi 跑在 generate-sb-keys 之前读不到 db.key
       systemd.services.fwupd-efi.after = [ "generate-sb-keys.service" ];
 
       environment.systemPackages = [ pkgs.sbctl ];
@@ -40,7 +40,6 @@
         "systemd.machine_id=firmware"
       ];
 
-      # 启用 SysRq 救命键（Alt+SysRq+REISUB 优雅卸载 Btrfs 重启）
       boot.kernel.sysctl."kernel.sysrq" = 1;
 
       console = {

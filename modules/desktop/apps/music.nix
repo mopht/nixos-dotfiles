@@ -8,7 +8,7 @@ _:
       musicDir = "${config.home.homeDirectory}/Music/file";
       lyricsCacheDir = "${config.xdg.cacheHome}/rmpc/lyrics";
 
-      # 纯 Shell（ffprobe + jq）on_song_change 钩子：切歌时提取内嵌歌词到 ~/.cache/rmpc/lyrics 并通知 rmpc 索引
+      # MPD 不暴露内嵌歌词，切歌时抽成 .lrc 丢进缓存再通知 rmpc 索引
       rmpcExtractLyrics = pkgs.writeShellApplication {
         name = "rmpc-extract-lyrics";
         runtimeInputs = with pkgs; [
@@ -100,7 +100,6 @@ _:
         '';
       };
 
-      # 仅覆写与默认主题不同的视觉项（其余默认走终端 ANSI 配色与透明背景）
       xdg.configFile."rmpc/themes/default.ron".text = ''
         #![enable(implicit_some)]
         #![enable(unwrap_newtypes)]

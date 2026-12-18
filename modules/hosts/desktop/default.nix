@@ -8,10 +8,8 @@ in
 {
   flake.nixosConfigurations.${username} = inputs.nixpkgs.lib.nixosSystem {
     modules = [
-      # 本机专属（boot / disko / gpu / hardware / mounts / performance / preservation / specialisations / storage）
       nixos.host-desktop
 
-      # 核心系统切面
       nixos.core
       nixos.nix
       nixos.sops
@@ -21,12 +19,9 @@ in
       nixos.audio
       nixos.bluetooth
       nixos.gaming
-
-      # 桌面系统切面
       nixos.hyprland
       nixos.fcitx5
 
-      # Home Manager 用户切面
       inputs.home-manager.nixosModules.home-manager
       {
         home-manager = {

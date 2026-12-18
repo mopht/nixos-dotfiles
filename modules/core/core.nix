@@ -10,7 +10,6 @@ in
       system.stateVersion = "26.11";
       time.timeZone = "Asia/Shanghai";
 
-      # 用 Rust 实现的 ntpd-rs 替代 systemd-timesyncd（上游模块自动关闭 timesyncd）
       services.ntpd-rs = {
         enable = true;
         useNetworkingTimeServers = false;

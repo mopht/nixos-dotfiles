@@ -12,13 +12,12 @@ _:
       themeStatePath = "${config.home.homeDirectory}/.local/state/caelestia/theme/kitty-colors.conf";
     in
     {
-      # Caelestia 原生用户模板：scheme 变化时展开到 state 下，Kitty 通过 include 引入
       home.file.".config/caelestia/templates/kitty-colors.conf".source =
         ../../_assets/themes/caelestia-kitty-theme.conf;
 
       xdg.configFile."kitty/caelestia.conf".source = config.lib.file.mkOutOfStoreSymlink themeStatePath;
 
-      # Caelestia 还没生成主题时兜底建空文件，避免 Kitty 启动报 include 找不到
+      # 首次启动主题还没生成时建个空文件，免得 include 报错
       home.activation.kitty-caelestia-theme = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
         theme="${themeStatePath}"
         if [ ! -e "$theme" ]; then
@@ -27,7 +26,6 @@ _:
         fi
       '';
 
-      # 监听 Caelestia 生成的配色文件变更，向 Kitty 发送 SIGUSR1 热重载配置
       systemd.user.paths.kitty-theme-reload = {
         Unit.Description = "Watch Caelestia Kitty theme changes";
         Path.PathChanged = themeStatePath;

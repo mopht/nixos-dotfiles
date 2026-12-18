@@ -18,6 +18,11 @@ _:
 
       hardware.steam-hardware.enable = true;
 
+      environment.sessionVariables = {
+        PROTONPATH = "${pkgs.proton-ge-bin.steamcompattool}";
+        UMU_RUNTIME_UPDATE = "0";
+      };
+
       programs.steam = {
         enable = true;
         remotePlay.openFirewall = true;

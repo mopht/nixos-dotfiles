@@ -14,12 +14,12 @@ in
       nix = {
         registry.nixpkgs.flake = inputs.nixpkgs;
 
-        # 构建不影响前台交互：daemon 用 batch CPU 与 idle IO 调度
+        # 构建不影响前台交互
         daemonCPUSchedPolicy = "batch";
         daemonIOSchedClass = "idle";
 
         # Determinate Nix：直接用其 nix 包而不启用 determinate-nixd，
-        # 避免 determinate-nixd 启动时改写 /etc/nix/nix.conf 与只读 /etc overlay 冲突
+        # 避免 determinate-nixd 启动时改写 /etc/nix/nix.conf 与只读根目录冲突
         package = inputs.determinate.inputs.nix.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
         optimise = {
@@ -45,7 +45,6 @@ in
           keep-outputs = true;
           keep-derivations = true;
 
-          # 剩余空间低于 15G 时自动触发 GC 清理到 30G，防止大编译撑爆盘
           min-free = 15 * 1024 * 1024 * 1024;
           max-free = 30 * 1024 * 1024 * 1024;
 
@@ -68,17 +67,18 @@ in
         '';
       };
 
-      # 配合 nix.settings.use-cgroups，把 cgroup 子树委派给 nix-daemon 管理
+      # 把 cgroup 子树委派给 nix-daemon 管理
       systemd.services.nix-daemon.serviceConfig.Delegate = true;
 
       nixpkgs = {
         config.allowUnfree = true;
         overlays = [
-          # MoonBit 的工具链不在 nixpkgs 里，走 overlay 补
+          # MoonBit 的工具链不在 nixpkgs 里
           inputs.moonbit-overlay.overlays.default
           # 本仓库自己打包的 dsh-TUI（nixpkgs 没有）
-          (final: _prev: {
+          (final: prev: {
             dsh-tui = final.callPackage ../../pkgs/dsh-tui { };
+            ouch = prev.ouch.override { enableUnfree = true; };
           })
         ];
       };

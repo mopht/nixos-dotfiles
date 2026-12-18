@@ -117,6 +117,7 @@ _:
         jq
         yq
         ouch
+        _7zz-rar
         file
         libqalculate
 

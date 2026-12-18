@@ -28,7 +28,7 @@ in
       ];
     };
 
-    # 挂载 Btrfs 顶层根（subvolid=5）供 btrbk 统一管理快照
+    # 顶层根供 btrbk 管理快照
     fileSystems."/btrfs/nvme" = {
       device = "/dev/mapper/cryptroot";
       fsType = "btrfs";
