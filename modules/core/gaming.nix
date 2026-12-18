@@ -21,6 +21,7 @@ _:
       environment.sessionVariables = {
         PROTONPATH = "${pkgs.proton-ge-bin.steamcompattool}";
         UMU_RUNTIME_UPDATE = "0";
+        WINEPREFIX = "$HOME/.var/umu/default";
       };
 
       programs.steam = {

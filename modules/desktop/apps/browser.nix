@@ -2,7 +2,13 @@
 
 {
   flake.modules.homeManager.browser =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
+    let
+      mkExtension = slug: {
+        installation_mode = "normal_installed";
+        install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
+      };
+    in
     {
       imports = [
         inputs.zen-browser.homeModules.beta
@@ -22,6 +28,19 @@
           DisableAppUpdate = true;
           OfferToSaveLogins = false;
           PasswordManagerEnabled = false;
+
+          ExtensionSettings = lib.mapAttrs (_: mkExtension) {
+            "adguardadblocker@adguard.com" = "adguard-adblocker";
+            "{7e307fde-371b-495e-b65f-e1b637953867}" =
+              "b2y-youtube-%E5%90%8C%E6%AD%A5%E6%98%BE%E7%A4%BA-bilibili-%E5%BC%B9%E5%B9%95";
+            "addon@celeus.cn" = "bewlycat";
+            "{446900e4-71c2-419f-a6a7-df9c091e268b}" = "bitwarden-password-manager";
+            "ff2mpv@yossarian.net" = "ff2mpv";
+            "{6833a9cb-d329-4d96-a062-76b1b663cd2c}" = "imagus-mod";
+            "{646d57f4-d65c-4f0d-8e80-5800b92cfdaa}" = "pakkujs";
+            "firefox@tampermonkey.net" = "tampermonkey";
+            "{91aa3897-2634-4a8a-9092-279db23a7689}" = "zen-internet";
+          };
         };
 
         profiles.default = {
