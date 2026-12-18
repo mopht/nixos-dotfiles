@@ -6,17 +6,17 @@
 
 | 项目 | 配置 |
 |------|------|
-| 系统 | NixOS unstable（27.05），`linuxPackages_zen`，`ntpd-rs`（NTS） |
+| 系统 | NixOS unstable（27.05），`cachyos-latest-lto-x86_64-v3`，`ntpd-rs`（NTS） |
 | Nix | Determinate Nix（`lazy-trees`、`eval-cores = 0`、`use-cgroups`、`fallback`、`use-xdg-base-directories`） |
 | 引导 | Lanzaboote（Secure Boot，保留 5 代 + `bootCounting` 3 次失败自动回退，另带 `conservative` 保守启动项） |
 | 根文件系统 | `/` 用 `tmpfs`（8G）、`/tmp` 用 `tmpfs`（50%），`preservation` 持久化系统状态到 `/persist`，`/home` 独立子卷 |
 | 分区与快照 | `disko`（GPT + LUKS2 + Btrfs，`by-id` + `PARTLABEL`），`btrbk` 按小时快照 `/home`、`/persist` 与 `~/Music` |
-| 调度与硬件 | `sched_ext`（`scx_lavd`）、`irqbalance`、`zram`、`systemd-oomd`、LACT（Arc `xe` 驱动）、`ntsync` |
+| 调度与硬件 | `sched_ext`（`scx_lavd`）、`bpftune`、`irqbalance`、`zram`、`systemd-oomd`、LACT（Arc `xe` 驱动）、`ntsync` |
 | 桌面 | greetd + UWSM + Hyprland + Caelestia Shell + sunsetr |
 | Shell / 终端 | Nushell（Starship / Carapace / Atuin / Zoxide / Television + `nix-search-tv`）+ Kitty + Fastfetch |
 | 编辑器 | Neovim / Neovide / Helix |
 | 文件管理 | Luciole（默认文件管理器与 Portal 选择器）+ Yazi（`full-border` / `ouch` / `mediainfo`） |
-| 浏览器 / 输入法 | Zen Browser（`ff2mpv`）、Fcitx5 + Rime 雾凇拼音（跟随 Caelestia 配色并自动重载） |
+| 浏览器 / 输入法 | Zen Browser（声明式扩展 + `ff2mpv`）、Fcitx5 + Rime 雾凇拼音（跟随 Caelestia 配色并自动重载） |
 | 媒体 | mpv（Vulkan + VA-API + Anime4K + 弹幕）、MPD + rmpc / go-musicfox、OBS、swayimg |
 | 代理与密钥 | Mihomo（TUN + `metacubexd` + 定时合并订阅）、sops-nix（Age） |
 
@@ -35,7 +35,7 @@
     └── hosts/desktop/         # 本机（disko、gpu、hardware、mounts、specialisations、btrbk）与主机装配
 ```
 
-Flake 输入除 `luciole`（跟踪 `cachix` 分支以命中 `noctalia.cachix.org`）和 `determinate`、`preservation`、`import-tree` 外，其余均 `follows` 本仓库的 `nixpkgs`。
+Flake 输入除 `luciole`（`cachix` 分支命中 `noctalia.cachix.org`）、`nix-cachyos-kernel`（`release` 分支命中 `cache.lantian.pub/lantian`）和 `determinate`、`preservation`、`import-tree` 外，其余均 `follows` 本仓库的 `nixpkgs`。
 
 ## 存储与持久化
 
