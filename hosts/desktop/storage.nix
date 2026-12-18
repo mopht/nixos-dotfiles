@@ -14,30 +14,28 @@
     ];
   };
 
-  services.snapper = {
-    snapshotInterval = "hourly";
-    cleanupInterval = "1d";
-    configs = {
-      home = {
-        SUBVOLUME = "/home";
-        ALLOW_USERS = [ username ];
-        TIMELINE_CREATE = true;
-        TIMELINE_CLEANUP = true;
-        TIMELINE_LIMIT_HOURLY = 5;
-        TIMELINE_LIMIT_DAILY = 7;
-        TIMELINE_LIMIT_WEEKLY = 2;
-        TIMELINE_LIMIT_MONTHLY = 2;
-      };
+  services.btrbk = {
+    ioSchedulingClass = "idle";
+    instances.btrbk = {
+      onCalendar = "hourly";
+      settings = {
+        timestamp_format = "long";
+        snapshot_preserve_min = "2h";
 
-      music = {
-        SUBVOLUME = "/home/${username}/Music";
-        ALLOW_USERS = [ username ];
-        TIMELINE_CREATE = true;
-        TIMELINE_CLEANUP = true;
-        TIMELINE_LIMIT_HOURLY = 2;
-        TIMELINE_LIMIT_DAILY = 7;
-        TIMELINE_LIMIT_WEEKLY = 2;
-        TIMELINE_LIMIT_MONTHLY = 2;
+        volume."/btrfs/nvme" = {
+          snapshot_dir = "snapshots";
+          subvolume = {
+            "@home".snapshot_preserve = "5h 7d 2w 2m";
+            "@persist".snapshot_preserve = "7d 2w 2m";
+          };
+        };
+
+        volume."/btrfs/music" = {
+          snapshot_dir = "snapshots";
+          subvolume = {
+            music.snapshot_preserve = "2h 7d 2w 2m";
+          };
+        };
       };
     };
   };

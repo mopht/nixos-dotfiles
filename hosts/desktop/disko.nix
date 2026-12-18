@@ -60,9 +60,6 @@ let
             mountOptions = btrfsOpts;
           };
 
-          # Snapper 的 /home 快照子卷（嵌套在 @home 下，随 /home 一起挂载，不重复生成挂载点）
-          "@home/.snapshots" = { };
-
           "@cache" = {
             mountpoint = "/home/${username}/.cache";
             mountOptions = btrfsNofail;

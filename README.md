@@ -10,7 +10,7 @@
 | Nix | Determinate Nix（`lazy-trees`、`eval-cores = 0`、`use-cgroups`、`fallback`、`use-xdg-base-directories`） |
 | 引导 | Lanzaboote（Secure Boot，保留 5 代 + `bootCounting` 3 次失败自动回退，另带 `conservative` 保守启动项） |
 | 根文件系统 | `/` 用 `tmpfs`（8G）、`/tmp` 用 `tmpfs`（50%），`preservation` 持久化系统状态到 `/persist`，`/home` 独立子卷 |
-| 分区与快照 | `disko`（GPT + LUKS2 + Btrfs，`by-id` + `PARTLABEL`），Snapper 按小时快照 `/home` 与 `~/Music` |
+| 分区与快照 | `disko`（GPT + LUKS2 + Btrfs，`by-id` + `PARTLABEL`），`btrbk` 按小时快照 `/home`、`/persist` 与 `~/Music` |
 | 调度与硬件 | `sched_ext`（`scx_lavd`）、`irqbalance`、`zram`、`systemd-oomd`、LACT（Arc `xe` 驱动）、`ntsync` |
 | 桌面 | greetd + UWSM + Hyprland + Caelestia Shell + sunsetr |
 | Shell / 终端 | Nushell（Starship / Carapace / Atuin / Zoxide / Television + `nix-search-tv`）+ Kitty + Fastfetch |
@@ -44,10 +44,11 @@ nvme0 分区（ESP + LUKS2 加密 Btrfs）由 [hosts/desktop/disko.nix](hosts/de
 | `/tmp` | `tmpfs`（50%） | 临时文件与构建缓存 |
 | `/boot` | nvme0 `ESP`（VFAT，612M，`0077`） | EFI 与 Lanzaboote 签名 UKI |
 | `/nix` | nvme0 `@nix` | Nix store |
-| `/persist` | nvme0 `@persist` | `preservation` 持久化目录（`neededForBoot`） |
-| `/home` | nvme0 `@home`（含 `@home/.snapshots`） | 用户目录，参与 Snapper 快照 |
+| `/persist` | nvme0 `@persist` | `preservation` 持久化目录（`neededForBoot`），参与 `btrbk` 快照 |
+| `/home` | nvme0 `@home` | 用户目录，参与 `btrbk` 快照 |
 | `~/.cache` / `~/.var` / `~/.local/share/atuin` | nvme0 `@cache` / `@var` / `@atuin` | 嵌套子卷，自动排除出 `/home` 快照 |
-| `~/Game` / `~/Music` | sda 独立分区 | 游戏与音乐（`~/Music` 参与 Snapper 快照） |
+| `~/Game` / `~/Music` | sda 独立分区 | 游戏与音乐（`~/Music` 参与 `btrbk` 快照） |
+| `/btrfs/nvme` / `/btrfs/music` | 对应卷 `subvolid=5` | 顶层根挂载点，供 `btrbk` 统一存放快照到 `snapshots/` |
 
 - `preservation` 配置在 [hosts/desktop/preservation.nix](hosts/desktop/preservation.nix)，只持久化 `/var/log` 和系统级 `/var/lib/*`（含 `nixos`、`userborn`、`sbctl`、`NetworkManager`、`iwd`、`bluetooth`、`mihomo-sub`、`private`、`lact`、`cups`、`lockdown` 等）。
 - `~/.local/share/Steam` 软链到 `~/.var/steam`，NixPak 应用数据落在 `~/.var/app/com.nixpak.*`，都不进 `/home` 快照。
