@@ -24,15 +24,15 @@
 
 ```text
 .
-├── flake.nix                  # 极简入口：inputs + flake-parts.lib.mkFlake (import-tree ./modules)
+├── flake.nix                  # 入口：inputs + flake-parts.lib.mkFlake (import-tree ./modules)
 ├── secrets/secrets.yaml       # sops Age 密文
 ├── pkgs/dsh-tui/              # 自打包 dsh-TUI（pnpm profile）
-└── modules/                   # Dendritic 切面模块（自动递归导入，_ 前缀忽略）
+└── modules/                   # Dendritic 切面模块
     ├── _assets/               # 静态资源：主题模板、fcitx5、starship.toml、ASCII logo
     ├── flake/                 # Flake 元信息、formatter、devShell、packages、checks
     ├── core/                  # 系统基础切面：boot、core、nix、performance、preservation、sops、network、mihomo、pkgs、audio/bluetooth/gaming
     ├── desktop/               # 跨层桌面与用户切面：hyprland、fcitx5、caelestia、theme、mime、shell、packages、apps/
-    └── hosts/desktop/         # 本机专属（disko、gpu、hardware、mounts、specialisations、btrbk）与主机装配
+    └── hosts/desktop/         # 本机（disko、gpu、hardware、mounts、specialisations、btrbk）与主机装配
 ```
 
 Flake 输入除 `luciole`（跟踪 `cachix` 分支以命中 `noctalia.cachix.org`）和 `determinate`、`preservation`、`import-tree` 外，其余均 `follows` 本仓库的 `nixpkgs`。
