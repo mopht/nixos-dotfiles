@@ -51,6 +51,7 @@ _:
       shellAliases = {
         ll = "ls -l";
         la = "ls -a";
+        nv = "neovide";
       };
     };
 
