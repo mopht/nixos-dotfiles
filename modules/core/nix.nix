@@ -54,11 +54,13 @@ in
             "https://nix-community.cachix.org"
             "https://noctalia.cachix.org"
             "https://install.determinate.systems"
+            "https://cache.lantian.pub/lantian"
           ];
           trusted-public-keys = [
             "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
             "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
             "cache.flakehub.com-3:hJuILl5sVK4iKm86JzgdXW12Y2Hwd5G07qKtHTOcDCM="
+            "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
           ];
         };
 
@@ -75,10 +77,12 @@ in
         overlays = [
           # MoonBit 的工具链不在 nixpkgs 里
           inputs.moonbit-overlay.overlays.default
+          inputs.nix-cachyos-kernel.overlays.pinned
           # 本仓库自己打包的 dsh-TUI（nixpkgs 没有）
           (final: prev: {
             dsh-tui = final.callPackage ../../pkgs/dsh-tui { };
             ouch = prev.ouch.override { enableUnfree = true; };
+            apostrophe = prev.apostrophe.override { texliveMedium = prev.emptyDirectory; };
           })
         ];
       };

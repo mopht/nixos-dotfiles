@@ -85,7 +85,7 @@ _:
 
         # 文档与图像
         onlyoffice-desktopeditors
-        (apostrophe.override { texliveMedium = emptyDirectory; })
+        apostrophe
         swayimg
         upscayl
 

@@ -57,6 +57,7 @@ in
       };
 
       services.udisks2.enable = true;
+      services.gvfs.enable = true;
       services.fwupd.enable = true;
       services.upower.enable = true;
 
@@ -100,11 +101,6 @@ in
       "hypr/scheme/default.lua".source = "${hypr}/scheme/default.lua";
     };
 
-    services.kdeconnect = {
-      enable = true;
-      indicator = true;
-    };
-
     programs.btop = {
       enable = true;
       settings = {
@@ -125,7 +121,26 @@ in
       clipboardType = "regular";
     };
 
-    services.easyeffects.enable = true;
+    services.easyeffects = {
+      enable = true;
+      preset = "mic-denoise";
+      extraPresets.mic-denoise = {
+        input = {
+          blocklist = [ ];
+          plugins_order = [ "rnnoise#0" ];
+          "rnnoise#0" = {
+            bypass = false;
+            enable-vad = true;
+            input-gain = 0.0;
+            model-name = "";
+            output-gain = 0.0;
+            release = 20.0;
+            vad-thres = 50.0;
+            wet = 0.0;
+          };
+        };
+      };
+    };
 
     services.udiskie = {
       enable = true;

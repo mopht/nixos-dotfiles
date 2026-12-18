@@ -32,7 +32,7 @@
 
       environment.systemPackages = [ pkgs.sbctl ];
 
-      boot.kernelPackages = pkgs.linuxPackages_zen;
+      boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest-lto-x86_64-v3;
 
       # tmpfs 根目录下 machine-id 默认每次启动随机生成，这里固定成固件里的值
       boot.kernelParams = [
@@ -40,7 +40,15 @@
         "systemd.machine_id=firmware"
       ];
 
-      boot.kernel.sysctl."kernel.sysrq" = 1;
+      boot.kernel.sysctl = {
+        "kernel.sysrq" = 1;
+        "kernel.kptr_restrict" = 2;
+        "kernel.dmesg_restrict" = 1;
+        "kernel.unprivileged_bpf_disabled" = 1;
+        "net.core.bpf_jit_harden" = 2;
+        "fs.protected_fifos" = 2;
+        "fs.protected_regular" = 2;
+      };
 
       console = {
         font = "Lat2-Terminus16";
