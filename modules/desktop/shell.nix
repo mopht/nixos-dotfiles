@@ -10,6 +10,11 @@ _:
       config.theme = "ansi";
     };
 
+    home.sessionVariables = {
+      MANPAGER = "sh -c 'col -bx | bat -l man -p'";
+      MANROFFOPT = "-c";
+    };
+
     programs.nix-your-shell = {
       enable = true;
       nix-output-monitor.enable = true;

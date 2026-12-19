@@ -45,6 +45,7 @@ in
 
       services.userborn.enable = true;
       system.etc.overlay.enable = true;
+      system.nixos-init.enable = true;
 
       services.dbus.implementation = "broker";
 

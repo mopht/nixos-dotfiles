@@ -7,9 +7,9 @@
 | 项目 | 配置 |
 |------|------|
 | 系统 | NixOS unstable（27.05），`cachyos-latest-lto-x86_64-v3`，`ntpd-rs`（NTS） |
-| Nix | Determinate Nix（`lazy-trees`、`eval-cores = 0`、`use-cgroups`、`fallback`、`use-xdg-base-directories`） |
+| Nix | Determinate Nix（`lazy-trees`、`eval-cores = 0`、`use-cgroups`、`auto-allocate-uids`、`fallback`、`use-xdg-base-directories`） |
 | 引导 | Lanzaboote（Secure Boot，保留 5 代 + `bootCounting` 3 次失败自动回退，另带 `conservative` 保守启动项） |
-| 根文件系统 | `/` 用 `tmpfs`（8G）、`/tmp` 用 `tmpfs`（50%）、只读 `/etc` overlay，`preservation` 持久化系统状态到 `/persist`，`/home` 独立子卷 |
+| 根文件系统 | `/` 用 `tmpfs`（8G）、`/tmp` 用 `tmpfs`（50%）、只读 `/etc` overlay + `nixos-init`，`preservation` 持久化系统状态到 `/persist`，`/home` 独立子卷 |
 | 分区与快照 | `disko`（GPT + LUKS2 + Btrfs，`by-id` + `PARTLABEL`），`btrbk` 按小时快照 `/home`、`/persist` 与 `~/Music` |
 | 调度与硬件 | `sched_ext`（`scx_lavd`）、`bpftune`、`irqbalance`、`zram`、`systemd-oomd`、LACT（Arc `xe` 驱动）、`ntsync` |
 | 桌面 | greetd + UWSM + Hyprland + Caelestia Shell + sunsetr |
@@ -26,10 +26,9 @@
 .
 ├── flake.nix                  # 入口：inputs + flake-parts.lib.mkFlake (import-tree ./modules)
 ├── secrets/secrets.yaml       # sops Age 密文
-├── pkgs/dsh-tui/              # 自打包 dsh-TUI（pnpm profile）
 └── modules/                   # Dendritic 切面模块
     ├── _assets/               # 静态资源：主题模板、fcitx5、starship.toml、ASCII logo
-    ├── flake/                 # Flake 元信息、formatter、devShell、packages、checks
+    ├── flake/                 # Flake 元信息、formatter、devShell、checks
     ├── core/                  # 系统基础切面：boot、core、nix、performance、preservation、sops、network、mihomo、pkgs、audio/bluetooth/gaming
     ├── desktop/               # 跨层桌面与用户切面：hyprland、fcitx5、caelestia、theme、mime、shell、packages、apps/
     └── hosts/desktop/         # 本机（disko、gpu、hardware、mounts、specialisations、btrbk）与主机装配
@@ -88,10 +87,3 @@ sops secrets/secrets.yaml    # 编辑密文
   ```
 - **应急与恢复**：`specialisation.conservative` 切回稳定内核 + `i915`，关闭 `scx-loader` 和 `lactd`；已开启 `kernel.sysrq = 1`，极端卡死可用 `Alt+SysRq+REISUB` 安全卸载 Btrfs 重启。
 - **自动清理**：`programs.nh.clean` 每周清理，保留 14 天、至少 10 代且每个 direnv 项目至少留 1 个 GC root（`--keep-one`）；`nix.optimise` 每周日 20:00 去重 store。
-- **升级 `dsh-tui`**：修改 `pkgs/dsh-tui/profile/package.json` 版本号后更新锁文件和 `pnpmDeps` hash：
-  ```nu
-  cd pkgs/dsh-tui/profile
-  nix shell nixpkgs#pnpm_11 -c pnpm install --lockfile-only
-  cd ../../..
-  nix build .#dsh-tui
-  ```

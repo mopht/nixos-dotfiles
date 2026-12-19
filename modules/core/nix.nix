@@ -32,12 +32,14 @@ in
             "nix-command"
             "flakes"
             "cgroups"
+            "auto-allocate-uids"
           ];
 
           # 按需读取 Flake 源码（不整仓拷进 /nix/store）+ 自动并行求值 + cgroup 隔离构建进程
           lazy-trees = true;
           eval-cores = 0;
           use-cgroups = true;
+          auto-allocate-uids = true;
           use-xdg-base-directories = true;
           fallback = true;
 
@@ -75,12 +77,8 @@ in
       nixpkgs = {
         config.allowUnfree = true;
         overlays = [
-          # MoonBit 的工具链不在 nixpkgs 里
-          inputs.moonbit-overlay.overlays.default
           inputs.nix-cachyos-kernel.overlays.pinned
-          # 本仓库自己打包的 dsh-TUI（nixpkgs 没有）
-          (final: prev: {
-            dsh-tui = final.callPackage ../../pkgs/dsh-tui { };
+          (_final: prev: {
             ouch = prev.ouch.override { enableUnfree = true; };
             apostrophe = prev.apostrophe.override { texliveMedium = prev.emptyDirectory; };
           })
