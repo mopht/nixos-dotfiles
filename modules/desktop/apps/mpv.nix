@@ -76,6 +76,8 @@ _:
           hwdec = "vaapi";
           vo = "gpu-next";
           gpu-context = "waylandvk";
+          gpu-shader-cache = true;
+          gpu-shader-cache-dir = "${config.xdg.cacheHome}/mpv/shaders";
           tscale = "oversample";
           video-sync = "display-resample";
           gpu-api = "vulkan";
