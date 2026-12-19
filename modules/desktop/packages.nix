@@ -42,6 +42,24 @@ _:
         };
       };
 
+      systemd.user.services.trash-empty = {
+        Unit.Description = "Empty trash items older than 30 days";
+        Service = {
+          Type = "oneshot";
+          ExecStart = "${pkgs.trashy}/bin/trash empty --before 30d --force";
+        };
+      };
+
+      systemd.user.timers.trash-empty = {
+        Unit.Description = "Daily trash cleanup (30 days retention)";
+        Timer = {
+          OnCalendar = "daily";
+          Persistent = true;
+          RandomizedDelaySec = "15m";
+        };
+        Install.WantedBy = [ "timers.target" ];
+      };
+
       home.packages = with pkgs; [
         # 输入法与通信
         qt6Packages.fcitx5-configtool

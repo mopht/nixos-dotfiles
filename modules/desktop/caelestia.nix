@@ -69,6 +69,42 @@
           config.lib.file.mkOutOfStoreSymlink osConfig.sops.secrets.sunsetr-geo.path;
       };
 
+      systemd.user.services.caelestia-autolock = {
+        Unit = {
+          Description = "Lock screen after Caelestia Shell starts";
+          After = [
+            "graphical-session.target"
+            "caelestia.service"
+          ];
+          PartOf = [ "graphical-session.target" ];
+          ConditionEnvironment = "WAYLAND_DISPLAY";
+        };
+
+        Service = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          ExecStart = "${
+            pkgs.writeShellApplication {
+              name = "caelestia-autolock";
+              runtimeInputs = [
+                config.programs.caelestia.cli.package
+                pkgs.coreutils
+              ];
+              text = ''
+                for _ in $(seq 1 25); do
+                  if caelestia shell lock lock 2>/dev/null; then
+                    exit 0
+                  fi
+                  sleep 0.2
+                done
+              '';
+            }
+          }/bin/caelestia-autolock";
+        };
+
+        Install.WantedBy = [ "graphical-session.target" ];
+      };
+
       systemd.user.services.sunsetr = {
         Unit = {
           Description = "sunsetr - Automatic blue light filter for Wayland";

@@ -21,7 +21,12 @@ _:
     };
 
   flake.modules.homeManager.fcitx5 =
-    { config, pkgs, ... }:
+    {
+      config,
+      osConfig,
+      pkgs,
+      ...
+    }:
     let
       themeStatePath = "${config.home.homeDirectory}/.local/state/caelestia/theme/fcitx5-theme.conf";
     in
@@ -31,6 +36,21 @@ _:
 
       xdg.dataFile."fcitx5/themes/caelestia/theme.conf".source =
         config.lib.file.mkOutOfStoreSymlink themeStatePath;
+
+      systemd.user.services.fcitx5 = {
+        Unit = {
+          Description = "Fcitx5 input method";
+          After = [ "graphical-session.target" ];
+          PartOf = [ "graphical-session.target" ];
+          ConditionEnvironment = "WAYLAND_DISPLAY";
+        };
+        Service = {
+          ExecStart = "${osConfig.i18n.inputMethod.package}/bin/fcitx5";
+          Restart = "on-failure";
+          RestartSec = 2;
+        };
+        Install.WantedBy = [ "graphical-session.target" ];
+      };
 
       systemd.user.paths.fcitx5-theme-reload = {
         Unit.Description = "Watch Caelestia Fcitx5 theme changes";
