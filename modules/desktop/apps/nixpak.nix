@@ -54,7 +54,9 @@
               pulse = true;
             };
 
-            tmpfs = [ "/tmp" ];
+            # 开了 sockets.x11 时 bwrap 挂载 /tmp/.X11-unix 会顺带建出可写 /tmp；
+            # 若再加 --tmpfs /tmp，NixPak 会把它排在后面把 X11 socket 覆盖清空
+            tmpfs = lib.optionals (!config.bubblewrap.sockets.x11) [ "/tmp" ];
 
             bind = {
               rw = [
