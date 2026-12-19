@@ -26,8 +26,9 @@
           "/var/log"
           "/var/lib/systemd"
 
-          # Lanzaboote Secure Boot 密钥
+          # Lanzaboote Secure Boot 密钥与 systemd-pcrlock 测量记录
           "/var/lib/sbctl"
+          "/var/lib/pcrlock.d"
 
           # 网络、无线、蓝牙
           "/var/lib/NetworkManager"

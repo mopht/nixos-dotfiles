@@ -21,11 +21,24 @@
         # 放在 /var/lib/sbctl（sbctl 默认路径），避开只读 /etc
         pkiBundle = "/var/lib/sbctl";
         autoGenerateKeys.enable = true;
-        configurationLimit = 5;
+        configurationLimit = 4;
         # 新代际连扣 3 次自动回退，起不来也不必手动进菜单
         bootCounting.initialTries = 3;
         settings.editor = false;
+
+        # 预测性 TPM2 PCR 策略（systemd-pcrlock）：配合 LUKS TPM2 自动解锁，
+        # 锁定固件（0）、引导器/UKI（4）与 Secure Boot 策略（7）
+        measuredBoot = {
+          enable = true;
+          pcrs = [
+            0
+            4
+            7
+          ];
+        };
       };
+
+      security.tpm2.enable = true;
 
       # 首次生成密钥时防止 fwupd-efi 抢跑在 generate-sb-keys 之前读不到 db.key
       systemd.services.fwupd-efi.after = [ "generate-sb-keys.service" ];
