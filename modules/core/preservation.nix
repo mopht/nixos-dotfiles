@@ -17,7 +17,10 @@
             directory = "/var/lib/nixos";
             inInitrd = true;
           }
-          "/var/lib/userborn"
+          {
+            directory = "/var/lib/userborn";
+            inInitrd = true;
+          }
 
           # 系统日志与 systemd 运行状态
           "/var/log"
