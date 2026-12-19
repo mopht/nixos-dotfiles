@@ -11,6 +11,24 @@
     let
       tomlFormat = pkgs.formats.toml { };
 
+      baseCaelestia = inputs.caelestia-shell.packages.${pkgs.stdenv.hostPlatform.system}.with-cli;
+
+      # 过滤掉 system.etc.overlay 挂载的 erofs/loop0，避免 Storage 模块默认选中 loop0 并拉偏占用率
+      patchedPlugin = baseCaelestia.plugin.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace plugin/src/Caelestia/Services/storage.cpp \
+            --replace-fail '"squashfs",' '"squashfs", "erofs",' \
+            --replace-fail 'if (d.startsWith(u"zram"_s))' 'if (d.startsWith(u"zram"_s) || d.startsWith(u"loop"_s))'
+        '';
+      });
+
+      caelestiaPackage = baseCaelestia.overrideAttrs (old: {
+        buildInputs = map (p: if p == baseCaelestia.plugin then patchedPlugin else p) old.buildInputs;
+        passthru = (old.passthru or { }) // {
+          plugin = patchedPlugin;
+        };
+      });
+
       sunsetrConfig = tomlFormat.generate "sunsetr.toml" {
         backend = "hyprland";
         transition_mode = "geo";
@@ -29,6 +47,7 @@
 
       programs.caelestia = {
         enable = true;
+        package = caelestiaPackage;
         cli.enable = true;
         settings = {
           bar.tray.compact = true;
