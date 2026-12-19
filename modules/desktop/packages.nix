@@ -36,7 +36,6 @@ _:
             copy-command = "wl-copy";
             output-filename = "${config.home.homeDirectory}/Pictures/Screenshots/satty-%Y%m%d-%H%M%S.png";
             save-after-copy = false;
-            # early-exit 退出会立刻删掉 /tmp 下的临时缩略图，导致通知图标变紫黑缺失格
             notification-thumbnail = "app-icon";
           };
           font.family = "Maple Mono NF CN";
@@ -100,6 +99,7 @@ _:
         # 系统排查与网络排障
         doggo
         xh
+        btdu
         trippy
         bandwhich
         smartmontools

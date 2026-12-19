@@ -12,6 +12,7 @@ _:
       "vm.watermark_scale_factor" = 125;
     };
 
+    services.power-profiles-daemon.enable = true;
     services.irqbalance.enable = true;
     services.bpftune.enable = true;
 
