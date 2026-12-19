@@ -254,6 +254,46 @@
             };
           }
         )
+
+        (
+          { sloth, ... }:
+          {
+            app = {
+              package = pkgs.onlyoffice-desktopeditors;
+              binPath = "bin/onlyoffice-desktopeditors";
+            };
+
+            flatpak = {
+              appId = "com.nixpak.OnlyOffice";
+              desktopFile = "onlyoffice-desktopeditors.desktop";
+            };
+
+            # OnlyOffice 自带 Qt5，走 XWayland（xcb）；挂载文档常用目录便于文件管理器双击直开
+            bubblewrap = {
+              sockets.x11 = true;
+              env.QT_QPA_PLATFORM = "xcb";
+              bind.rw = [
+                sloth.xdgDocumentsDir
+                sloth.xdgDownloadDir
+                sloth.xdgDesktopDir
+              ];
+            };
+          }
+        )
+
+        {
+          app = {
+            package = pkgs.teamspeak6-client;
+            binPath = "bin/TeamSpeak";
+          };
+
+          flatpak = {
+            appId = "com.nixpak.TeamSpeak";
+            desktopFile = "TeamSpeak.desktop";
+          };
+
+          bubblewrap.sockets.x11 = true;
+        }
       ];
     in
     {

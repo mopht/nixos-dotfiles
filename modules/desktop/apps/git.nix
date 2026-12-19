@@ -20,6 +20,10 @@ in
           rebase.autoStash = true;
           rerere.enable = true;
           merge.conflictStyle = "zdiff3";
+          gpg.format = "ssh";
+          user.signingkey = "~/.ssh/id_ed25519.pub";
+          commit.gpgsign = true;
+          tag.gpgsign = true;
         };
       };
 
@@ -37,6 +41,11 @@ in
         enable = true;
         settings = {
           user.name = username;
+          signing = {
+            behavior = "own";
+            backend = "ssh";
+            key = "~/.ssh/id_ed25519.pub";
+          };
           ui = {
             default-command = "log";
             diff-formatter = [

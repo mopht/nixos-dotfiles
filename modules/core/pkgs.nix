@@ -64,7 +64,6 @@ _:
       environment.systemPackages = with pkgs; [
         material-symbols
         git
-        wget
       ];
     };
 }

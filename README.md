@@ -66,8 +66,8 @@ nvme0 分区（ESP + LUKS2 加密 Btrfs）由 [modules/hosts/desktop/disko.nix](
   - `SUPER+SHIFT+R`：框选区域录屏（`wl-screenrec`，HEVC 保存到 `~/Videos/Recordings`，再按停止）
 - **mpv**：Anime4K 预设 `Ctrl+1/2/3`（L 档）、`Ctrl+5/6/7`（VL 档）、`Ctrl+0` 清除；弹幕过滤表来自 sops。
 - **游戏**：Steam + Proton GE + Gamescope + GameMode + `ntsync` + `scx_lavd`；`.exe` 文件已关联 `umu-launcher`；LACT 控制显卡风扇与功耗。
-- **NixPak 沙盒**（[modules/desktop/apps/nixpak.nix](modules/desktop/apps/nixpak.nix)）：QQ（`com.nixpak.QQ`，独立 Xvfb 规避复制崩溃）与 WeChat（`com.nixpak.WeChat`，原生 Wayland）。
-- **开发**：各语言工具链不在本仓库，分别放在 `~/Projects/<语言>/flake.nix`，靠 `direnv` + `nix-direnv` 加载；Git 与 Jujutsu 共用 sops `user-email.toml` 模板，SSH 启用 `ControlMaster` 复用，`nix-ld` 默认关闭按需在 [modules/core/pkgs.nix](modules/core/pkgs.nix) 开关；本仓库的 `devShells.default` 仅用于维护配置本身。
+- **NixPak 沙盒**（[modules/desktop/apps/nixpak.nix](modules/desktop/apps/nixpak.nix)）：QQ（`com.nixpak.QQ`，独立 Xvfb 规避复制崩溃）、WeChat（`com.nixpak.WeChat`，原生 Wayland）、OnlyOffice（`com.nixpak.OnlyOffice`）与 TeamSpeak（`com.nixpak.TeamSpeak`）。
+- **开发**：各语言工具链不在本仓库，分别放在 `~/Projects/<语言>/flake.nix`，靠 `direnv` + `nix-direnv` 加载；Git 与 Jujutsu 共用 sops `user-email.toml` 模板并启用 SSH 提交签名，SSH 启用 `ControlMaster` 复用，`nix-ld` 默认关闭按需在 [modules/core/pkgs.nix](modules/core/pkgs.nix) 开关；本仓库的 `devShells.default` 仅用于维护配置本身。
 
 ## 日常维护与备忘
 

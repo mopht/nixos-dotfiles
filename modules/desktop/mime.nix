@@ -131,15 +131,6 @@ _:
           // (mimeFor "umu-launcher.desktop" exeMimes);
       };
 
-      # OnlyOffice 自带 Qt5，不认 `wayland;xcb` 回退写法：复制原 desktop 文件，把所有 Exec 钉到 xcb，
-      # 保留 Actions（新建文档等）和完整 MimeType，只改启动方式
-      home.file.".local/share/applications/onlyoffice-desktopeditors.desktop".source =
-        pkgs.runCommand "onlyoffice-desktopeditors.desktop" { }
-          ''
-            sed 's|^Exec=|Exec=env QT_QPA_PLATFORM=xcb |' \
-              ${pkgs.onlyoffice-desktopeditors}/share/applications/onlyoffice-desktopeditors.desktop > $out
-          '';
-
       # 关掉 DBusActivatable 让文件管理器直接走 Exec=apostrophe %U，并补上标准 text/markdown
       home.file.".local/share/applications/org.gnome.gitlab.somas.Apostrophe.desktop".source =
         pkgs.runCommand "org.gnome.gitlab.somas.Apostrophe.desktop" { }

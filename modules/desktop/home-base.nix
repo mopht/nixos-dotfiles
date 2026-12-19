@@ -21,7 +21,7 @@ in
         enableDefaultConfig = false;
         settings."*" = {
           ControlMaster = "auto";
-          ControlPath = "~/.ssh/cm-%r@%n:%p";
+          ControlPath = "/run/user/%i/ssh-%C";
           ControlPersist = "10m";
           ServerAliveInterval = 60;
           ServerAliveCountMax = 3;

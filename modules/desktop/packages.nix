@@ -46,7 +46,6 @@ _:
       home.packages = with pkgs; [
         # 输入法与通信
         qt6Packages.fcitx5-configtool
-        teamspeak6-client
         telegram-desktop
         localsend
 
@@ -63,7 +62,6 @@ _:
         ))
 
         # 文档与图像
-        onlyoffice-desktopeditors
         apostrophe
         swayimg
         upscayl
@@ -101,6 +99,7 @@ _:
 
         # 系统排查与网络排障
         doggo
+        xh
         trippy
         bandwhich
         smartmontools
