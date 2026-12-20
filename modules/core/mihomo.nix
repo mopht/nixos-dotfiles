@@ -286,5 +286,16 @@ _:
       networking.firewall.extraReversePathFilterRules = ''
         iifname { "Meta" } accept comment "allow reverse path for mihomo tun"
       '';
+
+      preservation.preserveAt."/persist".directories = [
+        {
+          directory = "/var/lib/mihomo-sub";
+          mode = "0700";
+        }
+        {
+          directory = "/var/lib/private";
+          mode = "0700";
+        }
+      ];
     };
 }

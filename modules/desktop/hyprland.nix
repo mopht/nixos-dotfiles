@@ -61,6 +61,15 @@ in
       services.fwupd.enable = true;
       services.upower.enable = true;
 
+      preservation.preserveAt."/persist".directories = [
+        "/var/lib/upower"
+        {
+          directory = "/var/lib/fwupd";
+          user = "fwupd-refresh";
+          group = "fwupd-refresh";
+        }
+      ];
+
       services.smartd = {
         enable = true;
         defaults.monitored = "-a -o on -S on -s (S/../.././02|L/../../6/03) -W 4,45,55";

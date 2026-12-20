@@ -39,6 +39,11 @@
 
       security.tpm2.enable = true;
 
+      preservation.preserveAt."/persist".directories = [
+        "/var/lib/sbctl"
+        "/var/lib/pcrlock.d"
+      ];
+
       # 首次生成密钥时防止 fwupd-efi 抢在 generate-sb-keys 之前导致读不到 db.key
       systemd.services.fwupd-efi.after = [ "generate-sb-keys.service" ];
 

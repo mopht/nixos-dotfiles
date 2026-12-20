@@ -10,40 +10,38 @@ _:
       ...
     }:
     let
-      a4k = "${pkgs.anime4k}";
+      mkShaders =
+        shaders:
+        lib.concatStringsSep ":" (
+          map (s: "${pkgs.anime4k}/${s}.glsl") ([ "Anime4K_Clamp_Highlights" ] ++ shaders)
+        );
 
-      anime4k-720p-a = lib.concatStringsSep ":" [
-        "${a4k}/Anime4K_Clamp_Highlights.glsl"
-        "${a4k}/Anime4K_Restore_CNN_M.glsl"
-        "${a4k}/Anime4K_Upscale_CNN_x2_L.glsl"
+      anime4k-720p-a = mkShaders [
+        "Anime4K_Restore_CNN_M"
+        "Anime4K_Upscale_CNN_x2_L"
       ];
-      anime4k-720p-sharp = lib.concatStringsSep ":" [
-        "${a4k}/Anime4K_Clamp_Highlights.glsl"
-        "${a4k}/Anime4K_Restore_CNN_M.glsl"
-        "${a4k}/Anime4K_Thin_HQ.glsl"
-        "${a4k}/Anime4K_Darken_HQ.glsl"
-        "${a4k}/Anime4K_Upscale_CNN_x2_L.glsl"
+      anime4k-720p-sharp = mkShaders [
+        "Anime4K_Restore_CNN_M"
+        "Anime4K_Thin_HQ"
+        "Anime4K_Darken_HQ"
+        "Anime4K_Upscale_CNN_x2_L"
       ];
-      anime4k-720p-denoise = lib.concatStringsSep ":" [
-        "${a4k}/Anime4K_Clamp_Highlights.glsl"
-        "${a4k}/Anime4K_Upscale_Denoise_CNN_x2_L.glsl"
+      anime4k-720p-denoise = mkShaders [
+        "Anime4K_Upscale_Denoise_CNN_x2_L"
       ];
 
-      anime4k-720p-a-VL = lib.concatStringsSep ":" [
-        "${a4k}/Anime4K_Clamp_Highlights.glsl"
-        "${a4k}/Anime4K_Restore_CNN_L.glsl"
-        "${a4k}/Anime4K_Upscale_CNN_x2_VL.glsl"
+      anime4k-720p-a-VL = mkShaders [
+        "Anime4K_Restore_CNN_L"
+        "Anime4K_Upscale_CNN_x2_VL"
       ];
-      anime4k-720p-sharp-VL = lib.concatStringsSep ":" [
-        "${a4k}/Anime4K_Clamp_Highlights.glsl"
-        "${a4k}/Anime4K_Restore_CNN_L.glsl"
-        "${a4k}/Anime4K_Thin_HQ.glsl"
-        "${a4k}/Anime4K_Darken_HQ.glsl"
-        "${a4k}/Anime4K_Upscale_CNN_x2_VL.glsl"
+      anime4k-720p-sharp-VL = mkShaders [
+        "Anime4K_Restore_CNN_L"
+        "Anime4K_Thin_HQ"
+        "Anime4K_Darken_HQ"
+        "Anime4K_Upscale_CNN_x2_VL"
       ];
-      anime4k-720p-denoise-VL = lib.concatStringsSep ":" [
-        "${a4k}/Anime4K_Clamp_Highlights.glsl"
-        "${a4k}/Anime4K_Upscale_Denoise_CNN_x2_VL.glsl"
+      anime4k-720p-denoise-VL = mkShaders [
+        "Anime4K_Upscale_Denoise_CNN_x2_VL"
       ];
     in
     {

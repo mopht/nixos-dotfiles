@@ -6,6 +6,9 @@ in
 {
   flake.modules.homeManager.base =
     { config, ... }:
+    let
+      sshAuthSock = "${config.home.homeDirectory}/.bitwarden-ssh-agent.sock";
+    in
     {
       home.username = username;
       home.homeDirectory = "/home/${username}";
@@ -14,11 +17,11 @@ in
       home.sessionVariables = {
         CARGO_HOME = "${config.xdg.cacheHome}/cargo";
         HISTFILE = "${config.xdg.stateHome}/bash/history";
-        SSH_AUTH_SOCK = "${config.home.homeDirectory}/.bitwarden-ssh-agent.sock";
+        SSH_AUTH_SOCK = sshAuthSock;
       };
 
       systemd.user.sessionVariables = {
-        SSH_AUTH_SOCK = "${config.home.homeDirectory}/.bitwarden-ssh-agent.sock";
+        SSH_AUTH_SOCK = sshAuthSock;
       };
 
       programs.ssh = {

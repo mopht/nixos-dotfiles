@@ -2,8 +2,14 @@
 
 {
   flake.modules.homeManager.nixpak =
-    { lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
+      hmConfig = config;
       mkNixPak = inputs.nixpak.lib.nixpak {
         inherit lib pkgs;
       };
@@ -22,14 +28,7 @@
 
           fonts = {
             enable = true;
-            fonts = with pkgs; [
-              eb-garamond
-              noto-fonts
-              noto-fonts-cjk-sans
-              noto-fonts-cjk-serif
-              noto-fonts-color-emoji
-              maple-mono.NF-CN
-            ];
+            fonts = hmConfig.theme.fontPackages;
           };
 
           dbus = {
@@ -172,121 +171,109 @@
         ];
       };
 
-      sandboxedApps = [
+      qqApp = {
+        app = {
+          package = qqWithXvfb;
+          binPath = "bin/qq";
+        };
+        flatpak = {
+          appId = "com.nixpak.QQ";
+          desktopFile = "qq.desktop";
+        };
+      };
+
+      wechatApp =
+        { sloth, ... }:
+        let
+          xwechatFilesDir = sloth.mkdir (sloth.concat' sloth.appDir "/xwechat_files");
+        in
         {
           app = {
-            package = qqWithXvfb;
-            binPath = "bin/qq";
+            package = wechatWrapped;
+            binPath = "bin/wechat";
           };
-
           flatpak = {
-            appId = "com.nixpak.QQ";
-            desktopFile = "qq.desktop";
+            appId = "com.nixpak.WeChat";
+            desktopFile = "wechat.desktop";
           };
-        }
-
-        (
-          { sloth, ... }:
-          {
-            app = {
-              package = wechatWrapped;
-              binPath = "bin/wechat";
-            };
-
-            flatpak = {
-              appId = "com.nixpak.WeChat";
-              desktopFile = "wechat.desktop";
-            };
-
-            dbus.policies = {
-              # Qt StatusNotifierItem 托盘需要认领 org.kde.StatusNotifierItem-<pid>-1
-              "org.kde.*" = "own";
-              "org.freedesktop.FileManager1" = "talk";
-            };
-
-            bubblewrap = {
-              shareUts = true;
-              bind = {
-                rw =
-                  let
-                    xwechatFilesDir = sloth.mkdir (sloth.concat' sloth.appDir "/xwechat_files");
-                  in
-                  [
-                    [
-                      (sloth.mkdir (sloth.concat' sloth.appDir "/.xwechat"))
-                      (sloth.concat' sloth.homeDir "/.xwechat")
-                    ]
-                    # 同时绑定 ~/xwechat_files 与 ~/Documents/xwechat_files，兼容默认路径与 Flatpak 迁移数据
-                    [
-                      xwechatFilesDir
-                      (sloth.concat' sloth.homeDir "/xwechat_files")
-                    ]
-                    [
-                      xwechatFilesDir
-                      (sloth.concat' sloth.xdgDocumentsDir "/xwechat_files")
-                    ]
-                    sloth.xdgDownloadDir
-                  ];
-
-                # 微信会读取 machine-id、os-release、网卡 MAC、DMI 与 lsblk（依赖 /run/udev）序列号做设备指纹；
-                # 缺了这些只读标识会退化成残缺设备号，触发风控、反复手机确认且不给自动登录。
-                ro = [
-                  "/etc/machine-id"
-                  [
-                    "/etc/machine-id"
-                    "/var/lib/dbus/machine-id"
-                  ]
-                  [
-                    "/etc/machine-id"
-                    "/usr/local/var/lib/dbus/machine-id"
-                  ]
-                  "/etc/os-release"
-                  [
-                    "/etc/os-release"
-                    "/usr/lib/os-release"
-                  ]
-                  "/etc/hostname"
-                  "/run/udev"
-                  "/sys/class/net"
-                  "/sys/devices/virtual/net"
-                  "/sys/class/dmi"
-                  "/sys/devices/virtual/dmi"
-                  "/sys/block"
-                  "/sys/class/block"
-                  "/sys/dev/block"
-                  "/sys/devices/virtual/block"
-                  "/sys/devices/system/cpu"
-                ];
-              };
-            };
-          }
-        )
-
-        {
-          app = {
-            package = pkgs.teamspeak6-client;
-            binPath = "bin/TeamSpeak";
+          dbus.policies = {
+            "org.kde.*" = "own";
+            "org.freedesktop.FileManager1" = "talk";
           };
-
-          flatpak = {
-            appId = "com.nixpak.TeamSpeak";
-            desktopFile = "TeamSpeak.desktop";
-          };
-
-          # teamspeak6-client 的包装脚本没注入 GTK/GSettings schema，沙盒内缺 XDG_DATA_DIRS 会直接触发 GLib-GIO 崩溃
           bubblewrap = {
-            sockets.x11 = true;
-            tmpfs = [ "/dev/shm" ];
-            bind.ro = [ "/sys/devices/system/cpu" ];
-            env.XDG_DATA_DIRS = lib.concatStringsSep ":" [
-              "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}"
-              "${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}"
-            ];
+            shareUts = true;
+            bind = {
+              rw = [
+                [
+                  (sloth.mkdir (sloth.concat' sloth.appDir "/.xwechat"))
+                  (sloth.concat' sloth.homeDir "/.xwechat")
+                ]
+                [
+                  xwechatFilesDir
+                  (sloth.concat' sloth.homeDir "/xwechat_files")
+                ]
+                [
+                  xwechatFilesDir
+                  (sloth.concat' sloth.xdgDocumentsDir "/xwechat_files")
+                ]
+                sloth.xdgDownloadDir
+              ];
+              ro = [
+                "/etc/machine-id"
+                [
+                  "/etc/machine-id"
+                  "/var/lib/dbus/machine-id"
+                ]
+                [
+                  "/etc/machine-id"
+                  "/usr/local/var/lib/dbus/machine-id"
+                ]
+                "/etc/os-release"
+                [
+                  "/etc/os-release"
+                  "/usr/lib/os-release"
+                ]
+                "/etc/hostname"
+                "/run/udev"
+                "/sys/class/net"
+                "/sys/devices/virtual/net"
+                "/sys/class/dmi"
+                "/sys/devices/virtual/dmi"
+                "/sys/block"
+                "/sys/class/block"
+                "/sys/dev/block"
+                "/sys/devices/virtual/block"
+                "/sys/devices/system/cpu"
+              ];
+            };
           };
-        }
-      ];
+        };
+
+      teamspeakApp = {
+        app = {
+          package = pkgs.teamspeak6-client;
+          binPath = "bin/TeamSpeak";
+        };
+        flatpak = {
+          appId = "com.nixpak.TeamSpeak";
+          desktopFile = "TeamSpeak.desktop";
+        };
+        bubblewrap = {
+          sockets.x11 = true;
+          tmpfs = [ "/dev/shm" ];
+          bind.ro = [ "/sys/devices/system/cpu" ];
+          env.XDG_DATA_DIRS = lib.concatStringsSep ":" [
+            "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}"
+            "${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}"
+          ];
+        };
+      };
     in
     {
-      home.packages = map mkGuiSandbox sandboxedApps;
+      home.packages = map mkGuiSandbox [
+        qqApp
+        wechatApp
+        teamspeakApp
+      ];
     };
 }

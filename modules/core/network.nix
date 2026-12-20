@@ -49,5 +49,25 @@ in
       allowedTCPPorts = [ 53317 ]; # LocalSend
       allowedUDPPorts = allowedTCPPorts;
     };
+
+    preservation.preserveAt."/persist".directories = [
+      "/var/lib/NetworkManager"
+      {
+        directory = "/var/lib/iwd";
+        mode = "0700";
+      }
+      "/var/lib/cups"
+      {
+        directory = "/var/lib/lockdown";
+        user = "usbmux";
+        group = "usbmux";
+        mode = "2775";
+      }
+      {
+        directory = "/var/lib/colord";
+        user = "colord";
+        group = "colord";
+      }
+    ];
   };
 }

@@ -34,12 +34,7 @@ _:
           if [ ! -f "$lrc_path" ]; then
             lyrics="$(
               ffprobe -v quiet -print_format json -show_entries format_tags "$audio_path" \
-                | jq -r '
-                    (.format.tags // {})
-                    | to_entries
-                    | map(select((.key | ascii_downcase) | test("^(lyrics|unsyncedlyrics|syncedlyrics|uslt)")))
-                    | .[0].value // empty
-                  ' \
+                | jq -r '(.format.tags // {}) | to_entries | map(select((.key | ascii_downcase) | test("^(lyrics|unsyncedlyrics|syncedlyrics|uslt)"))) | .[0].value // empty' \
                 | tr -d '\r'
             )"
             [ -n "$lyrics" ] || exit 0

@@ -43,6 +43,7 @@ in
             hm.packages
 
             hm.browser
+            hm.capture
             hm.editor
             hm.file-manager
             hm.git

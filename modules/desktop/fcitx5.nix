@@ -21,21 +21,14 @@ _:
     };
 
   flake.modules.homeManager.fcitx5 =
+    { osConfig, pkgs, ... }:
     {
-      config,
-      osConfig,
-      pkgs,
-      ...
-    }:
-    let
-      themeStatePath = "${config.home.homeDirectory}/.local/state/caelestia/theme/fcitx5-theme.conf";
-    in
-    {
-      home.file.".config/caelestia/templates/fcitx5-theme.conf".source =
-        ../_assets/fcitx5/caelestia-fcitx5-theme.conf;
-
-      xdg.dataFile."fcitx5/themes/caelestia/theme.conf".source =
-        config.lib.file.mkOutOfStoreSymlink themeStatePath;
+      programs.caelestia.userTemplates."fcitx5-theme.conf" = {
+        template = ../_assets/fcitx5/caelestia-fcitx5-theme.conf;
+        target = "fcitx5/themes/caelestia/theme.conf";
+        targetBase = "data";
+        reloadExec = "-${pkgs.systemd}/bin/busctl --user call org.fcitx.Fcitx5 /controller org.fcitx.Fcitx.Controller1 ReloadAddonConfig s classicui";
+      };
 
       systemd.user.services.fcitx5 = {
         Unit = {
@@ -50,20 +43,6 @@ _:
           RestartSec = 2;
         };
         Install.WantedBy = [ "graphical-session.target" ];
-      };
-
-      systemd.user.paths.fcitx5-theme-reload = {
-        Unit.Description = "Watch Caelestia Fcitx5 theme changes";
-        Path.PathChanged = themeStatePath;
-        Install.WantedBy = [ "graphical-session.target" ];
-      };
-
-      systemd.user.services.fcitx5-theme-reload = {
-        Unit.Description = "Reload Fcitx5 classicui after Caelestia theme update";
-        Service = {
-          Type = "oneshot";
-          ExecStart = "-${pkgs.systemd}/bin/busctl --user call org.fcitx.Fcitx5 /controller org.fcitx.Fcitx.Controller1 ReloadAddonConfig s classicui";
-        };
       };
 
       xdg.configFile."fcitx5/profile" = {

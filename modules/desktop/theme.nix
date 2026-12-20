@@ -2,77 +2,87 @@ _:
 
 {
   flake.modules.homeManager.theme =
-    { config, pkgs, ... }:
     {
-      dconf = {
-        enable = true;
-        settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    {
+      options.theme.fontPackages = lib.mkOption {
+        type = lib.types.listOf lib.types.package;
+        default = with pkgs; [
+          eb-garamond
+          noto-fonts
+          noto-fonts-color-emoji
+          noto-fonts-cjk-sans
+          noto-fonts-cjk-serif
+          maple-mono.NF-CN
+        ];
       };
 
-      qt = {
-        enable = true;
-        platformTheme = {
-          name = "qtengine";
-          package = pkgs.qtengine;
+      config = {
+        dconf = {
+          enable = true;
+          settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
         };
-        # style 名称由 Caelestia 写入 ~/.config/qtengine/config.json
-        style.package = pkgs.darkly;
-      };
 
-      gtk = {
-        enable = true;
-        theme = {
-          name = "adw-gtk3-dark";
-          package = pkgs.adw-gtk3;
+        qt = {
+          enable = true;
+          platformTheme = {
+            name = "qtengine";
+            package = pkgs.qtengine;
+          };
+          style.package = pkgs.darkly;
         };
-        iconTheme = {
-          name = "Papirus-Dark";
-          package = pkgs.papirus-icon-theme;
-        };
-        gtk2.configLocation = "${config.xdg.configHome}/gtk-2.0/gtkrc";
-        gtk3.extraConfig = {
-          gtk-application-prefer-dark-theme = true;
-        };
-      };
 
-      fonts.fontconfig = {
-        enable = true;
-        antialiasing = true;
-        hinting = "slight";
-        subpixelRendering = "rgb";
-        defaultFonts = {
-          sansSerif = [
-            "Noto Sans"
-            "Noto Sans CJK SC"
-          ];
-          serif = [
-            "EB Garamond"
-            "Noto Serif CJK SC"
-          ];
-          monospace = [
-            "Maple Mono NF CN"
-            "Cascadia Code"
-          ];
-          emoji = [ "Noto Color Emoji" ];
+        gtk = {
+          enable = true;
+          theme = {
+            name = "adw-gtk3-dark";
+            package = pkgs.adw-gtk3;
+          };
+          iconTheme = {
+            name = "Papirus-Dark";
+            package = pkgs.papirus-icon-theme;
+          };
+          gtk2.configLocation = "${config.xdg.configHome}/gtk-2.0/gtkrc";
+          gtk3.extraConfig = {
+            gtk-application-prefer-dark-theme = true;
+          };
         };
-      };
 
-      home.packages = with pkgs; [
-        cascadia-code
-        eb-garamond
-        noto-fonts
-        noto-fonts-color-emoji
-        noto-fonts-cjk-sans
-        noto-fonts-cjk-serif
-        maple-mono.NF-CN
-      ];
+        fonts.fontconfig = {
+          enable = true;
+          antialiasing = true;
+          hinting = "slight";
+          subpixelRendering = "rgb";
+          defaultFonts = {
+            sansSerif = [
+              "Noto Sans"
+              "Noto Sans CJK SC"
+            ];
+            serif = [
+              "EB Garamond"
+              "Noto Serif CJK SC"
+            ];
+            monospace = [
+              "Maple Mono NF CN"
+              "Cascadia Code"
+            ];
+            emoji = [ "Noto Color Emoji" ];
+          };
+        };
 
-      home.pointerCursor = {
-        enable = true;
-        name = "Bibata-Modern-Classic";
-        size = 24;
-        package = pkgs.bibata-cursors;
-        gtk.enable = true;
+        home.packages = [ pkgs.cascadia-code ] ++ config.theme.fontPackages;
+
+        home.pointerCursor = {
+          enable = true;
+          name = "Bibata-Modern-Classic";
+          size = 24;
+          package = pkgs.bibata-cursors;
+          gtk.enable = true;
+        };
       };
     };
 }

@@ -2,37 +2,23 @@
 
 {
   flake.modules.homeManager.file-manager =
-    {
-      config,
-      lib,
-      pkgs,
-      ...
-    }:
+    { pkgs, ... }:
     {
       imports = [
         inputs.luciole.homeModules.default
       ];
 
-      # Caelestia 原生用户模板：scheme 变化时由 caelestia 展开到 state 下
-      home.file.".config/caelestia/templates/yazi-flavor.toml".source =
-        ../../_assets/themes/caelestia-yazi-theme.toml;
-      home.file.".config/caelestia/templates/luciole-colors.toml".source =
-        ../../_assets/themes/caelestia-luciole-theme.toml;
-
-      # 配色文件指向 Caelestia 生成的 state 路径，不随 Home Manager 代际固定
-      home.file.".config/yazi/flavors/caelestia.yazi/flavor.toml".source =
-        config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.local/state/caelestia/theme/yazi-flavor.toml";
-      xdg.configFile."luciole/colors.toml".source =
-        config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.local/state/caelestia/theme/luciole-colors.toml";
-
-      # Caelestia 还没生成主题时，给 Yazi 一个空 flavor
-      home.activation.yazi-caelestia-theme = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-        flavor="$HOME/.local/state/caelestia/theme/yazi-flavor.toml"
-        if [ ! -e "$flavor" ]; then
-          mkdir -p "$(dirname "$flavor")"
-          : > "$flavor"
-        fi
-      '';
+      programs.caelestia.userTemplates = {
+        "yazi-flavor.toml" = {
+          template = ../../_assets/themes/caelestia-yazi-theme.toml;
+          target = "yazi/flavors/caelestia.yazi/flavor.toml";
+          ensureEmpty = true;
+        };
+        "luciole-colors.toml" = {
+          template = ../../_assets/themes/caelestia-luciole-theme.toml;
+          target = "luciole/colors.toml";
+        };
+      };
 
       programs.luciole = {
         enable = true;

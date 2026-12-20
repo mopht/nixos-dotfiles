@@ -3,20 +3,20 @@
 {
   flake.modules.homeManager.editor =
     { pkgs, ... }:
+    let
+      editorVars = {
+        EDITOR = "nvim";
+        VISUAL = "nvim";
+      };
+    in
     {
       home.packages = [
         inputs.nvim-dotfiles.packages.${pkgs.stdenv.hostPlatform.system}.default
         pkgs.neovide
       ];
 
-      systemd.user.sessionVariables = {
-        EDITOR = "nvim";
-        VISUAL = "nvim";
-      };
-      home.sessionVariables = {
-        EDITOR = "nvim";
-        VISUAL = "nvim";
-      };
+      systemd.user.sessionVariables = editorVars;
+      home.sessionVariables = editorVars;
 
       programs.helix = {
         enable = true;
