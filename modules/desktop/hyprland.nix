@@ -11,7 +11,7 @@ in
       environment.sessionVariables = {
         QS_ICON_THEME = "Papirus-Dark";
         NIXOS_OZONE_WL = "1";
-        # Qt6 优先 Wayland，插件缺失时回退 xcb；Qt5 的 OnlyOffice 在 nixpak.nix 单独钉回 xcb
+        # Qt 优先 Wayland，缺失 wayland 插件时（如自带 Qt5 的应用）自动回退 xcb
         QT_QPA_PLATFORM = "wayland;xcb";
       };
 

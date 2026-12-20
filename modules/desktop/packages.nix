@@ -80,6 +80,7 @@ _:
 
         # 文档与图像
         apostrophe
+        onlyoffice-desktopeditors
         upscayl
 
         # 桌面与系统

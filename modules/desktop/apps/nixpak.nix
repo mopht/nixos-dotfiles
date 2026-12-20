@@ -262,37 +262,6 @@
           }
         )
 
-        (
-          { sloth, ... }:
-          {
-            app = {
-              package = pkgs.onlyoffice-desktopeditors;
-              binPath = "bin/onlyoffice-desktopeditors";
-            };
-
-            flatpak = {
-              appId = "com.nixpak.OnlyOffice";
-              desktopFile = "onlyoffice-desktopeditors.desktop";
-            };
-
-            # OnlyOffice 自带 Qt5 + CEF，走 XWayland（xcb）；需要共享 IPC（X11 MIT-SHM）
-            # 并通过 bind.dev 挂载 /dev/shm（NixPak 会把 --dev /dev 排在 --tmpfs 后面，用 tmpfs 会被覆盖）
-            bubblewrap = {
-              sockets.x11 = true;
-              shareIpc = true;
-              env.QT_QPA_PLATFORM = "xcb";
-              bind = {
-                dev = [ "/dev/shm" ];
-                rw = [
-                  sloth.xdgDocumentsDir
-                  sloth.xdgDownloadDir
-                  sloth.xdgDesktopDir
-                ];
-              };
-            };
-          }
-        )
-
         {
           app = {
             package = pkgs.teamspeak6-client;
