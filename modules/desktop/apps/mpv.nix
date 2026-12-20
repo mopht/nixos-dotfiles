@@ -16,33 +16,11 @@ _:
           map (s: "${pkgs.anime4k}/${s}.glsl") ([ "Anime4K_Clamp_Highlights" ] ++ shaders)
         );
 
-      anime4k-720p-a = mkShaders [
-        "Anime4K_Restore_CNN_M"
-        "Anime4K_Upscale_CNN_x2_L"
-      ];
-      anime4k-720p-sharp = mkShaders [
-        "Anime4K_Restore_CNN_M"
-        "Anime4K_Thin_HQ"
-        "Anime4K_Darken_HQ"
-        "Anime4K_Upscale_CNN_x2_L"
-      ];
-      anime4k-720p-denoise = mkShaders [
-        "Anime4K_Upscale_Denoise_CNN_x2_L"
-      ];
+      mkShaderBind =
+        label: shaders:
+        ''no-osd change-list glsl-shaders set "${mkShaders shaders}"; show-text "Anime4K: 720p->1080p (${label})"'';
 
-      anime4k-720p-a-VL = mkShaders [
-        "Anime4K_Restore_CNN_L"
-        "Anime4K_Upscale_CNN_x2_VL"
-      ];
-      anime4k-720p-sharp-VL = mkShaders [
-        "Anime4K_Restore_CNN_L"
-        "Anime4K_Thin_HQ"
-        "Anime4K_Darken_HQ"
-        "Anime4K_Upscale_CNN_x2_VL"
-      ];
-      anime4k-720p-denoise-VL = mkShaders [
-        "Anime4K_Upscale_Denoise_CNN_x2_VL"
-      ];
+      uoscVolume = cmd: "no-osd ${cmd}; script-message-to uosc flash-elements volume";
     in
     {
       programs.mpv = {
@@ -96,29 +74,43 @@ _:
           MBTN_LEFT = "cycle pause";
           w = "cycle window-maximized";
           t = "cycle border";
-          UP = "no-osd add volume 5; script-message-to uosc flash-elements volume";
-          DOWN = "no-osd add volume -5; script-message-to uosc flash-elements volume";
-          WHEEL_UP = "no-osd add volume 2; script-message-to uosc flash-elements volume";
-          WHEEL_DOWN = "no-osd add volume -2; script-message-to uosc flash-elements volume";
-          m = "no-osd cycle mute; script-message-to uosc flash-elements volume";
+          UP = uoscVolume "add volume 5";
+          DOWN = uoscVolume "add volume -5";
+          WHEEL_UP = uoscVolume "add volume 2";
+          WHEEL_DOWN = uoscVolume "add volume -2";
+          m = uoscVolume "cycle mute";
           d = "cycle sub-visibility";
           c = "cycle sub";
           "[" = "playlist-prev";
           "]" = "playlist-next";
           z = "set speed 1.0";
 
-          "Ctrl+1" =
-            ''no-osd change-list glsl-shaders set "${anime4k-720p-a}"; show-text "Anime4K: 720p->1080p (L Balanced)"'';
-          "Ctrl+2" =
-            ''no-osd change-list glsl-shaders set "${anime4k-720p-sharp}"; show-text "Anime4K: 720p->1080p (L Ultra Sharp)"'';
-          "Ctrl+3" =
-            ''no-osd change-list glsl-shaders set "${anime4k-720p-denoise}"; show-text "Anime4K: 720p->1080p (L Denoise)"'';
-          "Ctrl+5" =
-            ''no-osd change-list glsl-shaders set "${anime4k-720p-a-VL}"; show-text "Anime4K: 720p->1080p (VL Balanced)"'';
-          "Ctrl+6" =
-            ''no-osd change-list glsl-shaders set "${anime4k-720p-sharp-VL}"; show-text "Anime4K: 720p->1080p (VL Ultra Sharp)"'';
-          "Ctrl+7" =
-            ''no-osd change-list glsl-shaders set "${anime4k-720p-denoise-VL}"; show-text "Anime4K: 720p->1080p (VL Denoise)"'';
+          "Ctrl+1" = mkShaderBind "L Balanced" [
+            "Anime4K_Restore_CNN_M"
+            "Anime4K_Upscale_CNN_x2_L"
+          ];
+          "Ctrl+2" = mkShaderBind "L Ultra Sharp" [
+            "Anime4K_Restore_CNN_M"
+            "Anime4K_Thin_HQ"
+            "Anime4K_Darken_HQ"
+            "Anime4K_Upscale_CNN_x2_L"
+          ];
+          "Ctrl+3" = mkShaderBind "L Denoise" [
+            "Anime4K_Upscale_Denoise_CNN_x2_L"
+          ];
+          "Ctrl+5" = mkShaderBind "VL Balanced" [
+            "Anime4K_Restore_CNN_L"
+            "Anime4K_Upscale_CNN_x2_VL"
+          ];
+          "Ctrl+6" = mkShaderBind "VL Ultra Sharp" [
+            "Anime4K_Restore_CNN_L"
+            "Anime4K_Thin_HQ"
+            "Anime4K_Darken_HQ"
+            "Anime4K_Upscale_CNN_x2_VL"
+          ];
+          "Ctrl+7" = mkShaderBind "VL Denoise" [
+            "Anime4K_Upscale_Denoise_CNN_x2_VL"
+          ];
           "Ctrl+0" = ''no-osd change-list glsl-shaders clr ""; show-text "GLSL Shaders: Cleared"'';
         };
 

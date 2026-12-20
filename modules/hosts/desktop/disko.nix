@@ -30,6 +30,33 @@ in
         };
       };
 
+      subvolumes = {
+        "@nix" = {
+          mountpoint = "/nix";
+          mountOptions = btrfsOpts;
+        };
+        "@persist" = {
+          mountpoint = "/persist";
+          mountOptions = btrfsOpts;
+        };
+        "@home" = {
+          mountpoint = "/home";
+          mountOptions = btrfsOpts;
+        };
+        "@cache" = {
+          mountpoint = "/home/${username}/.cache";
+          mountOptions = btrfsNofail;
+        };
+        "@var" = {
+          mountpoint = "/home/${username}/.var";
+          mountOptions = btrfsNofail;
+        };
+        "@atuin" = {
+          mountpoint = "/home/${username}/.local/share/atuin";
+          mountOptions = btrfsNofail;
+        };
+      };
+
       root = {
         size = "100%";
         label = "cryptroot";
@@ -41,43 +68,10 @@ in
             allowDiscards = true;
             bypassWorkqueues = true;
           };
-
           content = {
             type = "btrfs";
             extraArgs = [ "-f" ];
-
-            subvolumes = {
-              "@nix" = {
-                mountpoint = "/nix";
-                mountOptions = btrfsOpts;
-              };
-
-              "@persist" = {
-                mountpoint = "/persist";
-                mountOptions = btrfsOpts;
-              };
-
-              "@home" = {
-                mountpoint = "/home";
-                mountOptions = btrfsOpts;
-              };
-
-              "@cache" = {
-                mountpoint = "/home/${username}/.cache";
-                mountOptions = btrfsNofail;
-              };
-
-              "@var" = {
-                mountpoint = "/home/${username}/.var";
-                mountOptions = btrfsNofail;
-              };
-
-              # Atuin 历史数据库单独成卷，避免 /home 快照复制
-              "@atuin" = {
-                mountpoint = "/home/${username}/.local/share/atuin";
-                mountOptions = btrfsNofail;
-              };
-            };
+            inherit subvolumes;
           };
         };
       };

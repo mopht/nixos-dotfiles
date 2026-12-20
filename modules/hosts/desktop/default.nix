@@ -34,25 +34,25 @@ in
 
           users.${username}.imports = [
             hm.base
-            hm.hyprland
-            hm.fcitx5
             hm.caelestia
-            hm.theme
+            hm.fcitx5
+            hm.hyprland
             hm.mime
-            hm.shell
             hm.packages
+            hm.shell
+            hm.theme
 
             hm.browser
             hm.capture
             hm.editor
             hm.file-manager
             hm.git
-            hm.nixpak
-            hm.terminal
             hm.mpv
             hm.music
+            hm.nixpak
             hm.obs
             hm.swayimg
+            hm.terminal
           ];
         };
       }

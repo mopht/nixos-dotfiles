@@ -2,7 +2,30 @@
 
 {
   flake.modules.homeManager.file-manager =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
+    let
+      noSep = {
+        open = "";
+        close = "";
+      };
+
+      plainBorders =
+        lib.genAttrs
+          [
+            "which"
+            "confirm"
+            "spot"
+            "notify"
+            "pick"
+            "input"
+            "cmp"
+            "tasks"
+            "help"
+          ]
+          (_: {
+            border_set.as = "plain";
+          });
+    in
     {
       imports = [
         inputs.luciole.homeModules.default
@@ -173,50 +196,23 @@
           ];
         };
 
-        # 配色由运行时的 Caelestia flavor 提供；这里只保留结构样式
         theme = {
           flavor = {
             dark = "caelestia";
             light = "caelestia";
           };
 
-          indicator.padding = {
-            open = "";
-            close = "";
-          };
-
+          indicator.padding = noSep;
           tabs = {
-            sep_inner = {
-              open = "";
-              close = "";
-            };
-            sep_outer = {
-              open = "";
-              close = "";
-            };
+            sep_inner = noSep;
+            sep_outer = noSep;
           };
-
           status = {
-            sep_left = {
-              open = "";
-              close = "";
-            };
-            sep_right = {
-              open = "";
-              close = "";
-            };
+            sep_left = noSep;
+            sep_right = noSep;
           };
-
-          which.border_set.as = "plain";
-          confirm.border_set.as = "plain";
-          spot.border_set.as = "plain";
-          notify.border_set.as = "plain";
-          pick.border_set.as = "plain";
-          input.border_set.as = "plain";
-          cmp.border_set.as = "plain";
-          tasks.border_set.as = "plain";
-          help.border_set.as = "plain";
-        };
+        }
+        // plainBorders;
       };
     };
 }

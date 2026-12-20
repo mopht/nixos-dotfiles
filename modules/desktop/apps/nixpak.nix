@@ -260,8 +260,10 @@
         };
         bubblewrap = {
           sockets.x11 = true;
-          tmpfs = [ "/dev/shm" ];
-          bind.ro = [ "/sys/devices/system/cpu" ];
+          bind = {
+            dev = [ "/dev/shm" ];
+            ro = [ "/sys/devices/system/cpu" ];
+          };
           env.XDG_DATA_DIRS = lib.concatStringsSep ":" [
             "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}"
             "${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}"
