@@ -57,6 +57,8 @@ _:
         ll = "ls -l";
         la = "ls -a";
         nv = "neovide";
+        lg = "lazygit";
+        lj = "lazyjj";
       };
     };
 

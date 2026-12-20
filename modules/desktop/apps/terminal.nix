@@ -47,6 +47,9 @@ _:
           confirm_os_window_close = 0;
           background_opacity = 0.45;
           enable_audio_bell = false;
+          scrollback_lines = 10000;
+          strip_trailing_spaces = "smart";
+          repaint_delay = 6;
           font_family = "Maple Mono NF CN";
           font_size = 17.0;
           shell = "nu";

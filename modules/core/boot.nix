@@ -50,6 +50,8 @@
       # tmpfs 根目录下 machine-id 默认每次启动随机生成，这里固定成固件里的值
       boot.kernelParams = [
         "quiet"
+        "udev.log_level=3"
+        "rd.udev.log_level=3"
         "systemd.machine_id=firmware"
       ];
 

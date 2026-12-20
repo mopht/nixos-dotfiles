@@ -114,6 +114,10 @@ in
     services.cliphist = {
       enable = true;
       allowImages = true;
+      extraOptions = [
+        "-max-items"
+        "200"
+      ];
     };
 
     services.wl-clip-persist = {

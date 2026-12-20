@@ -49,6 +49,11 @@
       flake = false;
     };
 
+    nvim-dotfiles = {
+      url = "github:mopht/nvim-dotfiles";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # 命中 noctalia.cachix.org 二进制缓存不能 follows nixpkgs，且跟踪 cachix 分支
     luciole.url = "github:noctalia-dev/luciole/cachix";
 

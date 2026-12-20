@@ -90,12 +90,7 @@ _:
         antigravity-cli
 
         # 开发
-        neovim
-        neovide
         cargo
-        tree-sitter
-        tree-sitter-grammars.tree-sitter-koka
-        lua-language-server
         lazyjj
 
         # 媒体工具

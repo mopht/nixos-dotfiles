@@ -66,6 +66,8 @@ in
         KeepFree = "2G";
       };
 
+      systemd.settings.Manager.DefaultTimeoutStopSec = "15s";
+
       systemd.oomd = {
         enable = true;
         enableUserSlices = true;

@@ -13,6 +13,8 @@ in
           user.name = username;
           include.path = osConfig.sops.templates."user-email.toml".path;
           init.defaultBranch = "main";
+          core.quotepath = false;
+          branch.sort = "-committerdate";
           pull.rebase = true;
           push.autoSetupRemote = true;
           fetch.prune = true;

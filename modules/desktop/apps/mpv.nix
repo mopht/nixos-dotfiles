@@ -70,7 +70,10 @@ _:
           target-colorspace-hint = false;
           autocreate-playlist = "filter";
           save-position-on-quit = true;
+          keep-open = true;
           force-window = "immediate";
+          screenshot-directory = "${config.home.homeDirectory}/Pictures/Screenshots/mpv";
+          screenshot-format = "png";
 
           profile = "high-quality";
           hwdec = "vaapi";
