@@ -18,6 +18,19 @@ in
       ];
     };
 
+    # Btrfs 后台块级去重：128MB 哈希表适配 512GB NVMe，限制负载避免干扰前台交互
+    services.beesd.filesystems.nvme = {
+      spec = "/dev/mapper/cryptroot";
+      hashTableSizeMB = 128;
+      verbosity = "notice";
+      extraOptions = [
+        "--loadavg-target"
+        "2.0"
+        "--thread-count"
+        "2"
+      ];
+    };
+
     services.btrbk = {
       ioSchedulingClass = "idle";
       instances.btrbk = {

@@ -80,7 +80,6 @@ _:
 
         # 文档与图像
         apostrophe
-        swayimg
         upscayl
 
         # 桌面与系统

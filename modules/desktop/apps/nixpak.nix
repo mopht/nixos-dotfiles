@@ -203,56 +203,60 @@
               "org.freedesktop.FileManager1" = "talk";
             };
 
-            bubblewrap.bind = {
-              rw =
-                let
-                  xwechatFilesDir = sloth.mkdir (sloth.concat' sloth.appDir "/xwechat_files");
-                in
-                [
+            bubblewrap = {
+              shareUts = true;
+              bind = {
+                rw =
+                  let
+                    xwechatFilesDir = sloth.mkdir (sloth.concat' sloth.appDir "/xwechat_files");
+                  in
                   [
-                    (sloth.mkdir (sloth.concat' sloth.appDir "/.xwechat"))
-                    (sloth.concat' sloth.homeDir "/.xwechat")
-                  ]
-                  # 同时绑定 ~/xwechat_files 与 ~/Documents/xwechat_files，兼容默认路径与 Flatpak 迁移数据
-                  [
-                    xwechatFilesDir
-                    (sloth.concat' sloth.homeDir "/xwechat_files")
-                  ]
-                  [
-                    xwechatFilesDir
-                    (sloth.concat' sloth.xdgDocumentsDir "/xwechat_files")
-                  ]
-                  sloth.xdgDownloadDir
-                ];
+                    [
+                      (sloth.mkdir (sloth.concat' sloth.appDir "/.xwechat"))
+                      (sloth.concat' sloth.homeDir "/.xwechat")
+                    ]
+                    # 同时绑定 ~/xwechat_files 与 ~/Documents/xwechat_files，兼容默认路径与 Flatpak 迁移数据
+                    [
+                      xwechatFilesDir
+                      (sloth.concat' sloth.homeDir "/xwechat_files")
+                    ]
+                    [
+                      xwechatFilesDir
+                      (sloth.concat' sloth.xdgDocumentsDir "/xwechat_files")
+                    ]
+                    sloth.xdgDownloadDir
+                  ];
 
-              # 微信会读取 machine-id、os-release、网卡 MAC、DMI 与 lsblk 序列号做设备指纹；
-              # 缺了这些只读标识会退化成随机/残缺设备号，触发登录风控和反复实名认证。
-              ro = [
-                "/etc/machine-id"
-                [
+                # 微信会读取 machine-id、os-release、网卡 MAC、DMI 与 lsblk（依赖 /run/udev）序列号做设备指纹；
+                # 缺了这些只读标识会退化成残缺设备号，触发风控、反复手机确认且不给自动登录。
+                ro = [
                   "/etc/machine-id"
-                  "/var/lib/dbus/machine-id"
-                ]
-                [
-                  "/etc/machine-id"
-                  "/usr/local/var/lib/dbus/machine-id"
-                ]
-                "/etc/os-release"
-                [
+                  [
+                    "/etc/machine-id"
+                    "/var/lib/dbus/machine-id"
+                  ]
+                  [
+                    "/etc/machine-id"
+                    "/usr/local/var/lib/dbus/machine-id"
+                  ]
                   "/etc/os-release"
-                  "/usr/lib/os-release"
-                ]
-                "/etc/hostname"
-                "/sys/class/net"
-                "/sys/devices/virtual/net"
-                "/sys/class/dmi"
-                "/sys/devices/virtual/dmi"
-                "/sys/block"
-                "/sys/class/block"
-                "/sys/dev/block"
-                "/sys/devices/virtual/block"
-                "/sys/devices/system/cpu"
-              ];
+                  [
+                    "/etc/os-release"
+                    "/usr/lib/os-release"
+                  ]
+                  "/etc/hostname"
+                  "/run/udev"
+                  "/sys/class/net"
+                  "/sys/devices/virtual/net"
+                  "/sys/class/dmi"
+                  "/sys/devices/virtual/dmi"
+                  "/sys/block"
+                  "/sys/class/block"
+                  "/sys/dev/block"
+                  "/sys/devices/virtual/block"
+                  "/sys/devices/system/cpu"
+                ];
+              };
             };
           }
         )
@@ -270,15 +274,20 @@
               desktopFile = "onlyoffice-desktopeditors.desktop";
             };
 
-            # OnlyOffice 自带 Qt5，走 XWayland（xcb）；挂载文档常用目录便于文件管理器双击直开
+            # OnlyOffice 自带 Qt5 + CEF，走 XWayland（xcb）；需要共享 IPC（X11 MIT-SHM）
+            # 并通过 bind.dev 挂载 /dev/shm（NixPak 会把 --dev /dev 排在 --tmpfs 后面，用 tmpfs 会被覆盖）
             bubblewrap = {
               sockets.x11 = true;
+              shareIpc = true;
               env.QT_QPA_PLATFORM = "xcb";
-              bind.rw = [
-                sloth.xdgDocumentsDir
-                sloth.xdgDownloadDir
-                sloth.xdgDesktopDir
-              ];
+              bind = {
+                dev = [ "/dev/shm" ];
+                rw = [
+                  sloth.xdgDocumentsDir
+                  sloth.xdgDownloadDir
+                  sloth.xdgDesktopDir
+                ];
+              };
             };
           }
         )

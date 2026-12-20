@@ -12,6 +12,7 @@ in
       ];
 
       nix = {
+        channel.enable = false;
         registry.nixpkgs.flake = inputs.nixpkgs;
 
         # 构建不影响前台交互
@@ -49,6 +50,7 @@ in
 
           min-free = 15 * 1024 * 1024 * 1024;
           max-free = 30 * 1024 * 1024 * 1024;
+          download-buffer-size = 256 * 1024 * 1024;
 
           trusted-users = [ username ];
 
@@ -93,6 +95,13 @@ in
           dates = "weekly";
           extraArgs = "--keep-since 14d --keep 10 --keep-one";
         };
+      };
+
+      # 自动清理长期未用的 direnv / nix-build GC root，配合 nh clean 回收空间
+      services.angrr = {
+        enable = true;
+        period = "14d";
+        timer.enable = true;
       };
 
       # 来自 nix-index-database：`,` 后接包名即可临时运行

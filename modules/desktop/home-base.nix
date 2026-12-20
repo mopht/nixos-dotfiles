@@ -14,12 +14,18 @@ in
       home.sessionVariables = {
         CARGO_HOME = "${config.xdg.cacheHome}/cargo";
         HISTFILE = "${config.xdg.stateHome}/bash/history";
+        SSH_AUTH_SOCK = "${config.home.homeDirectory}/.bitwarden-ssh-agent.sock";
+      };
+
+      systemd.user.sessionVariables = {
+        SSH_AUTH_SOCK = "${config.home.homeDirectory}/.bitwarden-ssh-agent.sock";
       };
 
       programs.ssh = {
         enable = true;
         enableDefaultConfig = false;
         settings."*" = {
+          IdentityAgent = "~/.bitwarden-ssh-agent.sock";
           ControlMaster = "auto";
           ControlPath = "/run/user/%i/ssh-%C";
           ControlPersist = "10m";

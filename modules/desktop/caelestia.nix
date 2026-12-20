@@ -78,6 +78,7 @@
           ];
           PartOf = [ "graphical-session.target" ];
           ConditionEnvironment = "WAYLAND_DISPLAY";
+          X-RestartIfChanged = false;
         };
 
         Service = {
@@ -91,8 +92,13 @@
                 pkgs.coreutils
               ];
               text = ''
+                # 同一登录会话只锁一次，避免 nh os switch 重载用户服务时误锁屏
+                stamp="''${XDG_RUNTIME_DIR:-/tmp}/caelestia-autolocked"
+                [ -e "$stamp" ] && exit 0
+
                 for _ in $(seq 1 25); do
                   if caelestia shell lock lock 2>/dev/null; then
+                    : > "$stamp"
                     exit 0
                   fi
                   sleep 0.2
