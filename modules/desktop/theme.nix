@@ -37,13 +37,16 @@ _:
 
       fonts.fontconfig = {
         enable = true;
+        antialiasing = true;
+        hinting = "slight";
+        subpixelRendering = "rgb";
         defaultFonts = {
           sansSerif = [
             "Noto Sans"
             "Noto Sans CJK SC"
           ];
           serif = [
-            "Noto Serif"
+            "EB Garamond"
             "Noto Serif CJK SC"
           ];
           monospace = [
@@ -56,6 +59,7 @@ _:
 
       home.packages = with pkgs; [
         cascadia-code
+        eb-garamond
         noto-fonts
         noto-fonts-color-emoji
         noto-fonts-cjk-sans

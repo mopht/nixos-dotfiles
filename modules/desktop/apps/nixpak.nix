@@ -23,6 +23,7 @@
           fonts = {
             enable = true;
             fonts = with pkgs; [
+              eb-garamond
               noto-fonts
               noto-fonts-cjk-sans
               noto-fonts-cjk-serif

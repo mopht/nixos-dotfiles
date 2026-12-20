@@ -25,8 +25,8 @@ _:
 
         -- Text overlay (press 'i' or 't' to toggle)
         swayimg.text.visible = false
-        swayimg.text.font = "Maple Mono NF CN"
-        swayimg.text.size = 18
+        swayimg.text.font = "EB Garamond"
+        swayimg.text.size = 20
         swayimg.text.padding = 12
         swayimg.text.color = 0xffe0e0e0
         swayimg.text.background = 0x88181825

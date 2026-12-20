@@ -22,8 +22,8 @@ _:
         config = {
           default_dark_mode = "1";
           should_launch_new_window = "1";
-          ui_font = "Noto Sans CJK SC";
-          font_size = "14";
+          ui_font = "EB Garamond";
+          font_size = "16";
         };
       };
 
@@ -92,6 +92,7 @@ _:
         # 开发
         neovim
         neovide
+        cargo
         tree-sitter
         tree-sitter-grammars.tree-sitter-koka
         lua-language-server
