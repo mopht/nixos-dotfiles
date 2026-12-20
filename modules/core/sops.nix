@@ -14,7 +14,6 @@ in
       sops = {
         defaultSopsFile = ../../secrets/secrets.yaml;
         defaultSopsFormat = "yaml";
-        # 直接从 /persist 读取密钥，避免 preservation 挂载前 neededForUsers 阶段竞态
         age.keyFile = "/persist/var/lib/sops-nix/key.txt";
 
         secrets.user-passwd.neededForUsers = true;
@@ -39,13 +38,11 @@ in
           mode = "0400";
         };
 
-        # sunsetr 经纬度（geo.toml），由 ~/.config/sunsetr/geo.toml 软链指向
         secrets.sunsetr-geo = {
           owner = username;
           mode = "0400";
         };
 
-        # 供 nix.nix 通过 !include 注入 GitHub API 令牌，避免匿名限流
         templates."nix-access-tokens.conf" = {
           owner = username;
           mode = "0400";
@@ -54,7 +51,6 @@ in
           '';
         };
 
-        # 供 git.nix 同时给 Git（include.path）与 Jujutsu（conf.d/email.toml）引入
         templates."user-email.toml" = {
           owner = username;
           mode = "0400";

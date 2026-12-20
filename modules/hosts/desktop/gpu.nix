@@ -29,7 +29,6 @@ _:
           ];
         };
 
-        # Intel Arc A750 (56a1)：默认走 xe，conservative 启动项切回 i915
         boot.kernelParams =
           if config.hardware.intelArc.useXe then
             [

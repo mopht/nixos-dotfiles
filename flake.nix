@@ -54,10 +54,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # 命中 noctalia.cachix.org 二进制缓存不能 follows nixpkgs，且跟踪 cachix 分支
+    # 命中二进制缓存不能 follows nixpkgs，且跟踪 cachix 分支
     luciole.url = "github:noctalia-dev/luciole/cachix";
-
-    # 命中 cache.lantian.pub/lantian 二进制缓存不能 follows nixpkgs，且跟踪 release 分支
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
 
     determinate.url = "github:DeterminateSystems/determinate";

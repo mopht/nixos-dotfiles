@@ -23,11 +23,6 @@ in
         # 避免 determinate-nixd 启动时改写 /etc/nix/nix.conf 与只读根目录冲突
         package = inputs.determinate.inputs.nix.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
-        optimise = {
-          automatic = true;
-          dates = [ "Sun *-*-* 20:00:00" ];
-        };
-
         settings = {
           experimental-features = [
             "nix-command"

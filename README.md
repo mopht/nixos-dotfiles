@@ -80,10 +80,10 @@ sudo sbctl status            # 查看 Secure Boot 与密钥状态
 sops secrets/secrets.yaml    # 编辑密文
 ```
 
-- **sops 密钥**：系统开机直接读 `/persist/var/lib/sops-nix/key.txt`，本地编辑读 `~/.config/sops/age/keys.txt`；重装或换机前记得备份这两份 key 和 `/persist/var/lib/sbctl`。
+- **sops 密钥**：系统开机读 `/persist/var/lib/sops-nix/key.txt`，本地编辑读 `~/.config/sops/age/keys.txt`；重装或换机前记得备份这两份 key 和 `/persist/var/lib/sbctl`。
 - **TPM2 自动解锁 LUKS2**：由 Lanzaboote `measuredBoot` 自动维护 `/var/lib/systemd/pcrlock.json` 与 `/boot/loader/credentials/`；重装或首次绑定时执行：
   ```nu
   sudo systemd-cryptenroll --wipe-slot=tpm2 --tpm2-device=auto --tpm2-pcrlock=/var/lib/systemd/pcrlock.json /dev/disk/by-partlabel/cryptroot
   ```
 - **应急与恢复**：`specialisation.conservative` 切回稳定内核 + `i915`，关闭 `scx-loader` 和 `lactd`；已开启 `kernel.sysrq = 1`，极端卡死可用 `Alt+SysRq+REISUB` 安全卸载 Btrfs 重启。
-- **自动清理**：`services.angrr` 定时过期 14 天未用的 `direnv` / `nix-build` GC root，配合 `programs.nh.clean`（每周清理，保留 14 天、至少 10 代）回收空间；`nix.optimise` 每周日 20:00 去重 store。
+- **自动清理**：`services.angrr` 定时过期 14 天未用的 `direnv` / `nix-build` GC root，配合 `programs.nh.clean`（每周清理，保留 14 天、至少 10 代）回收空间；存储去重统一交由 `beesd` 在 Btrfs 块级处理。

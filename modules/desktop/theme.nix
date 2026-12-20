@@ -15,7 +15,7 @@ _:
           name = "qtengine";
           package = pkgs.qtengine;
         };
-        # style 名称由 Caelestia 写入 ~/.config/qtengine/config.json（Darkly），这里只声明包
+        # style 名称由 Caelestia 写入 ~/.config/qtengine/config.json
         style.package = pkgs.darkly;
       };
 

@@ -6,6 +6,8 @@ _:
     {
       boot.kernelModules = [ "ntsync" ];
 
+      programs.gamescope.enable = true;
+      programs.gamescope.capSysNice = true;
       programs.gamemode = {
         enable = true;
         settings.general = {
@@ -13,8 +15,6 @@ _:
           inhibit_screensaver = 1;
         };
       };
-      programs.gamescope.enable = true;
-      programs.gamescope.capSysNice = true;
 
       hardware.steam-hardware.enable = true;
 

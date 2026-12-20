@@ -16,7 +16,7 @@ _:
     services.irqbalance.enable = true;
     services.bpftune.enable = true;
 
-    # sched_ext：默认 scx_lavd，可用 scxctl 在线切换
+    # 可用 scxctl 在线切换
     services.scx-loader = {
       enable = true;
       config.default_sched = "scx_lavd";

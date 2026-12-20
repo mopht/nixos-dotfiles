@@ -67,7 +67,6 @@ in
                 mountOptions = btrfsNofail;
               };
 
-              # 不参与 /home 的 hourly 快照：应用数据集中在 @var
               "@var" = {
                 mountpoint = "/home/${username}/.var";
                 mountOptions = btrfsNofail;

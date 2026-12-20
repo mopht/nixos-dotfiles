@@ -51,11 +51,9 @@ in
 
       security.sudo-rs = {
         enable = true;
-        # 0.2.13 起 pwfeedback 默认打开（输密码打星号），这里关掉
         extraConfig = "Defaults !pwfeedback";
       };
 
-      # 日志与崩溃转储都限量，避免长期占满根分区
       services.journald.settings.Journal = {
         Storage = "persistent";
         SystemMaxUse = "1G";
