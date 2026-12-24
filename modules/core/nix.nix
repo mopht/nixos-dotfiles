@@ -8,6 +8,7 @@ in
     { config, pkgs, ... }:
     {
       imports = [
+        inputs.iets.nixosModules.default
         inputs.nix-index-database.nixosModules.nix-index
       ];
 
@@ -19,10 +20,6 @@ in
         daemonCPUSchedPolicy = "batch";
         daemonIOSchedClass = "idle";
 
-        # Determinate Nix：直接用其 nix 包而不启用 determinate-nixd，
-        # 避免 determinate-nixd 启动时改写 /etc/nix/nix.conf 与只读根目录冲突
-        package = inputs.determinate.inputs.nix.packages.${pkgs.stdenv.hostPlatform.system}.default;
-
         settings = {
           experimental-features = [
             "nix-command"
@@ -31,9 +28,8 @@ in
             "auto-allocate-uids"
           ];
 
-          # 按需读取 Flake 源码（不整仓拷进 /nix/store）+ 自动并行求值 + cgroup 隔离构建进程
-          lazy-trees = true;
-          eval-cores = 0;
+          # lazy-trees = true;
+          # eval-cores = 0;
           use-cgroups = true;
           auto-allocate-uids = true;
           use-xdg-base-directories = true;
@@ -66,6 +62,11 @@ in
         extraOptions = ''
           !include ${config.sops.templates."nix-access-tokens.conf".path}
         '';
+      };
+
+      iets.classic = {
+        enable = true;
+        nix = inputs.determinate.inputs.nix.packages.${pkgs.stdenv.hostPlatform.system}.default;
       };
 
       # 把 cgroup 子树委派给 nix-daemon 管理
