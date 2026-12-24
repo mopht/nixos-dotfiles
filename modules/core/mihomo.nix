@@ -2,7 +2,12 @@ _:
 
 {
   flake.modules.nixos.mihomo =
-    { config, pkgs, ... }:
+    {
+      config,
+      pkgs,
+      lib,
+      ...
+    }:
     let
       mihomoStateDir = "/var/lib/mihomo-sub";
       mihomoFetchedFile = "${mihomoStateDir}/fetched.yaml";
@@ -132,94 +137,75 @@ _:
         };
       };
 
-      mihomoMerge = pkgs.writeShellApplication {
-        name = "mihomo-sub-merge";
-        runtimeInputs = with pkgs; [
-          coreutils
-          yq-go
-        ];
+      mihomoMerge = pkgs.writers.writeNuBin "mihomo-sub-merge" ''
+        ^${pkgs.coreutils}/bin/install -d -m 0700 "${mihomoStateDir}"
+        if not ("${mihomoFetchedFile}" | path exists) or (ls "${mihomoFetchedFile}" | first | get size) == 0B {
+          error make { msg: "fetched mihomo config is missing or empty" }
+        }
 
-        text = ''
-          install -d -m 0700 "${mihomoStateDir}"
-          [ -s "${mihomoFetchedFile}" ]
+        let content = (
+          open --raw "${mihomoFetchedFile}"
+          | from yaml
+          | reject -o port socks-port redir-port tproxy-port secret external-ui dns sniffer tun profile geox-url
+          | merge (open --raw "${mihomoOverride}" | from yaml)
+          | to yaml
+        )
 
-          tmp_out="$(mktemp "${mihomoStateDir}/config.yaml.XXXXXX")"
-          trap 'rm -f "$tmp_out"' EXIT
+        if ("${mihomoConfigFile}" | path exists) and (open --raw "${mihomoConfigFile}") == $content {
+          exit 0
+        }
 
-          # 保留机场订阅的 proxies / proxy-groups / rules，只覆写局部策略与冲突端口
-          yq '
-            del(
-              .port,
-              .["socks-port"],
-              .["redir-port"],
-              .["tproxy-port"],
-              .secret,
-              .["external-ui"],
-              .dns,
-              .sniffer,
-              .tun,
-              .profile,
-              .["geox-url"]
-            ) |
-            . * load("${mihomoOverride}")
-          ' "${mihomoFetchedFile}" > "$tmp_out"
+        let tmp_out = (mktemp --tmpdir-path "${mihomoStateDir}" "config.yaml.XXXXXX")
+        try {
+          $content | save --force $tmp_out
+          ^${pkgs.coreutils}/bin/chmod 0600 $tmp_out
+          mv --force $tmp_out "${mihomoConfigFile}"
+        } catch { |err|
+          rm --force $tmp_out
+          error make { msg: $err.msg }
+        }
+      '';
 
-          chmod 0600 "$tmp_out"
-          if [ ! -f "${mihomoConfigFile}" ] || ! cmp -s "$tmp_out" "${mihomoConfigFile}"; then
-            mv "$tmp_out" "${mihomoConfigFile}"
-          fi
-        '';
-      };
+      mihomoUpdate = pkgs.writers.writeNuBin "mihomo-sub-update" ''
+        ^${pkgs.coreutils}/bin/install -d -m 0700 "${mihomoStateDir}"
 
-      mihomoUpdate = pkgs.writeShellApplication {
-        name = "mihomo-sub-update";
-        runtimeInputs = with pkgs; [
-          coreutils
-          curl
-          systemd
-          util-linux
-          yq-go
-        ];
-        text = ''
-          install -d -m 0700 "${mihomoStateDir}"
-          exec 9>"${mihomoStateDir}/.lock"
-          flock -x 9
+        let sub_url = (open --raw "${config.sops.secrets.mihomo-subscribe.path}" | str trim)
+        if ($sub_url | is-empty) {
+          error make { msg: "mihomo-subscribe secret is empty" }
+        }
 
-          sub_url="$(tr -d '\r\n' < "${config.sops.secrets.mihomo-subscribe.path}")"
-          if [ -z "$sub_url" ]; then
-            echo "mihomo-subscribe secret is empty" >&2
-            exit 1
-          fi
+        let tmp_fetch = (mktemp --tmpdir-path "${mihomoStateDir}" "fetched.yaml.XXXXXX")
+        try {
+          $"url = \"($sub_url)\"\n"
+          | ^${pkgs.curl}/bin/curl -fsSL --retry 2 --connect-timeout 15 --max-time 60 -A "clash.meta" -K - -o $tmp_fetch
 
-          tmp_fetch="$(mktemp "${mihomoStateDir}/fetched.yaml.XXXXXX")"
-          trap 'rm -f "$tmp_fetch"' EXIT
+          let doc = (open --raw $tmp_fetch | from yaml)
+          let has_proxies = ($doc | get -o proxies | default [] | is-not-empty)
+          let has_providers = ($doc | get -o proxy-providers | default {} | is-not-empty)
+          if not ($has_proxies or $has_providers) {
+            error make { msg: "fetched subscription has no proxies or proxy-providers" }
+          }
 
-          # 通过 stdin 传给 curl，避免订阅链接出现在进程参数中
-          printf 'url = "%s"\n' "$sub_url" | curl -fsSL \
-            --retry 2 \
-            --connect-timeout 15 \
-            --max-time 60 \
-            -A "clash.meta" \
-            -K - \
-            -o "$tmp_fetch"
+          ^${pkgs.coreutils}/bin/chmod 0600 $tmp_fetch
+          let old_hash = if ("${mihomoConfigFile}" | path exists) {
+            open --raw "${mihomoConfigFile}" | hash sha256
+          } else {
+            ""
+          }
 
-          yq -e '(.proxies | length > 0) or (.["proxy-providers"] | length > 0)' "$tmp_fetch" >/dev/null
+          mv --force $tmp_fetch "${mihomoFetchedFile}"
+          ^${lib.getExe mihomoMerge}
 
-          chmod 0600 "$tmp_fetch"
-          old_hash=""
-          if [ -f "${mihomoConfigFile}" ]; then
-            old_hash="$(sha256sum "${mihomoConfigFile}" | cut -d' ' -f1)"
-          fi
-
-          mv "$tmp_fetch" "${mihomoFetchedFile}"
-          ${mihomoMerge}/bin/mihomo-sub-merge
-
-          new_hash="$(sha256sum "${mihomoConfigFile}" | cut -d' ' -f1)"
-          if [ "$old_hash" != "$new_hash" ] || ! systemctl is-active --quiet mihomo.service; then
-            systemctl restart mihomo.service
-          fi
-        '';
-      };
+          let new_hash = (open --raw "${mihomoConfigFile}" | hash sha256)
+          let is_active = (^${pkgs.systemd}/bin/systemctl is-active --quiet mihomo.service | complete).exit_code == 0
+          if ($old_hash != $new_hash) or (not $is_active) {
+            ^${pkgs.systemd}/bin/systemctl restart mihomo.service
+          }
+        } catch { |err|
+          rm --force $tmp_fetch
+          error make { msg: $err.msg }
+        }
+      '';
     in
     {
       services.mihomo = {
@@ -238,7 +224,7 @@ _:
         serviceConfig = {
           Type = "oneshot";
           RemainAfterExit = true;
-          ExecStart = "${mihomoMerge}/bin/mihomo-sub-merge";
+          ExecStart = lib.getExe mihomoMerge;
         };
       };
 
@@ -255,7 +241,9 @@ _:
         wants = [ "network-online.target" ];
         serviceConfig = {
           Type = "oneshot";
-          ExecStart = "${mihomoUpdate}/bin/mihomo-sub-update";
+          StateDirectory = "mihomo-sub";
+          StateDirectoryMode = "0700";
+          ExecStart = "${pkgs.util-linux}/bin/flock ${mihomoStateDir}/.lock ${lib.getExe mihomoUpdate}";
         };
       };
 
@@ -277,7 +265,9 @@ _:
         unitConfig.ConditionPathExists = "!${mihomoFetchedFile}";
         serviceConfig = {
           Type = "oneshot";
-          ExecStart = "${mihomoUpdate}/bin/mihomo-sub-update";
+          StateDirectory = "mihomo-sub";
+          StateDirectoryMode = "0700";
+          ExecStart = "${pkgs.util-linux}/bin/flock ${mihomoStateDir}/.lock ${lib.getExe mihomoUpdate}";
         };
       };
 

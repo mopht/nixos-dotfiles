@@ -2,13 +2,41 @@ _:
 
 {
   flake.modules.homeManager.terminal =
-    { pkgs, ... }:
     {
-      programs.caelestia.userTemplates."kitty-colors.conf" = {
-        template = ../../_assets/themes/caelestia-kitty-theme.conf;
-        target = "kitty/caelestia.conf";
-        ensureEmpty = true;
-        reloadExec = "-${pkgs.procps}/bin/pkill -USR1 -x kitty";
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      themeStatePath = "${config.home.homeDirectory}/.local/state/caelestia/theme/kitty-colors.conf";
+    in
+    {
+      home.file.".config/caelestia/templates/kitty-colors.conf".source =
+        ../../_assets/themes/caelestia-kitty-theme.conf;
+
+      xdg.configFile."kitty/caelestia.conf".source = config.lib.file.mkOutOfStoreSymlink themeStatePath;
+
+      home.activation.kitty-caelestia-theme = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+        theme="${themeStatePath}"
+        if [ ! -e "$theme" ]; then
+          mkdir -p "$(dirname "$theme")"
+          : > "$theme"
+        fi
+      '';
+
+      systemd.user.paths.kitty-theme-reload = {
+        Unit.Description = "Watch Caelestia Kitty theme changes";
+        Path.PathChanged = themeStatePath;
+        Install.WantedBy = [ "graphical-session.target" ];
+      };
+
+      systemd.user.services.kitty-theme-reload = {
+        Unit.Description = "Reload Kitty colors after Caelestia theme update";
+        Service = {
+          Type = "oneshot";
+          ExecStart = "-${pkgs.procps}/bin/pkill -USR1 -x kitty";
+        };
       };
 
       programs.kitty = {

@@ -2,8 +2,15 @@
 
 {
   flake.modules.homeManager.file-manager =
-    { lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
+      themeDir = "${config.home.homeDirectory}/.local/state/caelestia/theme";
+
       noSep = {
         open = "";
         close = "";
@@ -31,17 +38,27 @@
         inputs.luciole.homeModules.default
       ];
 
-      programs.caelestia.userTemplates = {
-        "yazi-flavor.toml" = {
-          template = ../../_assets/themes/caelestia-yazi-theme.toml;
-          target = "yazi/flavors/caelestia.yazi/flavor.toml";
-          ensureEmpty = true;
-        };
-        "luciole-colors.toml" = {
-          template = ../../_assets/themes/caelestia-luciole-theme.toml;
-          target = "luciole/colors.toml";
-        };
+      home.file = {
+        ".config/caelestia/templates/yazi-flavor.toml".source =
+          ../../_assets/themes/caelestia-yazi-theme.toml;
+        ".config/caelestia/templates/luciole-colors.toml".source =
+          ../../_assets/themes/caelestia-luciole-theme.toml;
       };
+
+      xdg.configFile = {
+        "yazi/flavors/caelestia.yazi/flavor.toml".source =
+          config.lib.file.mkOutOfStoreSymlink "${themeDir}/yazi-flavor.toml";
+        "luciole/colors.toml".source =
+          config.lib.file.mkOutOfStoreSymlink "${themeDir}/luciole-colors.toml";
+      };
+
+      home.activation.yazi-caelestia-theme = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+        flavor="${themeDir}/yazi-flavor.toml"
+        if [ ! -e "$flavor" ]; then
+          mkdir -p "$(dirname "$flavor")"
+          : > "$flavor"
+        fi
+      '';
 
       programs.luciole = {
         enable = true;

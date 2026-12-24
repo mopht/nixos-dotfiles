@@ -82,7 +82,7 @@
 
               ro = [
                 [
-                  "${pkgs.bash}/bin/sh"
+                  (lib.getExe' pkgs.bash "sh")
                   "/bin/sh"
                 ]
                 (sloth.concat' sloth.xdgConfigHome "/gtk-3.0")
@@ -105,7 +105,7 @@
           pkg,
           binName,
           desktopFile,
-          targetBin ? "${pkg}/bin/${binName}",
+          targetBin ? lib.getExe' pkg binName,
           wrapperArgs ? [ ],
         }:
         pkgs.runCommandLocal name
@@ -138,7 +138,7 @@
         pkg = pkgs.qq;
         binName = "qq";
         desktopFile = "qq.desktop";
-        targetBin = "${pkgs.xvfb-run}/bin/xvfb-run";
+        targetBin = lib.getExe pkgs.xvfb-run;
         wrapperArgs = [
           "--unset"
           "DISPLAY"
@@ -149,7 +149,7 @@
           "--add-flags"
           "0"
           "--add-flags"
-          "${pkgs.qq}/bin/qq"
+          (lib.getExe pkgs.qq)
         ];
       };
 

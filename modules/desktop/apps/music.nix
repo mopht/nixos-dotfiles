@@ -2,56 +2,62 @@ _:
 
 {
   flake.modules.homeManager.music =
-    { config, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     let
       tomlFormat = pkgs.formats.toml { };
       musicDir = "${config.home.homeDirectory}/Music/file";
       lyricsCacheDir = "${config.xdg.cacheHome}/rmpc/lyrics";
 
-      # MPD 不暴露内嵌歌词，切歌时抽成 .lrc 丢进缓存再通知 rmpc 索引
-      rmpcExtractLyrics = pkgs.writeShellApplication {
-        name = "rmpc-extract-lyrics";
-        runtimeInputs = with pkgs; [
-          coreutils
-          ffmpeg
-          jq
-          rmpc
-        ];
-        text = ''
-          [ "''${HAS_LRC:-}" = "true" ] && exit 0
-          rel="''${FILE:-}"
-          [ -n "$rel" ] || exit 0
+      rmpcExtractLyrics = pkgs.writers.writeNuBin "rmpc-extract-lyrics" ''
+        if ($env.HAS_LRC? | default "") == "true" { exit 0 }
+        let rel = ($env.FILE? | default "")
+        if ($rel | is-empty) { exit 0 }
 
-          audio_path="${musicDir}/$rel"
-          [ -f "$audio_path" ] || exit 0
+        let audio_path = ("${musicDir}" | path join $rel)
+        if ($audio_path | path type) != "file" { exit 0 }
 
-          if [ -n "''${LRC_FILE:-}" ]; then
-            lrc_path="$LRC_FILE"
-          else
-            lrc_path="${lyricsCacheDir}/''${rel%.*}.lrc"
-          fi
+        let lrc_env = ($env.LRC_FILE? | default "")
+        let lrc_path = if ($lrc_env | is-not-empty) {
+          $lrc_env
+        } else {
+          "${lyricsCacheDir}" | path join ($rel | path parse | update extension "lrc" | path join)
+        }
 
-          if [ ! -f "$lrc_path" ]; then
-            lyrics="$(
-              ffprobe -v quiet -print_format json -show_entries format_tags "$audio_path" \
-                | jq -r '(.format.tags // {}) | to_entries | map(select((.key | ascii_downcase) | test("^(lyrics|unsyncedlyrics|syncedlyrics|uslt)"))) | .[0].value // empty' \
-                | tr -d '\r'
-            )"
-            [ -n "$lyrics" ] || exit 0
+        if ($lrc_path | path type) != "file" {
+          let probe = (^${pkgs.ffmpeg}/bin/ffprobe -v quiet -print_format json -show_entries format_tags $audio_path | complete)
+          if $probe.exit_code != 0 { exit 0 }
 
-            mkdir -p "$(dirname "$lrc_path")"
-            tmp="''${lrc_path}.tmp.$$"
-            printf '%s\n' "$lyrics" > "$tmp"
-            mv -f "$tmp" "$lrc_path"
-          fi
+          let lyrics = (
+            $probe.stdout
+            | from json
+            | get -o format.tags
+            | default {}
+            | transpose key value
+            | where { ($in.key | str downcase) =~ '^(lyrics|unsyncedlyrics|syncedlyrics|uslt)' }
+            | get -o 0.value
+            | default ""
+            | str replace --all "\r" ""
+          )
+          if ($lyrics | is-empty) { exit 0 }
 
-          if [ -n "''${PID:-}" ]; then
-            rmpc remote --pid "$PID" indexlrc --path "$lrc_path" || true
-          else
-            rmpc remote indexlrc --path "$lrc_path" || true
-          fi
-        '';
-      };
+          mkdir ($lrc_path | path dirname)
+          let tmp = $"($lrc_path).tmp.($nu.pid)"
+          $"($lyrics)\n" | save --force $tmp
+          mv --force $tmp $lrc_path
+        }
+
+        let pid = ($env.PID? | default "")
+        if ($pid | is-not-empty) {
+          ^${pkgs.rmpc}/bin/rmpc remote --pid $pid indexlrc --path $lrc_path | complete | ignore
+        } else {
+          ^${pkgs.rmpc}/bin/rmpc remote indexlrc --path $lrc_path | complete | ignore
+        }
+      '';
     in
     {
       services.mpd = {
@@ -81,7 +87,7 @@ _:
             theme: "default",
             cache_dir: "~/.cache/rmpc",
             lyrics_dir: "${lyricsCacheDir}",
-            on_song_change: ["${rmpcExtractLyrics}/bin/rmpc-extract-lyrics"],
+            on_song_change: ["${lib.getExe rmpcExtractLyrics}"],
             scrolloff: 5,
             rewind_to_start_sec: 5,
             select_current_song_on_change: true,
