@@ -24,7 +24,6 @@ in
 
       sops = {
         defaultSopsFile = ../../secrets/secrets.yaml;
-        defaultSopsFormat = "yaml";
         age.keyFile = "/persist/var/lib/sops-nix/key.txt";
 
         secrets =

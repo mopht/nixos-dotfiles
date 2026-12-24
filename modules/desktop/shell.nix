@@ -44,7 +44,6 @@ _:
     };
 
     programs.nushell = {
-      loadSessionVariables = true;
       enable = true;
       settings = {
         show_banner = false;
@@ -87,15 +86,8 @@ _:
       options = [ "--cmd cd" ];
     };
 
-    programs.television = {
-      enable = true;
-      enableNushellIntegration = true;
-    };
-
-    programs.nix-search-tv = {
-      enable = true;
-      enableTelevisionIntegration = true;
-    };
+    programs.television.enable = true;
+    programs.nix-search-tv.enable = true;
 
     programs.fastfetch = {
       enable = true;

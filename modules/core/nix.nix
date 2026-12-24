@@ -87,7 +87,6 @@ in
         flake = "/home/${username}/nixos-config";
         clean = {
           enable = true;
-          dates = "weekly";
           extraArgs = "--keep-since 14d --keep 10 --keep-one";
         };
       };

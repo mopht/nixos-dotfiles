@@ -9,7 +9,6 @@ _:
       pulse.enable = true;
       alsa.enable = true;
       alsa.support32Bit = true;
-      wireplumber.enable = true;
       wireplumber.extraConfig."51-bluez" = {
         "monitor.bluez.properties" = {
           "bluez5.enable-msbc" = true;

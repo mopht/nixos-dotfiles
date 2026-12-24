@@ -115,7 +115,6 @@ in
 
     services.cliphist = {
       enable = true;
-      allowImages = true;
       extraOptions = [
         "-max-items"
         "200"
@@ -148,11 +147,6 @@ in
       };
     };
 
-    services.udiskie = {
-      enable = true;
-      automount = true;
-      notify = true;
-      tray = "auto";
-    };
+    services.udiskie.enable = true;
   };
 }

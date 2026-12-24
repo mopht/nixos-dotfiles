@@ -29,10 +29,7 @@ in
         };
       };
 
-      programs.gh = {
-        enable = true;
-        gitCredentialHelper.enable = true;
-      };
+      programs.gh.enable = true;
 
       programs.difftastic = {
         enable = true;

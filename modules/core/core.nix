@@ -38,7 +38,6 @@ in
       documentation.man.cache.enable = true;
 
       boot.tmp.useTmpfs = true;
-      boot.tmp.tmpfsSize = "50%";
       boot.consoleLogLevel = 3;
 
       environment.localBinInPath = true;
@@ -67,7 +66,6 @@ in
       systemd.settings.Manager.DefaultTimeoutStopSec = "15s";
 
       systemd.oomd = {
-        enable = true;
         enableUserSlices = true;
         enableSystemSlice = true;
       };

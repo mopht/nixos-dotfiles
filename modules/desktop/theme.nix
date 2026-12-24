@@ -22,10 +22,7 @@ _:
       };
 
       config = {
-        dconf = {
-          enable = true;
-          settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
-        };
+        dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
 
         qt = {
           enable = true;

@@ -105,7 +105,6 @@
       programs.yazi = {
         enable = true;
         shellWrapperName = "y";
-        enableNushellIntegration = true;
 
         # poppler-utils / resvg / ffmpeg / 7zz / imagemagick 已由 nixpkgs 的 yazi 包装器自带
         extraPackages = with pkgs; [

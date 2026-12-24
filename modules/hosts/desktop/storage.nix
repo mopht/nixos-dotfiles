@@ -10,7 +10,6 @@ in
 
     services.btrfs.autoScrub = {
       enable = true;
-      interval = "monthly";
       fileSystems = [
         "/persist"
         "/home/${username}/Game"
