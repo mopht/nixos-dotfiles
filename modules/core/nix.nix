@@ -8,7 +8,6 @@ in
     { config, pkgs, ... }:
     {
       imports = [
-        inputs.iets.nixosModules.default
         inputs.nix-index-database.nixosModules.nix-index
       ];
 
@@ -19,6 +18,10 @@ in
         # 构建不影响前台交互
         daemonCPUSchedPolicy = "batch";
         daemonIOSchedClass = "idle";
+
+        # Determinate Nix：直接用其 nix 包而不启用 determinate-nixd，
+        # 避免 determinate-nixd 启动时改写 /etc/nix/nix.conf 与只读根目录冲突
+        package = inputs.determinate.inputs.nix.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
         settings = {
           experimental-features = [
@@ -62,11 +65,6 @@ in
         extraOptions = ''
           !include ${config.sops.templates."nix-access-tokens.conf".path}
         '';
-      };
-
-      iets.classic = {
-        enable = true;
-        nix = inputs.determinate.inputs.nix.packages.${pkgs.stdenv.hostPlatform.system}.default;
       };
 
       # 把 cgroup 子树委派给 nix-daemon 管理

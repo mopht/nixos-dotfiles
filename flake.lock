@@ -93,21 +93,6 @@
     },
     "crane": {
       "locked": {
-        "lastModified": 1797383977,
-        "narHash": "sha256-u1XjFo2JhkMnUTMTEdR1GiI5LOnFJf24fobt1D9U9OQ=",
-        "owner": "ipetkov",
-        "repo": "crane",
-        "rev": "d998cece3aa3e1b6bbb405f361af53b7e3682406",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ipetkov",
-        "repo": "crane",
-        "type": "github"
-      }
-    },
-    "crane_2": {
-      "locked": {
         "lastModified": 1793836618,
         "narHash": "sha256-TREenflwEjxOSq292FYwbc3kEm7TDRtXCZRNWEdjBmg=",
         "owner": "ipetkov",
@@ -426,27 +411,6 @@
         "type": "github"
       }
     },
-    "iets": {
-      "inputs": {
-        "crane": "crane",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798065763,
-        "narHash": "sha256-YNp19nYYbH9I+uNQUqLJvmdFiwEiVm0NWLC/Ar4QepM=",
-        "owner": "numtide",
-        "repo": "iets",
-        "rev": "9872dd57fa7db3e1a355680992c261abf3e260d4",
-        "type": "github"
-      },
-      "original": {
-        "owner": "numtide",
-        "repo": "iets",
-        "type": "github"
-      }
-    },
     "import-tree": {
       "locked": {
         "lastModified": 1788467110,
@@ -480,7 +444,7 @@
     },
     "lanzaboote": {
       "inputs": {
-        "crane": "crane_2",
+        "crane": "crane",
         "nixpkgs": [
           "nixpkgs"
         ],
@@ -885,7 +849,6 @@
         "flake-parts": "flake-parts_2",
         "home-manager": "home-manager",
         "hyprland-dotfiles": "hyprland-dotfiles",
-        "iets": "iets",
         "import-tree": "import-tree",
         "lanzaboote": "lanzaboote",
         "luciole": "luciole",
