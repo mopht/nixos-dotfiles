@@ -29,6 +29,7 @@ in
         secrets =
           lib.genAttrs [
             "mihomo-subscribe"
+            "mihomo-secret"
             "danmaku-filter"
             "myemail"
             "github-token"
@@ -36,6 +37,7 @@ in
           ] (_: userSecret)
           // {
             user-passwd.neededForUsers = true;
+            # mihomo-secret.neededForUsers = true;
           };
 
         templates = {

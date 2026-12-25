@@ -31,8 +31,8 @@ in
             "auto-allocate-uids"
           ];
 
-          # lazy-trees = true;
-          # eval-cores = 0;
+          lazy-trees = true;
+          eval-cores = 0;
           use-cgroups = true;
           auto-allocate-uids = true;
           use-xdg-base-directories = true;

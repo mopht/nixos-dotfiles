@@ -143,11 +143,17 @@ _:
           error make { msg: "fetched mihomo config is missing or empty" }
         }
 
+        let secret = (open --raw "${config.sops.secrets.mihomo-secret.path}" | str trim)
+        if ($secret | is-empty) {
+          error make { msg: "mihomo-secret is empty" }
+        }
+
         let content = (
           open --raw "${mihomoFetchedFile}"
           | from yaml
           | reject -o port socks-port redir-port tproxy-port secret external-ui dns sniffer tun profile geox-url
           | merge (open --raw "${mihomoOverride}" | from yaml)
+          | upsert secret $secret
           | to yaml
         )
 
@@ -235,6 +241,27 @@ _:
         unitConfig.ConditionPathExists = mihomoConfigFile;
       };
 
+      systemd.services.mihomo-resume = {
+        description = "Restart Mihomo after system resume";
+        wantedBy = [
+          "suspend.target"
+          "hibernate.target"
+          "hybrid-sleep.target"
+          "suspend-then-hibernate.target"
+        ];
+        after = [
+          "suspend.target"
+          "hibernate.target"
+          "hybrid-sleep.target"
+          "suspend-then-hibernate.target"
+        ];
+        serviceConfig = {
+          Type = "oneshot";
+          ExecStartPre = "${pkgs.coreutils}/bin/sleep 2";
+          ExecStart = "${pkgs.systemd}/bin/systemctl try-restart mihomo.service";
+        };
+      };
+
       systemd.services.mihomo-sub-update = {
         description = "Fetch and merge Mihomo subscription";
         after = [ "network-online.target" ];
@@ -257,14 +284,25 @@ _:
         };
       };
 
+      sops.secrets.mihomo-secret.restartUnits = [
+        "mihomo-sub-merge.service"
+        "mihomo.service"
+      ];
+
       systemd.services.mihomo-sub-bootstrap = {
         description = "Initial fetch of Mihomo subscription";
         wantedBy = [ "multi-user.target" ];
         after = [ "network-online.target" ];
         wants = [ "network-online.target" ];
-        unitConfig.ConditionPathExists = "!${mihomoFetchedFile}";
+        unitConfig = {
+          ConditionPathExists = "!${mihomoFetchedFile}";
+          StartLimitIntervalSec = 300;
+          StartLimitBurst = 10;
+        };
         serviceConfig = {
-          Type = "oneshot";
+          Type = "exec";
+          Restart = "on-failure";
+          RestartSec = "15s";
           StateDirectory = "mihomo-sub";
           StateDirectoryMode = "0700";
           ExecStart = "${pkgs.util-linux}/bin/flock ${mihomoStateDir}/.lock ${lib.getExe mihomoUpdate}";

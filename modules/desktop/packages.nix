@@ -63,7 +63,6 @@ _:
         antigravity-cli
 
         # 开发
-        cargo
         lazyjj
 
         # 媒体工具
@@ -94,7 +93,6 @@ _:
         exfatprogs
         ddcutil
         hyprpicker
-        ydotool
         wl-clipboard
         libnotify
         trashy
