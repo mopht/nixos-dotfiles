@@ -25,7 +25,10 @@ in
       General.EnableNetworkConfiguration = false;
     };
 
-    services.printing.enable = true;
+    services.printing = {
+      enable = true;
+      startWhenNeeded = true;
+    };
 
     services.avahi = {
       enable = true;

@@ -26,6 +26,8 @@
 
           editor = {
             auto-save.focus-lost = true;
+            bufferline = "multiple";
+            end-of-line-diagnostics = "hint";
             line-number = "relative";
             color-modes = true;
             cursor-shape.insert = "bar";
