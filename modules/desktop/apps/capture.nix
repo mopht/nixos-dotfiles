@@ -36,8 +36,7 @@ _:
         (writers.writeNuBin "screenshot-region" ''
           let res = (^${slurp}/bin/slurp | complete)
           if $res.exit_code != 0 { return }
-          let region = ($res.stdout | str trim)
-          ^${grim}/bin/grim -g $region - | ^${satty}/bin/satty --filename -
+          ^${grim}/bin/grim -g ($res.stdout | str trim) - | ^${satty}/bin/satty --filename -
         '')
         (writers.writeNuBin "screenshot-full" ''
           ^${grim}/bin/grim - | ^${satty}/bin/satty --filename -
@@ -45,9 +44,8 @@ _:
         (writers.writeNuBin "screenshot-ocr" ''
           let res = (^${slurp}/bin/slurp | complete)
           if $res.exit_code != 0 { return }
-          let region = ($res.stdout | str trim)
           let text = (
-            ^${grim}/bin/grim -g $region -
+            ^${grim}/bin/grim -g ($res.stdout | str trim) -
             | ^${ocrTesseract}/bin/tesseract - - -l chi_sim+eng+jpn err> /dev/null
             | lines
             | where { ($in | str trim) != "" }
@@ -67,19 +65,20 @@ _:
               return
             }
 
+            let region_args = if $mode == "region" {
+              let res = (^${slurp}/bin/slurp | complete)
+              if $res.exit_code != 0 { return }
+              [-g ($res.stdout | str trim)]
+            } else {
+              []
+            }
+
             let out_dir = ($env.HOME | path join Videos Recordings)
             mkdir $out_dir
             let out_file = ($out_dir | path join $"(date now | format date '%Y-%m-%d_%H-%M-%S').mp4")
 
-            mut args = [--codec hevc -f $out_file]
-            if $mode == "region" {
-              let res = (^${slurp}/bin/slurp | complete)
-              if $res.exit_code != 0 { return }
-              $args = ([-g ($res.stdout | str trim)] ++ $args)
-            }
-
             ^${libnotify}/bin/notify-send -a wl-screenrec 开始录屏 ($out_file | path basename)
-            exec ${wl-screenrec}/bin/wl-screenrec ...$args
+            exec ${wl-screenrec}/bin/wl-screenrec ...$region_args --codec hevc -f $out_file
           }
         '')
       ];

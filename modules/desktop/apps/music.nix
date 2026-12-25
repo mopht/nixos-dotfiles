@@ -51,12 +51,8 @@ _:
           mv --force $tmp $lrc_path
         }
 
-        let pid = ($env.PID? | default "")
-        if ($pid | is-not-empty) {
-          ^${pkgs.rmpc}/bin/rmpc remote --pid $pid indexlrc --path $lrc_path | complete | ignore
-        } else {
-          ^${pkgs.rmpc}/bin/rmpc remote indexlrc --path $lrc_path | complete | ignore
-        }
+        let pid_args = if ($env.PID? | default "" | is-not-empty) { [--pid $env.PID] } else { [] }
+        ^${pkgs.rmpc}/bin/rmpc remote ...$pid_args indexlrc --path $lrc_path | complete | ignore
       '';
     in
     {

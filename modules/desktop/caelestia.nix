@@ -42,14 +42,16 @@
         let stamp = ($env.XDG_RUNTIME_DIR? | default "/tmp" | path join "caelestia-autolocked")
         if ($stamp | path exists) { exit 0 }
 
-        sleep 1sec
-        for _ in 1..40 {
-          if (^${lib.getExe config.programs.caelestia.cli.package} shell ipc lock lock | complete).exit_code == 0 {
-            "" | save --force $stamp
-            exit 0
-          }
-          sleep 250ms
-        }
+        generate { |s|
+          sleep 500ms
+          let pid = (^${pkgs.systemd}/bin/systemctl --user show -p MainPID --value caelestia.service | str trim)
+          let stable = if ($pid | is-not-empty) and ($pid != "0") and ($pid == $s.pid) { $s.stable + 1 } else { 0 }
+          { out: $stable, next: { pid: $pid, stable: $stable } }
+        } { pid: "", stable: 0 }
+        | take 40
+        | where { $in >= 6 }
+        | any { (^${lib.getExe config.programs.caelestia.cli.package} shell ipc lock lock | complete).exit_code == 0 }
+        | if $in { "" | save --force $stamp }
       '';
     in
     {

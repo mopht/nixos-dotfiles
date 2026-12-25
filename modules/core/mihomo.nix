@@ -186,9 +186,7 @@ _:
           | ^${pkgs.curl}/bin/curl -fsSL --retry 2 --connect-timeout 15 --max-time 60 -A "clash.meta" -K - -o $tmp_fetch
 
           let doc = (open --raw $tmp_fetch | from yaml)
-          let has_proxies = ($doc | get -o proxies | default [] | is-not-empty)
-          let has_providers = ($doc | get -o proxy-providers | default {} | is-not-empty)
-          if not ($has_proxies or $has_providers) {
+          if not ([proxies proxy-providers] | any { |k| $doc | get -o $k | is-not-empty }) {
             error make { msg: "fetched subscription has no proxies or proxy-providers" }
           }
 
