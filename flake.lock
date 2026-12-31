@@ -398,11 +398,11 @@
     "hyprland-dotfiles": {
       "flake": false,
       "locked": {
-        "lastModified": 1798114677,
-        "narHash": "sha256-e2VY7x11oW2jNhawUvH7+5d+oIZxFeGki7AkrWZwkXk=",
+        "lastModified": 1798722067,
+        "narHash": "sha256-O1zvLQybd0EIS9QF1rxR2PX00EJJSPp1mQBJ9yS3qns=",
         "owner": "mopht",
         "repo": "hyprland-dotfiles",
-        "rev": "495fa3a8cec17d777436d86fd0ed5676340f1ac0",
+        "rev": "72f71a32bbd637664215d09275ff2bd52f1524ed",
         "type": "github"
       },
       "original": {
