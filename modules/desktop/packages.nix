@@ -51,7 +51,7 @@ _:
         ))
 
         # 文档与图像
-        apostrophe
+        # apostrophe
         onlyoffice-desktopeditors
         upscayl
 

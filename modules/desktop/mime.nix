@@ -1,4 +1,4 @@
-_:
+# _:
 
 {
   flake.modules.homeManager.mime =
@@ -132,12 +132,12 @@ _:
       };
 
       # 关掉 DBusActivatable 让文件管理器直接走 Exec=apostrophe %U，并补上标准 text/markdown
-      home.file.".local/share/applications/org.gnome.gitlab.somas.Apostrophe.desktop".source =
-        pkgs.runCommand "org.gnome.gitlab.somas.Apostrophe.desktop" { }
-          ''
-            sed -e 's|^DBusActivatable=true|DBusActivatable=false|' \
-                -e 's|^MimeType=|MimeType=text/markdown;|' \
-              ${pkgs.apostrophe}/share/applications/org.gnome.gitlab.somas.Apostrophe.desktop > $out
-          '';
+      # home.file.".local/share/applications/org.gnome.gitlab.somas.Apostrophe.desktop".source =
+      #   pkgs.runCommand "org.gnome.gitlab.somas.Apostrophe.desktop" { }
+      #     ''
+      #       sed -e 's|^DBusActivatable=true|DBusActivatable=false|' \
+      #           -e 's|^MimeType=|MimeType=text/markdown;|' \
+      #         ${pkgs.apostrophe}/share/applications/org.gnome.gitlab.somas.Apostrophe.desktop > $out
+      #     '';
     };
 }

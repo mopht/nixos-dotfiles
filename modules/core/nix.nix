@@ -77,6 +77,13 @@ in
           (_final: prev: {
             ouch = prev.ouch.override { enableUnfree = true; };
             apostrophe = prev.apostrophe.override { texliveMedium = prev.emptyDirectory; };
+            # television = prev.television.overrideAttrs (old: {
+            #   postInstall =
+            #     builtins.replaceStrings
+            #       [ "target/${prev.stdenv.hostPlatform.rust.cargoShortTarget}/assets/tv.1" ]
+            #       [ "man/tv.1" ]
+            #       old.postInstall;
+            # });
           })
         ];
       };
