@@ -12,13 +12,13 @@
 | 根文件系统 | `/` 用 `tmpfs`（8G）、`/tmp` 用 `tmpfs`（50%）、`/etc` overlay + `nixos-init`，`preservation` 持久化系统状态到 `/persist`，`/home` 独立子卷 |
 | 分区与快照 | `disko`（GPT + LUKS2 + Btrfs，`by-id` + `PARTLABEL`），`btrbk` 按小时快照 `/home`、`/persist` 与 `~/Music`，`beesd` 对 `nvme0` 后台块级去重 |
 | 调度与硬件 | `sched_ext`（`scx_lavd`）、`bpftune`、`irqbalance`、`zram`、`systemd-oomd`、LACT（Arc `xe` 驱动）、`ntsync` |
-| 桌面 | greetd + UWSM + Hyprland + Caelestia Shell + sunsetr |
+| 桌面 | SDDM（SilentSDDM / Wayland）+ UWSM + Hyprland + Caelestia Shell + sunsetr |
 | Shell / 终端 | Nushell（Starship / Carapace / Atuin / Zoxide / Television + `nix-search-tv`）+ Kitty + Fastfetch |
 | 编辑器 | Neovim（`mnw` 打包自 `nvim-dotfiles`）/ Neovide / Helix |
 | 文件管理 | Luciole（默认文件管理器与 Portal 选择器）+ Yazi（`full-border` / `ouch` / `mediainfo`） |
 | 浏览器 / 输入法 | Zen Browser（声明式扩展 + `ff2mpv`）、Fcitx5 + Rime 雾凇拼音（跟随 Caelestia 配色并自动重载） |
 | 媒体 | mpv（Vulkan + VA-API + Anime4K + 弹幕）、MPD + rmpc / go-musicfox、OBS、swayimg |
-| 代理与密钥 | Mihomo（TUN + `metacubexd` + 定时合并订阅）、sops-nix（Age） |
+| 代理与密钥 | Mihomo（TUN + `metacubexd` + 定时合并订阅 + 休眠唤醒自动恢复）、sops-nix（Age） |
 
 ## 结构
 
@@ -27,7 +27,7 @@
 ├── flake.nix                  # 入口：inputs + flake-parts.lib.mkFlake (import-tree ./modules)
 ├── secrets/secrets.yaml       # sops Age 密文
 └── modules/                   # Dendritic 切面模块
-    ├── _assets/               # 静态资源：主题模板、fcitx5、starship.toml、ASCII logo
+    ├── _assets/               # 静态资源：主题模板、fcitx5、sddm 头像、starship.toml、ASCII logo
     ├── flake/                 # Flake 元信息、formatter、devShell、checks
     ├── core/                  # 系统基础切面：boot、core、nix、performance、preservation、sops、network、mihomo、pkgs、audio/bluetooth/gaming
     ├── desktop/               # 跨层桌面与用户切面：hyprland、fcitx5、caelestia、theme、mime、shell、packages、apps/
@@ -52,7 +52,7 @@ nvme0 分区（ESP + LUKS2 加密 Btrfs）由 [modules/hosts/desktop/disko.nix](
 | `~/Game` / `~/Music` | sda 独立分区 | 游戏与音乐（`~/Music` 参与 `btrbk` 快照） |
 | `/btrfs/nvme` / `/btrfs/music` | 对应卷 `subvolid=5` | 顶层根挂载点，供 `btrbk` 统一存放快照到 `snapshots/` |
 
-- `preservation` 配置在 [modules/core/preservation.nix](modules/core/preservation.nix)，只持久化 `/var/log` 和系统级 `/var/lib/*`（含 `nixos`、`userborn`、`sbctl`、`pcrlock.d`、`NetworkManager`、`iwd`、`bluetooth`、`mihomo-sub`、`private`、`lact`、`cups`、`lockdown` 等）。
+- `preservation` 基础目录配置在 [modules/core/preservation.nix](modules/core/preservation.nix)，其余按切面就近声明在各自模块里，只持久化 `/var/log` 和系统级 `/var/lib/*`（含 `nixos`、`userborn`、`sbctl`、`pcrlock.d`、`sddm`、`NetworkManager`、`iwd`、`bluetooth`、`mihomo-sub`、`private`、`lact`、`cups`、`lockdown` 等）。
 - `~/.local/share/Steam` 软链到 `~/.var/steam`，NixPak 应用数据落在 `~/.var/app/com.nixpak.*`，都不进 `/home` 快照。
 - `machine-id` 通过内核参数 `systemd.machine_id=firmware` 固定，避免 `tmpfs` 重启后 journald 换 ID。
 - Btrfs 各卷统一 `compress=zstd`、`noatime`、`discard=async`；每月自动 scrub `/persist`、`~/Game`、`~/Music`；`smartd` 定时自检并在磁盘 ≥55°C 时发桌面告警。
@@ -65,7 +65,7 @@ nvme0 分区（ESP + LUKS2 加密 Btrfs）由 [modules/hosts/desktop/disko.nix](
   - `SUPER+SHIFT+O`：框选区域 OCR（`tesseract` 中英日）并写入剪贴板
   - `SUPER+SHIFT+R`：框选区域录屏（`wl-screenrec`，HEVC 保存到 `~/Videos/Recordings`，再按停止）
 - **mpv**：Anime4K 预设 `Ctrl+1/2/3`（L 档）、`Ctrl+5/6/7`（VL 档）、`Ctrl+0` 清除；弹幕过滤表来自 sops。
-- **游戏**：Steam + Proton GE + Gamescope + GameMode + `ntsync` + `scx_lavd`；`.exe` 文件已关联 `umu-launcher`；LACT 控制显卡风扇与功耗。
+- **游戏**：Steam + Proton GE + 自定义 165Hz Gamescope Session（`--adaptive-sync`，支持“回到桌面”直切 Hyprland）+ GameMode + `ntsync` + `scx_lavd`；`.exe` 文件已关联 `umu-launcher`；LACT 控制显卡风扇与功耗。
 - **NixPak 沙盒**（[modules/desktop/apps/nixpak.nix](modules/desktop/apps/nixpak.nix)）：QQ（`com.nixpak.QQ`，独立 Xvfb 规避复制崩溃）、WeChat（`com.nixpak.WeChat`，原生 Wayland）与 TeamSpeak（`com.nixpak.TeamSpeak`）。
 - **开发**：各语言工具链不在本仓库，分别放在 `~/Projects/<语言>/flake.nix`，靠 `direnv` + `nix-direnv` 加载；Git 与 Jujutsu 共用 sops `user-email.toml` 模板并启用 SSH 提交签名，SSH 接入 Bitwarden SSH Agent（`~/.bitwarden-ssh-agent.sock`）并启用 `ControlMaster` 复用；本仓库的 `devShells.default` 仅用于维护配置本身。
 
