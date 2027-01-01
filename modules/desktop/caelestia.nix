@@ -74,6 +74,10 @@
           };
           Service = {
             RestartSec = lib.mkForce "1s";
+            UnsetEnvironment = [
+              "QT_QPA_PLATFORMTHEME"
+              "QT_STYLE_OVERRIDE"
+            ];
           };
         };
 
