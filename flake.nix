@@ -3,11 +3,19 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    import-tree.url = "github:vic/import-tree";
+    caelestia-shell.url = "github:caelestia-dots/shell";
+    preservation.url = "github:nix-community/preservation";
+
+    luciole.url = "github:noctalia-dev/luciole/cachix";
+    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
+    determinate.url = "github:DeterminateSystems/determinate";
+
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
-    import-tree.url = "github:vic/import-tree";
+
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -15,11 +23,6 @@
 
     home-manager = {
       url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    caelestia-shell = {
-      url = "github:caelestia-dots/shell";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -44,21 +47,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    hyprland-dotfiles = {
-      url = "github:mopht/hyprland-dotfiles";
-      flake = false;
-    };
-
     nvim-dotfiles = {
       url = "github:mopht/nvim-dotfiles";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # 命中二进制缓存不能 follows nixpkgs，且跟踪 cachix 分支
-    luciole.url = "github:noctalia-dev/luciole/cachix";
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
-
-    determinate.url = "github:DeterminateSystems/determinate";
 
     lanzaboote = {
       url = "github:nix-community/lanzaboote";
@@ -70,7 +62,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    preservation.url = "github:nix-community/preservation";
+    hyprland-dotfiles = {
+      url = "github:mopht/hyprland-dotfiles";
+      flake = false;
+    };
   };
 
   outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./modules);
