@@ -2,7 +2,32 @@ _:
 
 {
   flake.modules.nixos.gaming =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
+    let
+      steamGamescope = pkgs.writers.writeNuBin "steam-gamescope" /* nu */ ''
+        let flag = ($env.XDG_RUNTIME_DIR | path join "steam-return-to-desktop")
+        rm --force $flag
+        try {
+          ^gamescope --steam -W 1920 -H 1080 -r 165 --adaptive-sync -- steam -tenfoot -pipewire-dmabuf
+        }
+        if ($flag | path exists) {
+          rm --force $flag
+          exec ${pkgs.uwsm}/bin/uwsm start -e -D Hyprland hyprland.desktop
+        }
+      '';
+
+      steamSession =
+        (pkgs.writeTextDir "share/wayland-sessions/steam.desktop" ''
+          [Desktop Entry]
+          Name=Steam
+          Comment=Steam Big Picture (Gamescope)
+          Exec=${lib.getExe steamGamescope}
+          Type=Application
+        '').overrideAttrs
+          {
+            passthru.providedSessions = [ "steam" ];
+          };
+    in
     {
       boot.kernelModules = [ "ntsync" ];
 
@@ -24,21 +49,11 @@ _:
         WINEPREFIX = "$HOME/.var/umu/default";
       };
 
+      services.displayManager.sessionPackages = [ steamSession ];
+
       programs.steam = {
         enable = true;
         remotePlay.openFirewall = true;
-        gamescopeSession = {
-          enable = true;
-          args = [
-            "-W"
-            "1920"
-            "-H"
-            "1080"
-            "-r"
-            "165"
-            "--adaptive-sync"
-          ];
-        };
         extraCompatPackages = with pkgs; [
           proton-ge-bin
         ];
@@ -46,7 +61,10 @@ _:
         extraPackages = [
           pkgs.mangohud
           (pkgs.writers.writeNuBin "steamos-session-select" /* nu */ ''
-            ^steam -shutdown | complete | ignore
+            def main [..._args] {
+              "" | save --force ($env.XDG_RUNTIME_DIR | path join "steam-return-to-desktop")
+              ^steam -shutdown | complete | ignore
+            }
           '')
         ];
       };

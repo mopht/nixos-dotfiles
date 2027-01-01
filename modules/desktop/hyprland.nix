@@ -55,6 +55,14 @@ in
 
       environment.systemPackages = [ pkgs.bibata-cursors ];
 
+      environment.etc."xdg/kcminputrc".text = ''
+        [Libinput][1133][16505][Logitech G Pro ]
+        PointerAccelerationProfile=1
+
+        [Libinput][1133][49288][Logitech G Pro Wireless Gaming Mouse]
+        PointerAccelerationProfile=1
+      '';
+
       programs.silentSDDM = {
         enable = true;
         profileIcons.${username} = ../_assets/sddm/avatar.jpg;
