@@ -57,6 +57,7 @@
         "udev.log_level=3"
         "rd.udev.log_level=3"
         "systemd.machine_id=firmware"
+        "video=1920x1080@165"
       ];
 
       boot.kernel.sysctl = {

@@ -29,6 +29,8 @@ _:
           ];
         };
 
+        boot.initrd.kernelModules = [ (if config.hardware.intelArc.useXe then "xe" else "i915") ];
+
         boot.kernelParams =
           if config.hardware.intelArc.useXe then
             [

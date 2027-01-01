@@ -12,7 +12,6 @@ in
         inputs.silentSDDM.nixosModules.default
       ];
       environment.sessionVariables = {
-        QS_ICON_THEME = "Papirus-Dark";
         NIXOS_OZONE_WL = "1";
         # Qt 优先 Wayland，缺失 wayland 插件时（如自带 Qt5 的应用）自动回退 xcb
         QT_QPA_PLATFORM = "wayland;xcb";
@@ -65,8 +64,110 @@ in
 
       programs.silentSDDM = {
         enable = true;
+        theme = "rei";
         profileIcons.${username} = ../_assets/sddm/avatar.jpg;
-        settings.General.scale = 1.5;
+        settings = {
+          General = {
+            scale = 1.5;
+            enable-animations = true;
+          };
+
+          LockScreen = {
+            display = true;
+            blur = 32;
+            # input-keystroke = true;
+          };
+          "LockScreen.Clock" = {
+            position = "center-left";
+            format = "hh:mm";
+            font-size = 110;
+            font-weight = 800;
+            color = "#cdd6f4";
+          };
+          "LockScreen.Date" = {
+            format = "yyyy / MM / dd  dddd";
+            locale = "en_US";
+            font-size = 22;
+            font-weight = 500;
+            color = "#c3c6fb";
+            margin-top = -8;
+          };
+          "LockScreen.Message" = {
+            display = true;
+            text = "Press any key to unlock";
+            font-size = 12;
+            color = "#bac2de";
+          };
+
+          LoginScreen.blur = 5;
+          "LoginScreen.LoginArea" = {
+            position = "left";
+            margin = 50;
+          };
+
+          "LoginScreen.LoginArea.Avatar" = {
+            # shape = "circle";
+            active-size = 120;
+            active-border-size = 3;
+            active-border-color = "#c3c6fb";
+            inactive-border-color = "#6c7086";
+          };
+
+          "LoginScreen.LoginArea.Username" = {
+            font-size = 18;
+            font-weight = 700;
+            color = "#cdd6f4";
+            margin = 12;
+          };
+
+          "LoginScreen.LoginArea.PasswordInput" = {
+            width = 230;
+            height = 36;
+            font-size = 13;
+            content-color = "#cdd6f4";
+            background-color = "#11111b";
+            background-opacity = 0.45;
+            border-size = 2;
+            border-color = "#c3c6fb";
+            border-radius-left = 12;
+            border-radius-right = 12;
+            masked-character = "●";
+          };
+
+          "LoginScreen.LoginArea.LoginButton" = {
+            background-color = "#11111b";
+            background-opacity = 0.45;
+            active-background-color = "#c3c6fb";
+            active-background-opacity = 1.0;
+            content-color = "#c3c6fb";
+            active-content-color = "#11111b";
+            border-size = 2;
+            border-color = "#c3c6fb";
+            border-radius-left = 12;
+            border-radius-right = 12;
+          };
+
+          "LoginScreen.MenuArea.Popups" = {
+            background-color = "#11111b";
+            background-opacity = 0.85;
+            active-option-background-color = "#c3c6fb";
+            content-color = "#cdd6f4";
+            active-content-color = "#11111b";
+            border-size = 1;
+            border-color = "#c3c6fb";
+            font-size = 12;
+          };
+          "LoginScreen.MenuArea.Keyboard".display = false;
+          "LoginScreen.MenuArea.Layout".display = false;
+
+          Tooltips = {
+            enable = true;
+            background-color = "#11111b";
+            background-opacity = 0.85;
+            content-color = "#cdd6f4";
+            border-radius = 8;
+          };
+        };
       };
 
       services.udisks2.enable = true;

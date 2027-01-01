@@ -71,7 +71,11 @@ _:
           };
         };
 
-        home.packages = [ pkgs.cascadia-code ] ++ config.theme.fontPackages;
+        home.packages = [
+          pkgs.adwaita-icon-theme
+          pkgs.cascadia-code
+        ]
+        ++ config.theme.fontPackages;
 
         home.pointerCursor = {
           enable = true;

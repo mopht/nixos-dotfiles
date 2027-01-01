@@ -67,7 +67,15 @@
       };
 
       systemd.user.services = {
-        caelestia.Service.RestartSec = lib.mkForce "1s";
+        caelestia = {
+          Unit = {
+            StartLimitIntervalSec = 60;
+            StartLimitBurst = 15;
+          };
+          Service = {
+            RestartSec = lib.mkForce "1s";
+          };
+        };
 
         sunsetr = {
           Unit = {
