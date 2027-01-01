@@ -38,7 +38,7 @@
         update_interval = 30;
       };
 
-      autolockScript = pkgs.writers.writeNuBin "caelestia-autolock" ''
+      autolockScript = pkgs.writers.writeNuBin "caelestia-autolock" /* nu */ ''
         let stamp = ($env.XDG_RUNTIME_DIR? | default "/tmp" | path join "caelestia-autolocked")
         if ($stamp | path exists) { exit 0 }
 

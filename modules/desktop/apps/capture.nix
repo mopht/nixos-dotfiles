@@ -33,15 +33,15 @@ _:
         slurp
         ocrTesseract
         wl-screenrec
-        (writers.writeNuBin "screenshot-region" ''
+        (writers.writeNuBin "screenshot-region" /* nu */ ''
           let res = (^${slurp}/bin/slurp | complete)
           if $res.exit_code != 0 { return }
           ^${grim}/bin/grim -g ($res.stdout | str trim) - | ^${satty}/bin/satty --filename -
         '')
-        (writers.writeNuBin "screenshot-full" ''
+        (writers.writeNuBin "screenshot-full" /* nu */ ''
           ^${grim}/bin/grim - | ^${satty}/bin/satty --filename -
         '')
-        (writers.writeNuBin "screenshot-ocr" ''
+        (writers.writeNuBin "screenshot-ocr" /* nu */ ''
           let res = (^${slurp}/bin/slurp | complete)
           if $res.exit_code != 0 { return }
           let text = (
@@ -58,7 +58,7 @@ _:
             ^${libnotify}/bin/notify-send -a OCR 未识别到文字
           }
         '')
-        (writers.writeNuBin "screenrec-toggle" ''
+        (writers.writeNuBin "screenrec-toggle" /* nu */ ''
           def main [mode?: string] {
             if (^${procps}/bin/pkill -INT -x wl-screenrec | complete).exit_code == 0 {
               ^${libnotify}/bin/notify-send -a wl-screenrec 录屏已停止 "文件保存在 ~/Videos/Recordings"

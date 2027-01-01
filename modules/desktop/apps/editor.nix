@@ -105,7 +105,7 @@
         };
       };
 
-      xdg.configFile."clangd/config.yaml".text = ''
+      xdg.configFile."clangd/config.yaml".text = /* yaml */ ''
         # Global settings for all files
         CompileFlags:
           Add: [-Wall, -Wextra]

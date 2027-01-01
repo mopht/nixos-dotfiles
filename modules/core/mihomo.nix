@@ -137,7 +137,7 @@ _:
         };
       };
 
-      mihomoMerge = pkgs.writers.writeNuBin "mihomo-sub-merge" ''
+      mihomoMerge = pkgs.writers.writeNuBin "mihomo-sub-merge" /* nu */ ''
         ^${pkgs.coreutils}/bin/install -d -m 0700 "${mihomoStateDir}"
         if not ("${mihomoFetchedFile}" | path exists) or (ls "${mihomoFetchedFile}" | first | get size) == 0B {
           error make { msg: "fetched mihomo config is missing or empty" }
@@ -172,7 +172,7 @@ _:
         }
       '';
 
-      mihomoUpdate = pkgs.writers.writeNuBin "mihomo-sub-update" ''
+      mihomoUpdate = pkgs.writers.writeNuBin "mihomo-sub-update" /* nu */ ''
         ^${pkgs.coreutils}/bin/install -d -m 0700 "${mihomoStateDir}"
 
         let sub_url = (open --raw "${config.sops.secrets.mihomo-subscribe.path}" | str trim)

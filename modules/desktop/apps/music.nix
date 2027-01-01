@@ -13,7 +13,7 @@ _:
       musicDir = "${config.home.homeDirectory}/Music/file";
       lyricsCacheDir = "${config.xdg.cacheHome}/rmpc/lyrics";
 
-      rmpcExtractLyrics = pkgs.writers.writeNuBin "rmpc-extract-lyrics" ''
+      rmpcExtractLyrics = pkgs.writers.writeNuBin "rmpc-extract-lyrics" /* nu */ ''
         if ($env.HAS_LRC? | default "") == "true" { exit 0 }
         let rel = ($env.FILE? | default "")
         if ($rel | is-empty) { exit 0 }
