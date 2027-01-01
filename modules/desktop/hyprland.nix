@@ -99,7 +99,7 @@ in
             color = "#bac2de";
           };
 
-          LoginScreen.blur = 16;
+          LoginScreen.blur = 10;
           "LoginScreen.LoginArea" = {
             position = "left";
             margin = 50;
