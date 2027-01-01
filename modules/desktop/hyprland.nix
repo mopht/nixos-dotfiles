@@ -8,6 +8,9 @@ in
   flake.modules.nixos.hyprland =
     { pkgs, ... }:
     {
+      imports = [
+        inputs.silentSDDM.nixosModules.default
+      ];
       environment.sessionVariables = {
         QS_ICON_THEME = "Papirus-Dark";
         NIXOS_OZONE_WL = "1";
@@ -40,20 +43,22 @@ in
       };
 
       services.gnome.gnome-keyring.enable = true;
-      security.pam.services.greetd.enableGnomeKeyring = true;
+      security.pam.services.sddm.enableGnomeKeyring = true;
 
-      services.greetd = {
-        enable = true;
-        settings = {
-          initial_session = {
-            command = "uwsm start hyprland-uwsm.desktop";
-            user = username;
-          };
-          default_session = {
-            command = "${pkgs.greetd}/bin/agreety --cmd 'uwsm start hyprland-uwsm.desktop'";
-            user = "greeter";
-          };
+      services.displayManager = {
+        defaultSession = "hyprland-uwsm";
+        sddm.settings.Theme = {
+          CursorTheme = "Bibata-Modern-Classic";
+          CursorSize = 24;
         };
+      };
+
+      environment.systemPackages = [ pkgs.bibata-cursors ];
+
+      programs.silentSDDM = {
+        enable = true;
+        profileIcons.${username} = ../_assets/sddm/avatar.jpg;
+        settings.General.scale = 1.25;
       };
 
       services.udisks2.enable = true;
@@ -67,6 +72,12 @@ in
           directory = "/var/lib/fwupd";
           user = "fwupd-refresh";
           group = "fwupd-refresh";
+        }
+        {
+          directory = "/var/lib/sddm";
+          user = "sddm";
+          group = "sddm";
+          mode = "0750";
         }
       ];
 

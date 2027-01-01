@@ -27,12 +27,28 @@ _:
       programs.steam = {
         enable = true;
         remotePlay.openFirewall = true;
-        gamescopeSession.enable = true;
+        gamescopeSession = {
+          enable = true;
+          args = [
+            "-W"
+            "1920"
+            "-H"
+            "1080"
+            "-r"
+            "165"
+            "--adaptive-sync"
+          ];
+        };
         extraCompatPackages = with pkgs; [
           proton-ge-bin
         ];
         # Steam 的 FHS 环境里要能直接调用 mangohud，配合启动项 `mangohud %command%`
-        extraPackages = [ pkgs.mangohud ];
+        extraPackages = [
+          pkgs.mangohud
+          (pkgs.writers.writeNuBin "steamos-session-select" /* nu */ ''
+            ^steam -shutdown | complete | ignore
+          '')
+        ];
       };
     };
 }
