@@ -66,7 +66,7 @@ in
       programs.silentSDDM = {
         enable = true;
         profileIcons.${username} = ../_assets/sddm/avatar.jpg;
-        settings.General.scale = 1.25;
+        settings.General.scale = 1.5;
       };
 
       services.udisks2.enable = true;
