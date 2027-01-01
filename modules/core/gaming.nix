@@ -4,11 +4,18 @@ _:
   flake.modules.nixos.gaming =
     { lib, pkgs, ... }:
     let
+      steamosSessionSelect = pkgs.writers.writeNuBin "steamos-session-select" /* nu */ ''
+        def main [..._args] {
+          "" | save --force ($env.XDG_RUNTIME_DIR | path join "steam-return-to-desktop")
+          ^${pkgs.procps}/bin/pkill -TERM -x gamescope | complete | ignore
+        }
+      '';
+
       steamGamescope = pkgs.writers.writeNuBin "steam-gamescope" /* nu */ ''
         let flag = ($env.XDG_RUNTIME_DIR | path join "steam-return-to-desktop")
         rm --force $flag
         try {
-          ^gamescope --steam -W 1920 -H 1080 -r 165 --adaptive-sync -- steam -tenfoot -pipewire-dmabuf
+          ^gamescope --steam -w 1920 -h 1080 -W 1920 -H 1080 -r 165 --adaptive-sync -- steam -steamos3 -gamepadui -pipewire-dmabuf
         }
         if ($flag | path exists) {
           rm --force $flag
@@ -50,6 +57,7 @@ _:
       };
 
       services.displayManager.sessionPackages = [ steamSession ];
+      environment.systemPackages = [ steamosSessionSelect ];
 
       programs.steam = {
         enable = true;
@@ -60,12 +68,7 @@ _:
         # Steam 的 FHS 环境里要能直接调用 mangohud，配合启动项 `mangohud %command%`
         extraPackages = [
           pkgs.mangohud
-          (pkgs.writers.writeNuBin "steamos-session-select" /* nu */ ''
-            def main [..._args] {
-              "" | save --force ($env.XDG_RUNTIME_DIR | path join "steam-return-to-desktop")
-              ^steam -shutdown | complete | ignore
-            }
-          '')
+          steamosSessionSelect
         ];
       };
     };
